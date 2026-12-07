@@ -1,0 +1,211 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { MenuItem } from '../api/types';
+import {
+  cartCount, cartTotal, categoryClass, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage,
+} from '../lib/cart';
+import { A, SHEET_QTY_MAX, SHEET_QTY_MIN } from '../lib/kioskState';
+import { useKiosk } from './store';
+
+export function MenuScreen() {
+  const { menu, view, act } = useKiosk();
+  if (!menu) return null;
+  const cat = view.category ?? menu.categories[0];
+  const items = menu.items.filter((i) => i.category === cat);
+
+  return (
+    <section className="screen menu-screen">
+      <p className="step-label"><b>1</b> 종류를 고르세요</p>
+      <nav className="category-tabs" role="tablist" aria-label="메뉴 종류">
+        {menu.categories.map((c) => {
+          const t = `category:${c}`;
+          return (
+            <button key={c} type="button" role="tab" aria-selected={c === cat} data-demo={t}
+              className={`cat-tab ${c === cat ? 'active' : ''}`} onClick={() => act(t, A.category(c))}>
+              {c}
+            </button>
+          );
+        })}
+      </nav>
+      <p className="step-label"><b>2</b> 메뉴를 누르세요</p>
+      <div className="menu-grid">
+        {items.map((item) => {
+          const t = `menu:${item.id}`;
+          return (
+            <button key={item.id} type="button" className="menu-card" data-demo={t} onClick={() => act(t, A.openSheet(item.id))}>
+              <MenuThumb item={item} />
+              <span className="menu-name">{item.name}</span>
+              <span className="menu-price">{formatPrice(item.price)}</span>
+            </button>
+          );
+        })}
+      </div>
+      {view.sheet && <OptionSheet />}
+      <CartBar />
+    </section>
+  );
+}
+
+/** 메뉴 사진: public/images/menu/<id>.jpg 가 있으면 사진, 없으면 이모지 */
+function MenuThumb({ item, big = false }: { item: MenuItem; big?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const cls = `menu-emoji${big ? ' big' : ''} card-${categoryClass(item.category)}`;
+  if (failed) return <span className={cls} aria-hidden>{menuEmoji(item)}</span>;
+  return (
+    <img className={`${cls} menu-photo`} src={`${import.meta.env.BASE_URL}images/menu/${item.id}.jpg`}
+      alt="" onError={() => setFailed(true)} />
+  );
+}
+
+function OptionSheet() {
+  const { menu, view, act } = useKiosk();
+  const sheet = view.sheet!;
+  const item = menu ? findItem(menu, sheet.menu_id) : undefined;
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') act(null, A.closeSheet()); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [act]);
+
+  if (!menu || !item) return null;
+  const miss = missingMessage(menu, item, sheet.options);
+  const error = sheet.error ?? miss;
+
+  return (
+    <div className="sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) act(null, A.closeSheet()); }}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div className="sheet-head">
+          <MenuThumb item={item} big />
+          <div>
+            <h2 id="sheet-title" className="sheet-title">{item.name}</h2>
+            <p className="sheet-price">{formatPrice(item.price)}</p>
+          </div>
+        </div>
+        <p className="sheet-desc">{item.description}</p>
+        <p className="sheet-info">
+          <span>{item.allergens.length ? `알레르기: ${item.allergens.join(', ')}` : '알레르기 성분 없음'}</span>
+          <span>{item.caffeine ? '☕ 카페인 있음' : '🌙 카페인 없음'}</span>
+        </p>
+
+        {Object.entries(item.options).map(([name, allowed]) => {
+          const def = menu.option_defs[name];
+          if (!def) return null;
+          if (allowed.length <= 1) {
+            const v = allowed[0];
+            return (
+              <div key={name} className="opt-group">
+                <h3 className="opt-label">{def.label}</h3>
+                <p className="opt-only">{def.values[v]?.label ?? v}만 가능해요</p>
+              </div>
+            );
+          }
+          return (
+            <div key={name} className="opt-group" role="radiogroup" aria-label={def.label}>
+              <h3 className="opt-label">{def.label}</h3>
+              <div className="opt-buttons">
+                {allowed.map((v) => {
+                  const t = `option:${name}:${v}`;
+                  const on = sheet.options[name] === v;
+                  return (
+                    <button key={v} type="button" role="radio" aria-checked={on} data-demo={t}
+                      className={`opt-btn ${on ? 'on' : ''} opt-${name}-${v}`} onClick={() => act(t, A.sheetOption(name, v))}>
+                      {on && <span aria-hidden>✔ </span>}{def.values[v]?.label ?? v}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+
+        <div className="opt-group">
+          <h3 className="opt-label">수량</h3>
+          <div className="qty-row">
+            <button type="button" className="qty-btn" data-demo="qty:minus" aria-label="한 잔 빼기"
+              disabled={sheet.qty <= SHEET_QTY_MIN} onClick={() => act('qty:minus', A.sheetQty(-1))}>−</button>
+            <span className="qty-value" aria-live="polite">{sheet.qty}잔</span>
+            <button type="button" className="qty-btn" data-demo="qty:plus" aria-label="한 잔 더하기"
+              disabled={sheet.qty >= SHEET_QTY_MAX} onClick={() => act('qty:plus', A.sheetQty(1))}>+</button>
+          </div>
+        </div>
+
+        {error && <p className="sheet-error" role="alert">{error}</p>}
+
+        <div className="sheet-actions">
+          <button ref={closeRef} type="button" className="btn btn-lg" onClick={() => act(null, A.closeSheet())}>닫기</button>
+          <button type="button" className="btn btn-primary btn-lg btn-add" data-demo="add-to-cart" disabled={!!miss}
+            onClick={() => act('add-to-cart', A.addSheet())}>
+            장바구니에 담기 · {formatPrice(item.price * sheet.qty)}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CartBar() {
+  const { menu, view, act } = useKiosk();
+  const ref = useRef<HTMLDivElement>(null);
+
+  // 메뉴 목록이 아래 주문 패널에 가리지 않도록 높이를 CSS 변수로 알린다
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty('--cart-h', `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => { ro.disconnect(); root.style.setProperty('--cart-h', '0px'); };
+  }, []);
+
+  if (!menu) return null;
+  const count = cartCount(view.cart);
+  const total = cartTotal(menu, view.cart);
+
+  return (
+    <div ref={ref} className="cart-bar">
+      {/* 실제 키오스크처럼 담은 목록을 항상 보여 준다. cartOpen 상태는 서버 기록·시범용으로만 남긴다 */}
+      {count === 0 ? (
+        <p className="cart-empty">아직 담은 음료가 없어요. 위에서 메뉴를 눌러 담아 주세요.</p>
+      ) : (
+        <ul className="cart-lines" aria-label="담은 음료">
+          {view.cart.map((line) => {
+            const key = lineKey(line);
+            const name = displayName(menu, line);
+            return (
+              <li key={key} className="cart-line">
+                <div className="cl-info">
+                  <span className="cl-name">{name}</span>
+                  <span className="cl-price">{formatPrice(linePrice(menu, line))}</span>
+                </div>
+                <div className="cl-qty">
+                  <button type="button" className="qty-btn sm" data-demo={`cart:minus:${key}`} aria-label={`${name} 한 잔 빼기`}
+                    onClick={() => act(`cart:minus:${key}`, A.cartLine(key, { delta: -1 }))}>−</button>
+                  <span className="cl-count">{line.quantity}잔</span>
+                  <button type="button" className="qty-btn sm" data-demo={`cart:plus:${key}`} aria-label={`${name} 한 잔 더하기`}
+                    onClick={() => act(`cart:plus:${key}`, A.cartLine(key, { delta: 1 }))}>+</button>
+                </div>
+                <button type="button" className="btn btn-danger-ghost cl-remove" data-demo={`cart:remove:${key}`}
+                  aria-label={`${name} 삭제`} onClick={() => act(`cart:remove:${key}`, A.cartLine(key, 'remove'))}>삭제</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className="op-row">
+        <button type="button" className="cart-toggle" data-demo="cart:open" disabled={!count} aria-label={`담은 음료 ${count}잔`}
+          onClick={() => act('cart:open', A.cartOpen(true))}>
+          <span><b className="step-no">3</b>🛒 {count}잔</span>
+          <span className="cart-toggle-hint">{count ? '담은 음료' : '비어 있어요'}</span>
+        </button>
+        <div className="op-total"><span>총 금액</span><strong>{formatPrice(total)}</strong></div>
+        <button type="button" className="btn btn-accent btn-checkout" data-demo="cart:checkout"
+          onClick={() => act('cart:checkout', A.go('confirm'))}>
+          <b className="step-no">4</b> 주문하기
+        </button>
+      </div>
+    </div>
+  );
+}

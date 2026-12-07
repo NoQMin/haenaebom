@@ -1,0 +1,85 @@
+// 시범 단계 → reducer 액션, 재생 속도, 자막 위치 (명세 12절)
+import type { DemoStep, DineOption, Menu } from '../api/types';
+import { A, reduceUi, type UiAction, type UiState } from './kioskState';
+
+export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiAction[] {
+  const t = step.target;
+  if (t.startsWith('category:')) {
+    const acts: UiAction[] = [];
+    if (state.screen !== 'menu') acts.push(A.go('menu'));
+    acts.push(A.category(t.slice('category:'.length)));
+    return acts;
+  }
+  if (t.startsWith('menu:')) return [A.openSheet(t.slice('menu:'.length))];
+  if (t.startsWith('option:')) {
+    const rest = t.slice('option:'.length);
+    const i = rest.indexOf(':');
+    if (i < 0) return [];
+    return [A.sheetOption(rest.slice(0, i), rest.slice(i + 1))];
+  }
+  if (t === 'qty:plus') return [A.sheetQty(1)];
+  if (t === 'qty:minus') return [A.sheetQty(-1)];
+  if (t === 'add-to-cart') return [A.addSheet()];
+  if (t === 'cart:open') return [A.cartOpen(true)];
+  if (t === 'cart:checkout') return [A.go('confirm')];
+  const m = /^cart:(minus|plus|remove):(.+)$/.exec(t);
+  if (m) {
+    const acts: UiAction[] = [];
+    if (!state.cartOpen || state.screen !== 'menu') acts.push(A.go('menu'), A.cartOpen(true));
+    acts.push(A.cartLine(m[2], m[1] === 'remove' ? 'remove' : { delta: m[1] === 'plus' ? 1 : -1 }));
+    return acts;
+  }
+  if (t.startsWith('confirm:dine:')) {
+    const acts: UiAction[] = [];
+    if (state.screen !== 'confirm') acts.push(A.go('confirm'));
+    acts.push(A.setDine(t.slice('confirm:dine:'.length) as DineOption));
+    return acts;
+  }
+  return []; // confirm:submit 등: 손가락만 보여 준다
+}
+
+export function applyStep(menu: Menu, state: UiState, step: Pick<DemoStep, 'target'>): UiState {
+  return stepActions(state, step).reduce((s, a) => reduceUi(menu, s, a), state);
+}
+
+export function runSteps(menu: Menu, state: UiState, steps: Pick<DemoStep, 'target'>[]): UiState {
+  return steps.reduce((s, step) => applyStep(menu, s, step), state);
+}
+
+export type StepTiming = { moveMs: number; dwellMs: number; waitForNext: boolean; important: boolean };
+
+export function stepTiming(step: Pick<DemoStep, 'say'>, index: number, focusStep: number | null, slow: boolean): StepTiming {
+  const important = focusStep !== null && index === focusStep;
+  const base = Math.max(1800, step.say.length * 110);
+  const factor = (slow ? 1.5 : 1) * (important ? 1.5 : 1);
+  return {
+    moveMs: Math.round((slow ? 1200 : 800) * (important ? 1.2 : 1)),
+    dwellMs: Math.round(base * factor),
+    waitForNext: slow,
+    important,
+  };
+}
+
+export type Box = { y: number; h: number };
+export type ToolbarBox = { top: number; bottom: number; height: number };
+
+/** 자막 바를 대상의 위·아래 중 빈 공간이 더 넓은 쪽에 둔다 */
+export function captionPlaceFor(target: Box | null, viewportH: number, toolbar: ToolbarBox | null): { atTop: boolean; offset: number } {
+  const toolbarAtTop = !!toolbar && toolbar.top + toolbar.height / 2 < viewportH / 2;
+  const spaceAbove = target ? target.y - (toolbar && toolbarAtTop ? toolbar.bottom : 0) : 0;
+  const spaceBelow = target
+    ? viewportH - (target.y + target.h) - (toolbar && !toolbarAtTop ? viewportH - toolbar.top : 0)
+    : 1;
+  const atTop = !!target && spaceAbove > spaceBelow;
+  let offset = 0;
+  if (toolbar && atTop && toolbarAtTop) offset = toolbar.bottom;
+  if (toolbar && !atTop && !toolbarAtTop) offset = viewportH - toolbar.top;
+  return { atTop, offset };
+}
+
+export const DEMO_TITLES = {
+  preview: '👀 시범: 처음부터 끝까지',
+  full: '👀 시범: 처음부터 끝까지',
+  fix: '👀 이렇게 고쳐요',
+  hint: '👀 다음에 할 일',
+} as const;

@@ -1,0 +1,220 @@
+// 개입 창, 힌트 패널, 버튼 강조(펄스), 미션 배너
+import { useEffect, useRef, useState } from 'react';
+import { listen, sttSupported, type Listener } from '../lib/speech';
+import { AI_NOTE, useKiosk } from './store';
+
+export function findDemoEl(target: string): HTMLElement | null {
+  let els: NodeListOf<HTMLElement>;
+  try {
+    els = document.querySelectorAll<HTMLElement>(`[data-demo="${CSS.escape(target)}"]`);
+  } catch {
+    return null;
+  }
+  for (const el of els) {
+    if (el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden') return el;
+  }
+  return null;
+}
+
+export function MissionBanner() {
+  const { view, practice, demoRun, pendingIv, hintLoading, previewLoading, requestHint, playPreview, say } = useKiosk();
+  if (!practice && !demoRun) return null;
+  if (!demoRun && view.screen !== 'menu' && view.screen !== 'confirm') return null;
+  if (demoRun && demoRun.kind === 'preview' && !practice) {
+    return <div className="mission-banner demo"><span className="mb-tag">👀 시범</span><span className="mb-text">미리 보기</span></div>;
+  }
+  if (demoRun) {
+    return (
+      <div className="mission-banner demo">
+        <span className="mb-tag">👀 시범</span>
+        <span className="mb-text">{practice?.mission.instruction}</span>
+      </div>
+    );
+  }
+  if (!practice) return null;
+  return (
+    <div className="mission-banner">
+      <p className="mb-text"><span className="mb-tag" aria-label="미션">📝</span> {practice.mission.instruction}</p>
+      <div className="mb-help">
+        <span className={`mb-mode ${practice.assist ? 'assist' : 'solo'}`}>
+          {practice.assist ? '🤝 도움' : '💪 혼자'}
+        </span>
+        <button type="button" className="icon-btn" aria-label="미션 다시 듣기" onClick={() => say(`미션입니다. ${practice.mission.instruction}`)}>🔊</button>
+        <button type="button" className="help-btn hint-btn" disabled={hintLoading || !!pendingIv} onClick={() => requestHint()}>
+          💡 힌트
+        </button>
+        <button type="button" className="help-btn" disabled={previewLoading || !!pendingIv} onClick={() => playPreview()}>
+          👀 {previewLoading ? '불러오는 중…' : '시범 보기'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** 실시간 시범 전 개입 창 */
+export function InterventionOverlay() {
+  const { pendingIv, demoRun, startFixDemo } = useKiosk();
+  const iv = pendingIv?.iv;
+  const total = iv ? Math.max(3, Math.ceil(iv.say.length / 8)) : 0;
+  const [left, setLeft] = useState(total);
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!iv || demoRun) return;
+    setLeft(total);
+    btnRef.current?.focus();
+    const started = Date.now();
+    const t = setInterval(() => {
+      const remain = total - Math.floor((Date.now() - started) / 1000);
+      setLeft(Math.max(0, remain));
+      if (remain <= 0) { clearInterval(t); startFixDemo(); }
+    }, 250);
+    return () => clearInterval(t);
+  }, [iv, demoRun, total, startFixDemo]);
+
+  if (!iv || demoRun) return null;
+  return (
+    <div className="modal-backdrop iv-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="iv-title" aria-describedby="iv-say">
+      <div className="modal-card iv-card">
+        <h2 id="iv-title" className="iv-title">✋ 잠깐만요</h2>
+        <p className="iv-mistake">{iv.mistake.message}</p>
+        <p id="iv-say" className="iv-say">{iv.say}</p>
+        {!iv.ai_ok && <p className="ai-note">{AI_NOTE}</p>}
+        <button ref={btnRef} type="button" className="btn btn-primary btn-xl" onClick={startFixDemo}>
+          👀 시범 보기 ({left})
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const TAGS = { hint: '💡 힌트', answer: '💬 답변', next: '👉 이제 직접 해 보세요', error: '⚠️ 안내' } as const;
+
+export function CoachPanel() {
+  const { view, practice, demoRun, pendingIv, coach, hintLoading, requestHint, clearCoach } = useKiosk();
+  const [askOpen, setAskOpen] = useState(false);
+  const [question, setQuestion] = useState('');
+  const [listening, setListening] = useState(false);
+  const [sttError, setSttError] = useState<string | null>(null);
+  const listener = useRef<Listener | null>(null);
+  const canStt = sttSupported();
+
+  const onPractice = !!practice && (view.screen === 'menu' || view.screen === 'confirm');
+  const busy = !!demoRun || !!pendingIv;
+
+  useEffect(() => () => listener.current?.stop(), []);
+  useEffect(() => {
+    if (busy || !onPractice) { listener.current?.stop(); setListening(false); setAskOpen(false); }
+  }, [busy, onPractice]);
+
+  if (!onPractice || busy) return null;
+
+  const ask = (text: string) => {
+    const q = text.trim();
+    if (!q) return;
+    listener.current?.stop();
+    setListening(false);
+    setQuestion('');
+    setAskOpen(false);
+    requestHint(q);
+  };
+
+  const startListening = () => {
+    setSttError(null);
+    listener.current?.stop();
+    const l = listen({
+      onInterim: (t) => setQuestion(t),
+      onFinal: (t) => { setQuestion(t); ask(t); },
+      onError: (m) => setSttError(m),
+      onEnd: () => setListening(false),
+    });
+    listener.current = l;
+    setListening(!!l);
+  };
+
+  const showPanel = hintLoading || !!coach || askOpen;
+
+  return (
+    <>
+      {showPanel && (
+        <section className={`coach-panel tone-${hintLoading ? 'loading' : coach?.tone ?? 'hint'}`} aria-live="polite">
+          {hintLoading ? (
+            <p className="coach-text">💭 생각하는 중이에요…</p>
+          ) : coach ? (
+            <>
+              <span className="coach-tag">
+                {coach.tone === 'hint' && coach.level ? `${TAGS.hint} ${coach.level}단계` : TAGS[coach.tone]}
+              </span>
+              <p className="coach-text">{coach.text}</p>
+              {coach.note && <p className="ai-note">{coach.note}</p>}
+            </>
+          ) : null}
+
+          {askOpen && !hintLoading && (
+            <div className="ask-box">
+              {listening && <p className="listening">🎙️ 듣고 있어요… 말씀해 주세요</p>}
+              {sttError && <p className="stt-error">{sttError}</p>}
+              <form className="ask-row" onSubmit={(e) => { e.preventDefault(); ask(question); }}>
+                {canStt && (
+                  <button type="button" className={`btn mic-btn ${listening ? 'on' : ''}`} aria-label={listening ? '듣기 멈추기' : '말로 물어보기 시작'}
+                    onClick={() => (listening ? (listener.current?.stop(), setListening(false)) : startListening())}>
+                    🎤
+                  </button>
+                )}
+                <input className="ask-input" value={question} onChange={(e) => setQuestion(e.target.value)}
+                  placeholder="궁금한 것을 적어 주세요" aria-label="질문 입력" />
+                <button type="submit" className="btn btn-primary" disabled={!question.trim()}>물어보기</button>
+              </form>
+            </div>
+          )}
+
+          {!hintLoading && (
+            <div className="coach-actions">
+              {coach?.tone === 'error' ? (
+                <button type="button" className="btn btn-primary" onClick={() => requestHint()}>다시 시도</button>
+              ) : (
+                <button type="button" className="btn btn-primary" onClick={() => requestHint()}>💡 더 알려 주세요</button>
+              )}
+              {!askOpen && (
+                <button type="button" className="btn" onClick={() => { setAskOpen(true); setSttError(null); }}>
+                  🎤 말로 물어보기
+                </button>
+              )}
+              <button type="button" className="btn btn-ghost" onClick={() => { clearCoach(); setAskOpen(false); listener.current?.stop(); setListening(false); }}>
+                닫기
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
+/** 눌러야 할 버튼을 깜빡여 짚어 준다 */
+export function TargetPulse() {
+  const { pulse, demoRun, pendingIv } = useKiosk();
+  const [rect, setRect] = useState<DOMRect | null>(null);
+  const hidden = !pulse || !!demoRun || !!pendingIv;
+
+  useEffect(() => {
+    if (hidden || !pulse) { setRect(null); return; }
+    let scrolled = false;
+    const measure = () => {
+      const el = findDemoEl(pulse);
+      if (!el) { setRect(null); return; }
+      if (!scrolled) { scrolled = true; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      setRect(el.getBoundingClientRect());
+    };
+    measure();
+    const t = setInterval(measure, 250);
+    return () => clearInterval(t);
+  }, [pulse, hidden]);
+
+  if (hidden || !rect) return null;
+  const pad = 10;
+  return (
+    <div className="target-pulse" aria-hidden
+      style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
+  );
+}

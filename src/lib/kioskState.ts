@@ -1,0 +1,125 @@
+// 화면 상태 reducer (명세 6절). 학습자 조작과 시범 재생이 같은 순수 함수를 쓴다.
+import type { CartLine, DineOption, Menu } from '../api/types';
+import { addLine, changeLine, displayName, findItem, initialOptions, missingMessage } from './cart';
+
+export type Screen = 'start' | 'missions' | 'missionIntro' | 'menu' | 'confirm' | 'missionResult';
+export type Sheet = { menu_id: string; options: Record<string, string>; qty: number; error: string | null };
+export type Notice = { id: number; text: string };
+export type UiState = {
+  screen: Screen;
+  category: string | null;
+  sheet: Sheet | null;
+  cartOpen: boolean;
+  cart: CartLine[];
+  dine: DineOption | null;
+  notice: Notice | null;
+};
+
+export const initialUi: UiState = {
+  screen: 'start', category: null, sheet: null, cartOpen: false, cart: [], dine: null, notice: null,
+};
+/** 연습 시작·재도전 상태 */
+export const missionStartUi = (): UiState => ({ ...initialUi, screen: 'menu' });
+
+export type UiAction =
+  | { type: 'go'; screen: Screen }
+  | { type: 'category'; category: string }
+  | { type: 'openSheet'; menuId: string }
+  | { type: 'closeSheet' }
+  | { type: 'sheetOption'; name: string; value: string }
+  | { type: 'sheetQty'; delta: number }
+  | { type: 'addSheet' }
+  | { type: 'cartOpen'; open: boolean }
+  | { type: 'setCart'; cart: CartLine[] }
+  | { type: 'cartLine'; key: string; change: { delta: number } | 'remove' }
+  | { type: 'setDine'; dine: DineOption | null }
+  | { type: 'replace'; state: UiState };
+
+export const A = {
+  go: (screen: Screen): UiAction => ({ type: 'go', screen }),
+  category: (category: string): UiAction => ({ type: 'category', category }),
+  openSheet: (menuId: string): UiAction => ({ type: 'openSheet', menuId }),
+  closeSheet: (): UiAction => ({ type: 'closeSheet' }),
+  sheetOption: (name: string, value: string): UiAction => ({ type: 'sheetOption', name, value }),
+  sheetQty: (delta: number): UiAction => ({ type: 'sheetQty', delta }),
+  addSheet: (): UiAction => ({ type: 'addSheet' }),
+  cartOpen: (open: boolean): UiAction => ({ type: 'cartOpen', open }),
+  setCart: (cart: CartLine[]): UiAction => ({ type: 'setCart', cart }),
+  cartLine: (key: string, change: { delta: number } | 'remove'): UiAction => ({ type: 'cartLine', key, change }),
+  setDine: (dine: DineOption | null): UiAction => ({ type: 'setDine', dine }),
+  replace: (state: UiState): UiAction => ({ type: 'replace', state }),
+};
+
+export const SHEET_QTY_MIN = 1;
+export const SHEET_QTY_MAX = 20;
+
+function notice(state: UiState, text: string): Notice {
+  return { id: (state.notice?.id ?? 0) + 1, text };
+}
+
+export function reduceUi(menu: Menu, state: UiState, action: UiAction): UiState {
+  switch (action.type) {
+    case 'go':
+      return { ...state, screen: action.screen, sheet: null, cartOpen: false };
+    case 'category':
+      return { ...state, category: action.category, sheet: null };
+    case 'openSheet': {
+      const item = findItem(menu, action.menuId);
+      if (!item) return state;
+      return {
+        ...state,
+        screen: 'menu',
+        category: item.category,
+        cartOpen: false,
+        sheet: { menu_id: item.id, options: initialOptions(menu, item), qty: 1, error: null },
+      };
+    }
+    case 'closeSheet':
+      return state.sheet ? { ...state, sheet: null } : state;
+    case 'sheetOption': {
+      const sheet = state.sheet;
+      if (!sheet) return state;
+      const item = findItem(menu, sheet.menu_id);
+      if (!item || !item.options[action.name]?.includes(action.value)) return state;
+      return { ...state, sheet: { ...sheet, options: { ...sheet.options, [action.name]: action.value }, error: null } };
+    }
+    case 'sheetQty': {
+      const sheet = state.sheet;
+      if (!sheet) return state;
+      const qty = Math.min(SHEET_QTY_MAX, Math.max(SHEET_QTY_MIN, sheet.qty + action.delta));
+      return qty === sheet.qty ? state : { ...state, sheet: { ...sheet, qty } };
+    }
+    case 'addSheet': {
+      const sheet = state.sheet;
+      if (!sheet) return state;
+      const item = findItem(menu, sheet.menu_id);
+      if (!item) return state;
+      const miss = missingMessage(menu, item, sheet.options);
+      if (miss) return { ...state, sheet: { ...sheet, error: miss } };
+      const line: CartLine = { menu_id: item.id, quantity: sheet.qty, options: { ...sheet.options } };
+      const r = addLine(state.cart, line);
+      if (r.error) return { ...state, sheet: { ...sheet, error: r.error } };
+      return {
+        ...state,
+        cart: r.cart,
+        sheet: null,
+        notice: notice(state, `${displayName(menu, line)} ${sheet.qty}잔 담았어요.`),
+      };
+    }
+    case 'cartOpen':
+      return action.open ? { ...state, cartOpen: true, sheet: null } : { ...state, cartOpen: false };
+    case 'setCart':
+      return { ...state, cart: action.cart, cartOpen: action.cart.length ? state.cartOpen : false };
+    case 'cartLine': {
+      const r = changeLine(state.cart, action.key, action.change);
+      if (r.error) return { ...state, notice: notice(state, r.error) };
+      return { ...state, cart: r.cart, cartOpen: r.cart.length ? state.cartOpen : false };
+    }
+    case 'setDine':
+      return { ...state, dine: action.dine };
+    case 'replace':
+      return action.state;
+    default:
+      return state;
+  }
+}

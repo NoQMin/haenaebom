@@ -1,0 +1,923 @@
+{
+ "m1": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:americano",
+    "say": "'아메리카노'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:ice",
+    "say": "'차갑게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m2": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:cafe_latte",
+    "say": "'카페라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:hot",
+    "say": "'따뜻하게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "qty:plus",
+    "say": "'+'를 눌러 2잔으로 만들어요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m3": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:음료",
+    "say": "'음료' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:strawberry_latte",
+    "say": "'딸기라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:dine:takeout",
+    "say": "'포장'을 골라요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m4": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:vanilla_latte",
+    "say": "'바닐라라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:ice",
+    "say": "'차갑게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:sweetness:less",
+    "say": "'덜 달게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m5": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:americano",
+    "say": "'아메리카노'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:hot",
+    "say": "'따뜻하게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:음료",
+    "say": "'음료' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:lemonade",
+    "say": "'레몬에이드'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "qty:plus",
+    "say": "'+'를 눌러 2잔으로 만들어요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:dine:dine_in",
+    "say": "'매장에서 먹고 가기'를 골라요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m6": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:차",
+    "say": "'차' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:chamomile",
+    "say": "'캐모마일 차'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m7": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:음료",
+    "say": "'음료' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:lemonade",
+    "say": "'레몬에이드'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m8": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:decaf_americano",
+    "say": "'디카페인 아메리카노'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:hot",
+    "say": "'따뜻하게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m9": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:음료",
+    "say": "'음료' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:green_tea_latte",
+    "say": "'녹차라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:ice",
+    "say": "'차갑게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "qty:plus",
+    "say": "'+'를 눌러 2잔으로 만들어요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "qty:plus",
+    "say": "'+'를 눌러 3잔으로 만들어요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m10": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:americano",
+    "say": "'아메리카노'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:hot",
+    "say": "'따뜻하게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "qty:plus",
+    "say": "'+'를 눌러 2잔으로 만들어요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:dine:takeout",
+    "say": "'포장'을 골라요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m11": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:음료",
+    "say": "'음료' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:green_tea_latte",
+    "say": "'녹차라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:hot",
+    "say": "'따뜻하게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:sweetness:less",
+    "say": "'덜 달게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:dine:dine_in",
+    "say": "'매장에서 먹고 가기'를 골라요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m12": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:cafe_latte",
+    "say": "'카페라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:hot",
+    "say": "'따뜻하게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:cafe_latte",
+    "say": "'카페라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:ice",
+    "say": "'차갑게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m13": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:americano",
+    "say": "'아메리카노'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:ice",
+    "say": "'차갑게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:음료",
+    "say": "'음료' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:strawberry_latte",
+    "say": "'딸기라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:차",
+    "say": "'차' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:chamomile",
+    "say": "'캐모마일 차'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:dine:takeout",
+    "say": "'포장'을 골라요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m14": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:vanilla_latte",
+    "say": "'바닐라라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:ice",
+    "say": "'차갑게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:sweetness:less",
+    "say": "'덜 달게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "qty:plus",
+    "say": "'+'를 눌러 2잔으로 만들어요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:decaf_americano",
+    "say": "'디카페인 아메리카노'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:hot",
+    "say": "'따뜻하게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:dine:dine_in",
+    "say": "'매장에서 먹고 가기'를 골라요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ },
+ "m15": {
+  "focus_step": null,
+  "steps": [
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:음료",
+    "say": "'음료' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:lemonade",
+    "say": "'레몬에이드'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:sweetness:less",
+    "say": "'덜 달게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "qty:plus",
+    "say": "'+'를 눌러 2잔으로 만들어요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:green_tea_latte",
+    "say": "'녹차라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:ice",
+    "say": "'차갑게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "category:커피",
+    "say": "'커피' 메뉴를 눌러요."
+   },
+   {
+    "screen": "menu",
+    "action": "tap",
+    "target": "menu:cafe_latte",
+    "say": "'카페라떼'를 눌러요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "option:temp:hot",
+    "say": "'따뜻하게'를 골라요."
+   },
+   {
+    "screen": "option",
+    "action": "tap",
+    "target": "add-to-cart",
+    "say": "'장바구니에 담기'를 눌러요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:open",
+    "say": "아래 장바구니를 눌러 담은 음료를 확인해요."
+   },
+   {
+    "screen": "cart",
+    "action": "tap",
+    "target": "cart:checkout",
+    "say": "'주문하기'를 눌러요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:dine:takeout",
+    "say": "'포장'을 골라요."
+   },
+   {
+    "screen": "confirm",
+    "action": "tap",
+    "target": "confirm:submit",
+    "say": "'주문 완료'를 눌러 주문을 마쳐요."
+   }
+  ]
+ }
+}
