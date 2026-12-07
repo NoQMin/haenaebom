@@ -47,7 +47,10 @@ h1, h2, h3, p { margin: 0; }
   word-break: keep-all;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+  overflow-x: clip; /* 무엇이 넘쳐도 화면이 옆으로 밀리지 않게 */
 }
+.show-sm { display: none; }
+.cart-summary { display: none; margin: 0 0 0.3em; padding: 0 0.2em; color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .kiosk-main {
   max-width: 1100px;
@@ -119,7 +122,7 @@ h1, h2, h3, p { margin: 0; }
 .mission-banner .icon-btn { background: rgba(255,255,255,.14); color: inherit; border-color: rgba(255,255,255,.45); }
 .mb-help { display: flex; align-items: center; gap: 0.3em; flex-basis: 100%; }
 .help-btn {
-  flex: 1; min-height: 64px; border-radius: var(--r-sm); padding: 0 0.3em; white-space: nowrap;
+  flex: 1 1 0; min-width: 0; min-height: 64px; border-radius: var(--r-sm); padding: 0 0.3em; white-space: nowrap;
   border: 0; background: rgba(255,255,255,.14); color: #fff;
   font-weight: 800; font-size: 1em;
 }
@@ -526,4 +529,51 @@ h1, h2, h3, p { margin: 0; }
 }
 @media (max-width: 420px) {
   .menu-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ============ 휴대폰 (480px 이하) ============
+   메뉴를 볼 자리를 넓히려고 머리·주문 패널을 줄이고, 장바구니 목록은 접어 둔다.
+   MenuScreen.tsx의 isPhone()과 같은 기준 */
+@media (max-width: 480px) {
+  .hide-sm { display: none; }
+  .show-sm { display: inline; }
+
+  .toolbar { padding: 0.2em 0.3em; }
+  .kiosk-main { padding: 0.7em 0.6em calc(var(--cart-h) + 3em); }
+
+  .mission-banner { padding: 0.3em 0.4em 0.35em; gap: 0.25em; }
+  .mb-text { font-size: 0.9em; min-width: 0; }
+  .mb-help { gap: 0.25em; }
+  .mb-mode { font-size: 0.7em; padding: 0.15em 0.5em; }
+  .mission-banner .icon-btn { flex-shrink: 0; }
+  .help-btn { font-size: 0.9em; }
+  .help-btn.hint-btn { font-size: 1em; }
+  .coach-text { font-size: 1.1em; }
+
+  .menu-screen { padding: 0 0.4em; }
+  .cat-tab { min-height: 64px; font-size: 1.05em; }
+
+  /* 주문 패널: 총 금액 한 줄 → [🛒 n잔 목록 보기] [주문하기] */
+  .cart-bar { padding: 0.35em 0.4em 0.4em; }
+  .cart-bar .cart-empty, .cart-bar:not(.open) .cart-lines { display: none; }
+  .cart-bar:not(.open) .cart-summary { display: block; }
+  .cart-lines { max-height: 40vh; }
+  .op-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .op-total { grid-column: 1 / -1; order: -1; flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 0.2em; }
+  .cart-toggle, .btn-checkout { min-height: 68px; }
+
+  /* 장바구니 한 줄: 위에 이름·가격, 아래에 [− n잔 +] [삭제] */
+  .cart-line { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.25em; }
+  .cl-info { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: baseline; gap: 0.5em; }
+
+  /* 알림은 미션 배너를 가리지 않게 아래쪽(주문 패널 위)에 */
+  /* 메뉴 화면에서만 아래로: 위쪽 미션 배너를 가리지 않게 (다른 화면은 아래에 버튼이 있어 위 그대로) */
+  .screen-menu .toast-wrap { top: auto; bottom: calc(var(--cart-h) + 12px); }
+  .receipt-lines li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.5em; }
+  .r-name { word-break: keep-all; }
+
+  .sheet { padding: 0.8em 0.7em 1em; }
+  .opt-btn { min-height: 72px; font-size: 1.05em; }
+  .intro-instruction { font-size: 1.5em; }
+  .order-number { font-size: 3.6em; }
 }

@@ -136,13 +136,16 @@ function OptionSheet() {
           <button ref={closeRef} type="button" className="btn btn-lg" onClick={() => act(null, A.closeSheet())}>닫기</button>
           <button type="button" className="btn btn-primary btn-lg btn-add" data-demo="add-to-cart" disabled={!!miss}
             onClick={() => act('add-to-cart', A.addSheet())}>
-            장바구니에 담기 · {formatPrice(item.price * sheet.qty)}
+            <span className="hide-sm">장바구니에 </span>담기 · {formatPrice(item.price * sheet.qty)}
           </button>
         </div>
       </div>
     </div>
   );
 }
+
+// styles.css의 휴대폰 배치(@media max-width: 480px)와 같은 기준
+const isPhone = () => window.matchMedia('(max-width: 480px)').matches;
 
 function CartBar() {
   const { menu, view, act } = useKiosk();
@@ -163,10 +166,12 @@ function CartBar() {
   if (!menu) return null;
   const count = cartCount(view.cart);
   const total = cartTotal(menu, view.cart);
+  const first = view.cart[0];
+  const rest = first ? count - first.quantity : 0;
 
   return (
-    <div ref={ref} className="cart-bar">
-      {/* 실제 키오스크처럼 담은 목록을 항상 보여 준다. cartOpen 상태는 서버 기록·시범용으로만 남긴다 */}
+    <div ref={ref} className={`cart-bar ${view.cartOpen ? 'open' : ''}`}>
+      {/* 실제 키오스크처럼 담은 목록을 항상 보여 준다. 휴대폰(좁은 화면)에서만 접어 두고 [🛒 n잔]으로 펼친다 */}
       {count === 0 ? (
         <p className="cart-empty">아직 담은 음료가 없어요. 위에서 메뉴를 눌러 담아 주세요.</p>
       ) : (
@@ -194,11 +199,22 @@ function CartBar() {
           })}
         </ul>
       )}
+      {/* 휴대폰에서 목록을 접었을 때도 무엇을 담았는지 보이게 */}
+      {first && (
+        <p className="cart-summary">
+          {displayName(menu, first)} {first.quantity}잔{rest > 0 && ` 외 ${rest}잔`}
+        </p>
+      )}
       <div className="op-row">
         <button type="button" className="cart-toggle" data-demo="cart:open" disabled={!count} aria-label={`담은 음료 ${count}잔`}
-          onClick={() => act('cart:open', A.cartOpen(true))}>
+          aria-expanded={view.cartOpen}
+          onClick={() => act('cart:open', A.cartOpen(isPhone() ? !view.cartOpen : true))}>
           <span><b className="step-no">3</b>🛒 {count}잔</span>
-          <span className="cart-toggle-hint">{count ? '담은 음료' : '비어 있어요'}</span>
+          <span className="cart-toggle-hint">
+            {!count ? '비어 있어요' : (
+              <><span className="hide-sm">담은 음료</span><span className="show-sm">{view.cartOpen ? '접기 ▼' : '목록 보기 ▲'}</span></>
+            )}
+          </span>
         </button>
         <div className="op-total"><span>총 금액</span><strong>{formatPrice(total)}</strong></div>
         <button type="button" className="btn btn-accent btn-checkout" data-demo="cart:checkout"

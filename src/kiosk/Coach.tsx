@@ -44,7 +44,7 @@ export function MissionBanner() {
           💡 힌트
         </button>
         <button type="button" className="help-btn" disabled={previewLoading || !!pendingIv} onClick={() => playPreview()}>
-          👀 {previewLoading ? '불러오는 중…' : '시범 보기'}
+          👀 {previewLoading ? '불러오는 중…' : <>시범<span className="hide-sm"> 보기</span></>}
         </button>
       </div>
     </div>

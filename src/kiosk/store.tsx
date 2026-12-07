@@ -269,14 +269,20 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       }
       setCoach({ tone: r.kind === 'answer' ? 'answer' : 'hint', text: r.text, level: r.level, note: r.ai_ok ? null : AI_NOTE });
       say(r.text);
-      if (r.highlight_target) setPulseNow(r.highlight_target);
+      if (r.highlight_target) {
+        // 휴대폰에서는 장바구니가 접혀 있을 수 있으니, 짚을 버튼이 줄 안에 있으면 펼친다
+        if (/^cart:(minus|plus|remove):/.test(r.highlight_target) && !uiRef.current.cartOpen) {
+          setUi({ ...uiRef.current, cartOpen: true, sheet: null });
+        }
+        setPulseNow(r.highlight_target);
+      }
     } catch {
       setCoach({ tone: 'error', text: '힌트를 불러오지 못했어요. 다시 눌러 주세요.' });
     } finally {
       hintLoadingRef.current = false;
       setHintLoading(false);
     }
-  }, [playDemo, say, setPulseNow]);
+  }, [playDemo, say, setPulseNow, setUi]);
 
   // ---------- 채점 ----------
   const submit = useCallback(async () => {
