@@ -13,7 +13,6 @@ export function StartScreen() {
         <p className="start-sub">진짜 카페 키오스크와 똑같은 화면이에요.<br />실제로 주문·결제되지 않아요.</p>
       </div>
       <button type="button" className="start-touch" onClick={goMissions} autoFocus>
-        <span className="start-touch-ico" aria-hidden>👆</span>
         <span className="start-touch-label">📝 연습 시작하기</span>
         <span className="start-touch-help">미션을 하나 고르고, 틀리면 시범을 보며 다시 해 봐요.</span>
       </button>

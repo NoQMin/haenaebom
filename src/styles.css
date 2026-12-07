@@ -196,10 +196,9 @@ h1, h2, h3, p { margin: 0; }
   background: var(--go); color: var(--go-text);
   box-shadow: 0 8px 0 var(--go-press), 0 18px 40px rgba(0,0,0,.35);
   padding: 0.7em 1em 0.8em;
-  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.6em; text-align: left;
+  display: flex; flex-direction: column; justify-content: center; gap: 0.1em; text-align: left;
 }
 .start-touch:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--go-press), 0 10px 24px rgba(0,0,0,.3); }
-.start-touch-ico { grid-row: span 2; font-size: 2.6em; line-height: 1; animation: tap 1.6s ease-in-out infinite; }
 .start-touch-label { font-size: 1.7em; font-weight: 900; letter-spacing: -0.02em; }
 .start-touch-help { font-size: 0.85em; font-weight: 600; }
 
@@ -513,10 +512,9 @@ h1, h2, h3, p { margin: 0; }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(1.04); } }
 @keyframes slideUp { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
 @keyframes toastIn { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes tap { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(0.15em) scale(.92); } }
 @keyframes printOut { from { clip-path: inset(0 0 100% 0); transform: translateY(-0.6em); } to { clip-path: inset(0 0 0 0); transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .demo-box, .target-pulse, .mic-btn.on, .start-touch-ico { animation: none; }
+  .demo-box, .target-pulse, .mic-btn.on { animation: none; }
   .sheet, .toast, .receipt-slip { animation: none; }
 }
 
