@@ -45,12 +45,6 @@ export function DineChip() {
   );
 }
 
-/** 매장/포장·적립·결제 화면에서도 미션을 볼 수 있게 */
-function MissionNote() {
-  const { practice } = useKiosk();
-  return practice ? <p className="order-mission"><b>미션</b>{practice.mission.instruction}</p> : null;
-}
-
 function TotalBar() {
   const { menu, view } = useKiosk();
   if (!menu) return null;
@@ -67,7 +61,6 @@ export function DineScreen() {
   return (
     <section className="screen order-screen dine-screen">
       <OrderSteps at="dine" />
-      <MissionNote />
       <h1 className="screen-title big-q">어디에서 드시나요?</h1>
       <div className="choice-grid">
         {DINE.map(({ d, ico, label, sub }) => (
@@ -95,17 +88,16 @@ export function PointsScreen() {
     return (
       <section className="screen order-screen">
         <OrderSteps at="points" />
-        <MissionNote />
-        <h1 className="screen-title big-q">포인트를 적립하시겠어요?</h1>
+          <h1 className="screen-title big-q">포인트를 적립하시겠어요?</h1>
         <p className="screen-sub center">휴대폰 번호로 적립해요. 적립하지 않아도 주문할 수 있어요.</p>
         <div className="choice-grid">
-          <button type="button" className="big-choice" data-demo="points:yes" onClick={() => act(null, A.setPoints('typing'))}>
+          <button type="button" className="big-choice" data-demo="points:yes" onClick={() => act('points:yes', A.setPoints('typing'))}>
             <span className="bc-ico" aria-hidden>⭐</span>
             <span className="bc-label">적립할게요</span>
             <span className="bc-sub">휴대폰 번호를 눌러요</span>
           </button>
           <button type="button" className="big-choice" data-demo="points:skip"
-            onClick={() => act(null, A.setPoints('skipped'), A.go('pay'))}>
+            onClick={() => act('points:skip', A.setPoints('skipped'), A.go('pay'))}>
             <span className="bc-ico" aria-hidden>➡️</span>
             <span className="bc-label">적립 안 할게요</span>
             <span className="bc-sub">바로 결제로 넘어가요</span>
@@ -120,7 +112,6 @@ export function PointsScreen() {
   return (
     <section className="screen order-screen">
       <OrderSteps at="points" />
-      <MissionNote />
       <h1 className="screen-title big-q">휴대폰 번호를 눌러 주세요</h1>
       <p className="screen-sub center">연습이라 아무 번호나 눌러도 돼요. 번호는 저장되지 않아요.</p>
       <div className="phone-display" aria-live="polite" aria-label={`010 ${digits}`}>
@@ -139,7 +130,7 @@ export function PointsScreen() {
       <div className="order-actions">
         <button type="button" className="btn btn-lg" onClick={() => { setDigits(''); act(null, A.setPoints(null)); }}>← 이전</button>
         <button type="button" className="btn btn-accent btn-xl btn-submit" data-demo="points:save" disabled={digits.length < 8}
-          onClick={() => { setDigits(''); showToast('포인트를 적립했어요. (연습)'); act(null, A.setPoints('saved'), A.go('pay')); }}>
+          onClick={() => { setDigits(''); showToast('포인트를 적립했어요. (연습)'); act('points:save', A.setPoints('saved'), A.go('pay')); }}>
           {digits.length < 8 ? `${8 - digits.length}자리 더 눌러 주세요` : '적립하기'}
         </button>
       </div>
@@ -160,13 +151,12 @@ export function PayScreen() {
   return (
     <section className="screen order-screen pay-screen">
       <OrderSteps at="pay" />
-      <MissionNote />
       <TotalBar />
       <h2 className="sub-q">결제 방법을 골라 주세요</h2>
       <div className="choice-grid" role="radiogroup" aria-label="결제 방법">
         {METHODS.map(({ id, ico, label }) => (
           <button key={id} type="button" role="radio" aria-checked={method === id} data-demo={`pay:${id}`}
-            className={`big-choice compact ${method === id ? 'on' : ''}`} disabled={submitting} onClick={() => act(null, A.setPayment(id))}>
+            className={`big-choice compact ${method === id ? 'on' : ''}`} disabled={submitting} onClick={() => act(`pay:${id}`, A.setPayment(id))}>
             <span className="bc-ico" aria-hidden>{ico}</span>
             <span className="bc-label">{label}</span>
             {method === id && <span className="bc-check">✔ 선택됨</span>}

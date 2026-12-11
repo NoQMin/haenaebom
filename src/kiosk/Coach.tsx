@@ -3,6 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { listen, sttSupported, type Listener } from '../lib/speech';
 import { AI_NOTE, useKiosk } from './store';
 import { cssRect } from '../lib/screenFit';
+import { isLocalHintScreen } from '../lib/localHint';
+import type { Screen } from '../lib/kioskState';
+
+/** 위쪽 미션·도움 바를 보여 주는 주문 화면 */
+const ORDER_SCREENS: Screen[] = ['dine', 'menu', 'confirm', 'points', 'pay'];
 
 export function findDemoEl(target: string): HTMLElement | null {
   let els: NodeListOf<HTMLElement>;
@@ -20,7 +25,7 @@ export function findDemoEl(target: string): HTMLElement | null {
 export function MissionBanner() {
   const { view, practice, demoRun, pendingIv, hintLoading, previewLoading, requestHint, playPreview, say } = useKiosk();
   if (!practice && !demoRun) return null;
-  if (!demoRun && view.screen !== 'menu' && view.screen !== 'confirm') return null;
+  if (!demoRun && !ORDER_SCREENS.includes(view.screen)) return null;
   if (demoRun && demoRun.kind === 'preview' && !practice) {
     return <div className="mission-banner demo"><span className="mb-tag">👀 시범</span><span className="mb-text">미리 보기</span></div>;
   }
@@ -100,7 +105,8 @@ export function CoachPanel() {
   const listener = useRef<Listener | null>(null);
   const canStt = sttSupported();
 
-  const onPractice = !!practice && (view.screen === 'menu' || view.screen === 'confirm');
+  const onPractice = !!practice && ORDER_SCREENS.includes(view.screen);
+  const canAsk = !isLocalHintScreen(view.screen); // 서버가 아는 화면(메뉴·주문 확인)에서만 질문을 받는다
   const busy = !!demoRun || !!pendingIv;
 
   useEffect(() => () => listener.current?.stop(), []);
@@ -176,7 +182,7 @@ export function CoachPanel() {
               ) : (
                 <button type="button" className="btn btn-primary" onClick={() => requestHint()}>💡 더 알려 주세요</button>
               )}
-              {!askOpen && (
+              {!askOpen && canAsk && (
                 <button type="button" className="btn" onClick={() => { setAskOpen(true); setSttError(null); }}>
                   🎤 말로 물어보기
                 </button>

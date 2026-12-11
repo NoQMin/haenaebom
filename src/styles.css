@@ -416,8 +416,6 @@ h1, h2, h3, p { margin: 0; }
 .order-steps li.now { color: var(--text); font-weight: 900; }
 .order-steps li.now b { background: var(--go); border-color: var(--navy); color: var(--go-text); }
 
-.order-mission { display: flex; gap: 0.6em; align-items: baseline; font-weight: 800; background: var(--coach-soft); color: var(--coach); border-radius: var(--r); padding: 0.55em 0.9em; }
-.order-mission b { background: var(--coach); color: #fff; border-radius: 999px; padding: 0 0.6em; font-size: 0.85em; flex-shrink: 0; }
 
 /* 큰 선택 카드 (매장/포장 · 적립 · 결제 방법) */
 .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; }

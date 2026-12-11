@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client';
 import type { Demo, Intervention, Menu, Mission, SubmitResult } from '../api/types';
 import { beep } from '../lib/beep';
 import { A, initialUi, missionStartUi, orderStartUi, reduceUi, type UiAction, type UiState } from '../lib/kioskState';
+import { isLocalHintScreen, localHint } from '../lib/localHint';
 import { withMenuExtras } from '../lib/menuExtras';
 import { markDone } from '../lib/missions';
 import { cartOf, createSequencer, eventContext, eventScreen, restoreFor } from '../lib/practice';
@@ -100,6 +101,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
   const pulseRef = useRef(pulse);
   const menuRef = useRef(menu);
   const hintLoadingRef = useRef(false);
+  const localLevelRef = useRef({ key: '', level: 0 }); // 같은 화면에서 힌트를 또 누르면 2단계(버튼 짚기)
   const submittingRef = useRef(false);
   const seq = useRef(createSequencer()).current;
   const demoIdRef = useRef(0);
@@ -247,6 +249,18 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     const m = menuRef.current;
     if (!p || !m || hintLoadingRef.current || demoRef.current || ivRef.current) return;
     const snapshot = uiRef.current;
+    // 매장/포장·적립·결제는 답이 미션 목표로 정해져 있어 서버에 묻지 않고 바로 알려 준다
+    if (!question && isLocalHintScreen(snapshot.screen)) {
+      const key = `${snapshot.screen}:${snapshot.points ?? ''}:${snapshot.payment ?? ''}`;
+      const level: 1 | 2 = localLevelRef.current.key === key && localLevelRef.current.level >= 1 ? 2 : 1;
+      localLevelRef.current = { key, level };
+      const h = localHint(snapshot, p.mission, level);
+      if (!h) return;
+      setCoach({ tone: 'hint', text: h.text, level, note: null });
+      say(h.text);
+      setPulseNow(h.target);
+      return;
+    }
     hintLoadingRef.current = true;
     setHintLoading(true);
     setPulseNow(null);
@@ -391,7 +405,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       const demo = await api.missionDemo(m.id);
       // 소개 화면 또는 주문 중(메뉴·확인)에서. 끝나면 학습자 상태(장바구니 포함)는 그대로 돌아온다
       const from = uiRef.current.screen;
-      if (from !== 'missionIntro' && from !== 'menu' && from !== 'confirm') return;
+      if (from !== 'missionIntro' && from !== 'menu' && from !== 'confirm' && !isLocalHintScreen(from)) return;
       if (demoRef.current || ivRef.current) return;
       playDemo('preview', demo, false, missionStartUi());
     } catch (e) {
