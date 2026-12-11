@@ -101,7 +101,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
   const pulseRef = useRef(pulse);
   const menuRef = useRef(menu);
   const hintLoadingRef = useRef(false);
-  const localLevelRef = useRef({ key: '', level: 0 }); // 같은 화면에서 힌트를 또 누르면 2단계(버튼 짚기)
+  const localLevelRef = useRef({ key: '', level: 0 }); // 같은 연습·화면에서 힌트를 또 누르면 2단계(버튼 짚기)
+  const localHintsRef = useRef({ practiceId: '', count: 0 }); // 서버가 세지 않는 힌트 횟수 (결과 화면에 더한다)
   const submittingRef = useRef(false);
   const seq = useRef(createSequencer()).current;
   const demoIdRef = useRef(0);
@@ -251,11 +252,13 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     const snapshot = uiRef.current;
     // 매장/포장·적립·결제는 답이 미션 목표로 정해져 있어 서버에 묻지 않고 바로 알려 준다
     if (!question && isLocalHintScreen(snapshot.screen)) {
-      const key = `${snapshot.screen}:${snapshot.points ?? ''}:${snapshot.payment ?? ''}`;
+      const key = `${p.practiceId}:${snapshot.screen}:${snapshot.points ?? ''}:${snapshot.payment ?? ''}`;
       const level: 1 | 2 = localLevelRef.current.key === key && localLevelRef.current.level >= 1 ? 2 : 1;
       localLevelRef.current = { key, level };
       const h = localHint(snapshot, p.mission, level);
       if (!h) return;
+      const c = localHintsRef.current;
+      localHintsRef.current = { practiceId: p.practiceId, count: (c.practiceId === p.practiceId ? c.count : 0) + 1 };
       setCoach({ tone: 'hint', text: h.text, level, note: null });
       say(h.text);
       setPulseNow(h.target);
@@ -319,7 +322,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       seq.invalidate();
       setCoach(null);
       setPulseNow(null);
-      setResult(r);
+      const local = localHintsRef.current.practiceId === p.practiceId ? localHintsRef.current.count : 0;
+      setResult(local ? { ...r, summary: { ...r.summary, hints_used: r.summary.hints_used + local } } : r);
       setUi({ ...uiRef.current, screen: 'missionResult', sheet: null, cartOpen: false });
       if (r.passed) {
         markDone(p.mission.id);
