@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { listen, sttSupported, type Listener } from '../lib/speech';
 import { AI_NOTE, useKiosk } from './store';
+import { cssRect } from '../lib/screenFit';
 
 export function findDemoEl(target: string): HTMLElement | null {
   let els: NodeListOf<HTMLElement>;
@@ -194,7 +195,7 @@ export function CoachPanel() {
 /** 눌러야 할 버튼을 깜빡여 짚어 준다 */
 export function TargetPulse() {
   const { pulse, demoRun, pendingIv } = useKiosk();
-  const [rect, setRect] = useState<DOMRect | null>(null);
+  const [rect, setRect] = useState<ReturnType<typeof cssRect> | null>(null);
   const hidden = !pulse || !!demoRun || !!pendingIv;
 
   useEffect(() => {
@@ -204,7 +205,7 @@ export function TargetPulse() {
       const el = findDemoEl(pulse);
       if (!el) { setRect(null); return; }
       if (!scrolled) { scrolled = true; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      setRect(el.getBoundingClientRect());
+      setRect(cssRect(el.getBoundingClientRect()));
     };
     measure();
     const t = setInterval(measure, 250);

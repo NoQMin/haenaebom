@@ -4,13 +4,14 @@ import { ErrorPanel, IdleGuard, Loading, ToastView, Toolbar } from './common';
 import { ConfirmScreen } from './ConfirmScreen';
 import { DemoPlayer } from './DemoPlayer';
 import { MenuScreen } from './MenuScreen';
+import { DineScreen, PayScreen, PointsScreen } from './OrderScreens';
 import { MissionIntroScreen, MissionListScreen, MissionResultScreen } from './MissionScreens';
 import { StartScreen } from './StartScreen';
 import { KioskProvider, useKiosk } from './store';
 
 function Screen() {
   const { view, menu, menuError, loadMenu } = useKiosk();
-  const needsMenu = view.screen === 'menu' || view.screen === 'confirm';
+  const needsMenu = view.screen === 'menu' || view.screen === 'confirm' || view.screen === 'pay';
   if (needsMenu && !menu) {
     return menuError
       ? <ErrorPanel text={menuError} onRetry={loadMenu} />
@@ -20,8 +21,11 @@ function Screen() {
     case 'start': return <StartScreen />;
     case 'missions': return <MissionListScreen />;
     case 'missionIntro': return <MissionIntroScreen />;
+    case 'dine': return <DineScreen />;
     case 'menu': return <MenuScreen />;
     case 'confirm': return <ConfirmScreen />;
+    case 'points': return <PointsScreen />;
+    case 'pay': return <PayScreen />;
     case 'missionResult': return <MissionResultScreen />;
   }
 }

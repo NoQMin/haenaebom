@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { applyStep, captionPlaceFor, DEMO_TITLES, stepTiming } from '../lib/demo';
 import { speak, stopSpeaking } from '../lib/speech';
+import { cssRect, viewH, viewW } from '../lib/screenFit';
 import { findDemoEl } from './Coach';
 import { useKiosk } from './store';
 
@@ -56,7 +57,7 @@ export function DemoPlayer() {
     const toolbarRect = () => {
       const el = document.querySelector('.toolbar');
       if (!el) return null;
-      const r = el.getBoundingClientRect();
+      const r = cssRect(el.getBoundingClientRect());
       return { top: r.top, bottom: r.bottom, height: r.height };
     };
 
@@ -68,11 +69,11 @@ export function DemoPlayer() {
       setImportant(false);
       setCaption('');
       setPressing(false);
-      setFinger({ x: window.innerWidth / 2, y: window.innerHeight * 0.85, ms: 0 });
+      setFinger({ x: viewW() / 2, y: viewH() * 0.85, ms: 0 });
 
       if (run.opts.intro) {
         setCaption(run.opts.intro);
-        setPlace(captionPlaceFor(null, window.innerHeight, toolbarRect()));
+        setPlace(captionPlaceFor(null, viewH(), toolbarRect()));
         speak(run.opts.intro);
         await wait(Math.max(1500, run.opts.intro.length * 100));
       }
@@ -89,13 +90,13 @@ export function DemoPlayer() {
         if (el) {
           el.scrollIntoView({ block: 'center', behavior: 'smooth' });
           await wait(450);
-          const r = el.getBoundingClientRect();
+          const r = cssRect(el.getBoundingClientRect());
           setBox({ left: r.left, top: r.top, width: r.width, height: r.height });
           setFinger({ x: r.left + r.width / 2, y: r.top + r.height / 2, ms: t.moveMs });
-          setPlace(captionPlaceFor({ y: r.top, h: r.height }, window.innerHeight, toolbarRect()));
+          setPlace(captionPlaceFor({ y: r.top, h: r.height }, viewH(), toolbarRect()));
         } else {
           setBox(null); // 대상이 없어도 멈추지 않는다
-          setPlace(captionPlaceFor(null, window.innerHeight, toolbarRect()));
+          setPlace(captionPlaceFor(null, viewH(), toolbarRect()));
         }
         setCaption(step.say);
         speak((t.important ? '여기가 중요해요. ' : '') + step.say);
@@ -132,7 +133,7 @@ export function DemoPlayer() {
     const update = () => {
       const el = findDemoEl(target);
       if (!el) return;
-      const r = el.getBoundingClientRect();
+      const r = cssRect(el.getBoundingClientRect());
       setBox({ left: r.left, top: r.top, width: r.width, height: r.height });
     };
     window.addEventListener('resize', update);

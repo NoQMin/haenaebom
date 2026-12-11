@@ -2,7 +2,7 @@
 import type { CartLine, DineOption, Menu } from '../api/types';
 import { addLine, changeLine, displayName, findItem, initialOptions, missingMessage } from './cart';
 
-export type Screen = 'start' | 'missions' | 'missionIntro' | 'menu' | 'confirm' | 'missionResult';
+export type Screen = 'start' | 'missions' | 'missionIntro' | 'dine' | 'menu' | 'confirm' | 'points' | 'pay' | 'missionResult';
 export type Sheet = { menu_id: string; options: Record<string, string>; qty: number; error: string | null };
 export type Notice = { id: number; text: string };
 export type UiState = {
@@ -20,6 +20,8 @@ export const initialUi: UiState = {
 };
 /** 연습 시작·재도전 상태 */
 export const missionStartUi = (): UiState => ({ ...initialUi, screen: 'menu' });
+/** 학습자가 연습을 시작할 때: 매장/포장부터 고른다 (시범은 missionStartUi에서 시작) */
+export const orderStartUi = (): UiState => ({ ...initialUi, screen: 'dine' });
 
 export type UiAction =
   | { type: 'go'; screen: Screen }

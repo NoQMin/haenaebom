@@ -29,6 +29,14 @@ export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiA
     acts.push(A.cartLine(m[2], m[1] === 'remove' ? 'remove' : { delta: m[1] === 'plus' ? 1 : -1 }));
     return acts;
   }
+  // 새 대본: 맨 처음 매장/포장 화면에서 고른다
+  if (t.startsWith('dine:')) {
+    const acts: UiAction[] = [];
+    if (state.screen !== 'dine') acts.push(A.go('dine'));
+    acts.push(A.setDine(t.slice('dine:'.length) as DineOption));
+    return acts;
+  }
+  // 옛 대본(확인 화면에서 고르기): 확인 화면에 버튼이 없어졌으니 값만 바꾼다
   if (t.startsWith('confirm:dine:')) {
     const acts: UiAction[] = [];
     if (state.screen !== 'confirm') acts.push(A.go('confirm'));

@@ -101,3 +101,10 @@ describe('captionPlaceFor', () => {
 it('reduceUi 사용 확인', () => {
   expect(reduceUi(menu, missionStartUi(), A.go('confirm')).screen).toBe('confirm');
 });
+
+it('새 대본: dine:* 는 매장/포장 화면에서 고르고, 다음 단계에서 메뉴로 간다', () => {
+  let s = applyStep(menu, missionStartUi(), step('dine:takeout'));
+  expect(s).toMatchObject({ screen: 'dine', dine: 'takeout' });
+  s = applyStep(menu, s, step('category:커피'));
+  expect(s.screen).toBe('menu');
+});

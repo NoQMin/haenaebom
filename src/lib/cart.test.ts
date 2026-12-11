@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Menu } from '../api/types';
 import menuJson from './fixtures/menu.json';
 import {
-  addLine, changeLine, displayName, formatPrice, initialOptions, lineKey, LIMIT_LINE_MSG, LIMIT_TOTAL_MSG, missingOptions,
+  addLine, changeLine, displayName, formatPrice, initialOptions, lineKey, LIMIT_LINE_MSG, LIMIT_TOTAL_MSG, linePrice, missingOptions,
+  optionSummary, unitPrice,
 } from './cart';
+import { serverOptions, withMenuExtras } from './menuExtras';
 
 const menu = menuJson as Menu;
 const item = (id: string) => menu.items.find((i) => i.id === id)!;
@@ -73,5 +75,28 @@ describe('addLine / changeLine', () => {
     expect(changeLine(a, 'americano.temp-ice', { delta: -1 }).cart).toEqual([]);
     expect(changeLine(a, 'americano.temp-ice', 'remove').cart).toEqual([]);
     expect(changeLine(a, 'nope', 'remove').cart).toBe(a);
+  });
+});
+
+describe('늘어난 옵션 (menuExtras)', () => {
+  const full = withMenuExtras(menu);
+  it('서버에 없는 옵션을 덧붙이고, 서버로 보낼 때는 뺀다', () => {
+    expect(Object.keys(full.items.find((i) => i.id === 'cafe_latte')!.options).sort()).toEqual(['milk', 'shot', 'size', 'syrup', 'temp']);
+    expect(full.items.find((i) => i.id === 'chamomile')!.options.honey).toEqual(['none', 'add']);
+    expect(serverOptions({ temp: 'ice', size: 'large', shot: 'extra' })).toEqual({ temp: 'ice' });
+  });
+  it('서버가 이미 가진 옵션은 덮어쓰지 않는다', () => {
+    const withSize = { ...menu, option_defs: { ...menu.option_defs, size: { label: '사이즈', values: { s: { label: 'S', adj: '' } } } } };
+    const m = withMenuExtras(withSize);
+    expect(m.option_defs.size.label).toBe('사이즈');
+    expect(serverOptions({ size: 's' })).toEqual({ size: 's' });
+    withMenuExtras(menu); // 다른 테스트를 위해 원래대로
+  });
+  it('추가 금액을 더하고, 기본값이 아닌 옵션만 요약한다', () => {
+    const line = { menu_id: 'cafe_latte', quantity: 2, options: { temp: 'ice', size: 'large', shot: 'normal', milk: 'oat', syrup: 'none' } };
+    expect(unitPrice(full, line)).toBe(3500 + 500 + 500);
+    expect(linePrice(full, line)).toBe(9000);
+    expect(optionSummary(full, line)).toBe('크게 (라지) · 오트 우유');
+    expect(displayName(full, line)).toBe('차가운 카페라떼');
   });
 });

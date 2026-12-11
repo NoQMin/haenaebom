@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { MenuItem } from '../api/types';
 import {
-  cartCount, cartTotal, categoryClass, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage,
+  cartCount, cartTotal, categoryClass, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage, optionSummary, unitPrice,
 } from '../lib/cart';
 import { A, SHEET_QTY_MAX, SHEET_QTY_MIN } from '../lib/kioskState';
 import { useKiosk } from './store';
@@ -46,7 +47,7 @@ export function MenuScreen() {
 }
 
 /** 메뉴 사진: public/images/menu/<id>.jpg 가 있으면 사진, 없으면 이모지 */
-function MenuThumb({ item, big = false }: { item: MenuItem; big?: boolean }) {
+export function MenuThumb({ item, big = false }: { item: MenuItem; big?: boolean }) {
   const [failed, setFailed] = useState(false);
   const cls = `menu-emoji${big ? ' big' : ''} card-${categoryClass(item.category)}`;
   if (failed) return <span className={cls} aria-hidden>{menuEmoji(item)}</span>;
@@ -71,22 +72,24 @@ function OptionSheet() {
   if (!menu || !item) return null;
   const miss = missingMessage(menu, item, sheet.options);
   const error = sheet.error ?? miss;
+  const unit = unitPrice(menu, { menu_id: item.id, options: sheet.options });
 
   return (
     <div className="sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) act(null, A.closeSheet()); }}>
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div className="sheet-body">
         <div className="sheet-head">
           <MenuThumb item={item} big />
           <div>
             <h2 id="sheet-title" className="sheet-title">{item.name}</h2>
             <p className="sheet-price">{formatPrice(item.price)}</p>
+            <p className="sheet-desc">{item.description}</p>
+            <p className="sheet-info">
+              <span className="info-chip">{item.allergens.length ? `알레르기: ${item.allergens.join(', ')}` : '알레르기 성분 없음'}</span>
+              <span className="info-chip">{item.caffeine ? '☕ 카페인 있음' : '🌙 카페인 없음'}</span>
+            </p>
           </div>
         </div>
-        <p className="sheet-desc">{item.description}</p>
-        <p className="sheet-info">
-          <span>{item.allergens.length ? `알레르기: ${item.allergens.join(', ')}` : '알레르기 성분 없음'}</span>
-          <span>{item.caffeine ? '☕ 카페인 있음' : '🌙 카페인 없음'}</span>
-        </p>
 
         {Object.entries(item.options).map(([name, allowed]) => {
           const def = menu.option_defs[name];
@@ -102,15 +105,16 @@ function OptionSheet() {
           }
           return (
             <div key={name} className="opt-group" role="radiogroup" aria-label={def.label}>
-              <h3 className="opt-label">{def.label}</h3>
-              <div className="opt-buttons">
+              <h3 className="opt-label">{def.label}{def.question && <span className="opt-q">{def.question}</span>}</h3>
+              <div className={`opt-buttons n${allowed.length}`}>
                 {allowed.map((v) => {
                   const t = `option:${name}:${v}`;
                   const on = sheet.options[name] === v;
                   return (
                     <button key={v} type="button" role="radio" aria-checked={on} data-demo={t}
                       className={`opt-btn ${on ? 'on' : ''} opt-${name}-${v}`} onClick={() => act(t, A.sheetOption(name, v))}>
-                      {on && <span aria-hidden>✔ </span>}{def.values[v]?.label ?? v}
+                      <span>{on && <span aria-hidden>✔ </span>}{def.values[v]?.label ?? v}</span>
+                      {!!def.values[v]?.price && <span className="opt-price">+{formatPrice(def.values[v]!.price!)}</span>}
                     </button>
                   );
                 })}
@@ -130,14 +134,17 @@ function OptionSheet() {
           </div>
         </div>
 
-        {error && <p className="sheet-error" role="alert">{error}</p>}
+        </div>
 
+        <div className="sheet-foot">
+        {error && <p className="sheet-error" role="alert">{error}</p>}
         <div className="sheet-actions">
           <button ref={closeRef} type="button" className="btn btn-lg" onClick={() => act(null, A.closeSheet())}>닫기</button>
           <button type="button" className="btn btn-primary btn-lg btn-add" data-demo="add-to-cart" disabled={!!miss}
             onClick={() => act('add-to-cart', A.addSheet())}>
-            <span className="hide-sm">장바구니에 </span>담기 · {formatPrice(item.price * sheet.qty)}
+            <span className="hide-sm">장바구니에 </span>담기 · {formatPrice(unit * sheet.qty)}
           </button>
+        </div>
         </div>
       </div>
     </div>
@@ -147,9 +154,45 @@ function OptionSheet() {
 // styles.css의 휴대폰 배치(@media max-width: 480px)와 같은 기준
 const isPhone = () => window.matchMedia('(max-width: 480px)').matches;
 
+const UPSELL = [
+  { id: 'cookie', ico: '🍪', name: '초코 쿠키', price: '2,500원' },
+  { id: 'cake', ico: '🍰', name: '치즈 케이크', price: '4,500원' },
+];
+
+/** 실제 키오스크의 "함께 드시겠어요?" 권유 연습. 미션에 없는 메뉴라 담지 않고 '아니요'로 이끈다 */
+function UpsellPopup({ onNo }: { onNo: () => void }) {
+  const [tried, setTried] = useState(false);
+  // 주문 패널(흰 글씨, 낮은 z-index) 밖에 띄운다
+  return createPortal(
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upsell-title">
+      <div className="modal-card upsell-card">
+        <h2 id="upsell-title" className="modal-title">함께 드시면 더 맛있어요!</h2>
+        <div className="upsell-items">
+          {UPSELL.map((u) => (
+            <button key={u.id} type="button" className="upsell-item" data-demo={`upsell:${u.id}`} onClick={() => setTried(true)}>
+              <span className="dine-ico" aria-hidden>{u.ico}</span>{u.name}<span className="upsell-price">+{u.price}</span>
+            </button>
+          ))}
+        </div>
+        {tried && (
+          <p className="upsell-tip" role="alert">
+            이번 미션에는 없는 메뉴예요. 이런 권유는 필요 없으면 <b>‘아니요’</b>를 누르면 돼요.
+          </p>
+        )}
+        <button type="button" className={`btn btn-primary btn-xl ${tried ? 'upsell-no-pulse' : ''}`} data-demo="upsell:no"
+          autoFocus onClick={onNo}>
+          아니요, 괜찮아요
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function CartBar() {
   const { menu, view, act } = useKiosk();
   const ref = useRef<HTMLDivElement>(null);
+  const [upsell, setUpsell] = useState(false);
 
   // 메뉴 목록이 아래 주문 패널에 가리지 않도록 높이를 CSS 변수로 알린다
   useLayoutEffect(() => {
@@ -179,10 +222,12 @@ function CartBar() {
           {view.cart.map((line) => {
             const key = lineKey(line);
             const name = displayName(menu, line);
+            const opts = optionSummary(menu, line);
             return (
               <li key={key} className="cart-line">
                 <div className="cl-info">
                   <span className="cl-name">{name}</span>
+                  {opts && <span className="cl-opts">{opts}</span>}
                   <span className="cl-price">{formatPrice(linePrice(menu, line))}</span>
                 </div>
                 <div className="cl-qty">
@@ -218,10 +263,13 @@ function CartBar() {
         </button>
         <div className="op-total"><span>총 금액</span><strong>{formatPrice(total)}</strong></div>
         <button type="button" className="btn btn-accent btn-checkout" data-demo="cart:checkout"
-          onClick={() => act('cart:checkout', A.go('confirm'))}>
+          onClick={() => (count ? setUpsell(true) : act('cart:checkout', A.go('confirm')))}>
           <b className="step-no">4</b> 주문하기
         </button>
       </div>
+      {upsell && (
+        <UpsellPopup onNo={() => { setUpsell(false); act('cart:checkout', A.go('confirm')); }} />
+      )}
     </div>
   );
 }

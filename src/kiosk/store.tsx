@@ -3,7 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, ApiError } from '../api/client';
 import type { Demo, Intervention, Menu, Mission, SubmitResult } from '../api/types';
 import { beep } from '../lib/beep';
-import { A, initialUi, missionStartUi, reduceUi, type UiAction, type UiState } from '../lib/kioskState';
+import { A, initialUi, missionStartUi, orderStartUi, reduceUi, type UiAction, type UiState } from '../lib/kioskState';
+import { withMenuExtras } from '../lib/menuExtras';
 import { markDone } from '../lib/missions';
 import { cartOf, createSequencer, eventContext, eventScreen, restoreFor } from '../lib/practice';
 import { loadPrefs, savePrefs, type Prefs } from '../lib/prefs';
@@ -131,7 +132,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
   // ---------- 메뉴 ----------
   const loadMenu = useCallback(() => {
     setMenuError(null);
-    api.menu().then(setMenu).catch((e: unknown) => setMenuError(e instanceof ApiError ? e.message : '메뉴를 불러오지 못했어요.'));
+    api.menu().then((m) => setMenu(withMenuExtras(m))).catch((e: unknown) => setMenuError(e instanceof ApiError ? e.message : '메뉴를 불러오지 못했어요.'));
   }, []);
   useEffect(() => { loadMenu(); }, [loadMenu]);
 
@@ -162,7 +163,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     setPendingNow(null);
     setPulseNow(null);
     setPractice((p) => (p ? { ...p, attemptStartedAt: Date.now() } : p));
-    setUi(missionStartUi());
+    setUi(orderStartUi());
     if (withCoach) {
       setCoach({ tone: 'next', text: TRY_NOW });
       speak(TRY_NOW);
@@ -370,7 +371,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       api.warmup(); // 기다리지 않는다
       resetFlow();
       setPractice({ mission: r.mission ?? m, practiceId: r.practice_id, assist: r.assist, attemptStartedAt: Date.now() });
-      setUi(missionStartUi());
+      setUi(orderStartUi());
     } catch {
       showToast('연습을 시작하지 못했어요.');
     }

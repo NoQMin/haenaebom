@@ -60,7 +60,7 @@ export function IdleGuard() {
   const last = useRef(Date.now());
   const busy = !!demoRun || !!pendingIv;
   const active = ui.screen !== 'start' && !busy;
-  const limit = ui.screen === 'menu' || ui.screen === 'confirm' ? 120 : 60;
+  const limit = ui.screen === 'menu' || ui.screen === 'confirm' || ui.screen === 'points' || ui.screen === 'pay' ? 120 : 60;
 
   // 화면이 바뀌거나 시범·개입이 시작·끝날 때 처음부터 다시 센다
   useEffect(() => { last.current = Date.now(); setWarn(null); }, [ui.screen, busy]);

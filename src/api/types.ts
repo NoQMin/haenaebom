@@ -1,7 +1,7 @@
 // API 응답 타입 (명세 4절). 서버가 주는 그대로.
 
 // ---------- 메뉴 ----------
-export type OptionValue = { label: string; adj: string };
+export type OptionValue = { label: string; adj: string; price?: number }; // price: 추가 금액(원), 없으면 0
 export type OptionDef = {
   label: string; // "온도"
   question?: string;

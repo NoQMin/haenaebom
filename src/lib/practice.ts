@@ -1,6 +1,7 @@
 // 조작 기록 화면/맥락, 응답 순서 관리, 복원 규칙 (명세 8·9절)
 import type { Cart, EventContext, EventScreen, Menu } from '../api/types';
 import type { UiState } from './kioskState';
+import { serverOptions } from './menuExtras';
 
 export function eventScreen(ui: UiState): EventScreen {
   if (ui.screen === 'confirm') return 'confirm';
@@ -13,13 +14,13 @@ export function eventContext(ui: UiState, menu: Menu): EventContext {
   return {
     category: ui.category ?? menu.categories[0] ?? null,
     open_menu_id: ui.sheet?.menu_id ?? null,
-    sheet_options: ui.sheet ? { ...ui.sheet.options } : null,
+    sheet_options: ui.sheet ? serverOptions(ui.sheet.options) : null,
     sheet_quantity: ui.sheet?.qty ?? null,
   };
 }
 
 export function cartOf(ui: UiState): Cart {
-  return { items: ui.cart.map((l) => ({ ...l, options: { ...l.options } })), dine_option: ui.dine };
+  return { items: ui.cart.map((l) => ({ ...l, options: serverOptions(l.options) })), dine_option: ui.dine };
 }
 
 /** 응답 순서 관리: 가장 최근 요청의 응답만 처리한다 */
@@ -47,6 +48,7 @@ export function restoreFor(state: UiState, expected: string | null | undefined):
   if (expected.startsWith('category:') || expected.startsWith('menu:')) {
     return { ...state, screen: 'menu', sheet: null, cartOpen: false };
   }
+  if (expected.startsWith('dine:')) return { ...state, screen: 'dine', sheet: null, cartOpen: false };
   if (expected.startsWith('confirm:')) return { ...state, screen: 'confirm', sheet: null, cartOpen: false };
   return state; // option:*, qty:*, add-to-cart → 그대로
 }

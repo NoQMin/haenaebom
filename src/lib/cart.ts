@@ -63,8 +63,25 @@ export function cartCount(cart: CartLine[]): number {
   return cart.reduce((s, l) => s + l.quantity, 0);
 }
 
+/** 한 잔 값: 메뉴 값 + 고른 옵션의 추가 금액 */
+export function unitPrice(menu: Menu, line: Pick<CartLine, 'menu_id' | 'options'>): number {
+  const base = findItem(menu, line.menu_id)?.price ?? 0;
+  return Object.entries(line.options).reduce((s, [k, v]) => s + (menu.option_defs[k]?.values[v]?.price ?? 0), base);
+}
+
 export function linePrice(menu: Menu, line: CartLine): number {
-  return (findItem(menu, line.menu_id)?.price ?? 0) * line.quantity;
+  return unitPrice(menu, line) * line.quantity;
+}
+
+/** 이름에 안 들어간 옵션을 한 줄로: "크게 (라지) · 오트 우유". 기본값은 생략 */
+export function optionSummary(menu: Menu, line: Pick<CartLine, 'menu_id' | 'options'>): string {
+  const item = findItem(menu, line.menu_id);
+  if (!item) return '';
+  return Object.entries(item.options)
+    .filter(([k, allowed]) => allowed.length > 1 && !menu.option_defs[k]?.values[line.options[k]]?.adj)
+    .filter(([k]) => line.options[k] !== undefined && line.options[k] !== menu.option_defs[k]?.default)
+    .map(([k]) => menu.option_defs[k]?.values[line.options[k]]?.label ?? line.options[k])
+    .join(' · ');
 }
 
 export function cartTotal(menu: Menu, cart: CartLine[]): number {
