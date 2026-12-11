@@ -3,7 +3,7 @@ import type { CartLine, Menu } from '../api/types';
 import menuJson from './fixtures/menu.json';
 import {
   addLine, changeLine, displayName, formatPrice, initialOptions, lineKey, LIMIT_LINE_MSG, LIMIT_TOTAL_MSG, linePrice, missingOptions,
-  countText, optionSummary, unitOf, unitPrice,
+  countText, optionSummary, serverKey, unitOf, unitPrice,
 } from './cart';
 import { dessertsOf, serverLines, serverOptions, withMenuExtras } from './menuExtras';
 
@@ -122,5 +122,16 @@ describe('디저트 (menuExtras)', () => {
       { menu_id: 'croissant', quantity: 1, options: { warm: 'yes' } },
     ];
     expect(serverLines(lines)).toEqual([{ menu_id: 'americano', quantity: 1, options: { temp: 'ice' } }]);
+  });
+});
+
+describe('서버용 줄 이름 (serverKey)', () => {
+  const full = withMenuExtras(menu);
+  const line = { menu_id: 'americano', quantity: 2, options: { ...initialOptions(full, full.items.find((i) => i.id === 'americano')!), temp: 'ice' } };
+  it('서버가 모르는 옵션을 뺀 이름을 만들고, 그 이름으로도 줄을 바꿀 수 있다', () => {
+    expect(lineKey(line)).toBe('americano.shot-normal.size-regular.syrup-none.temp-ice');
+    expect(serverKey(line)).toBe('americano.temp-ice');
+    expect(changeLine([line], 'americano.temp-ice', { delta: -1 }).cart[0].quantity).toBe(1);
+    expect(changeLine([line], lineKey(line), 'remove').cart).toEqual([]);
   });
 });

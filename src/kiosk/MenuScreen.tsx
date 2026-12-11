@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { MenuItem } from '../api/types';
 import {
-  cartCount, cartTotal, categoryClass, countText, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage, optionSummary, unitOf, unitPrice,
+  cartCount, cartTotal, categoryClass, countText, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage, optionSummary, serverKey, unitOf, unitPrice,
 } from '../lib/cart';
 import { A, SHEET_QTY_MAX, SHEET_QTY_MIN } from '../lib/kioskState';
 import { dessertsOf } from '../lib/menuExtras';
@@ -216,12 +216,12 @@ function CartBar() {
       ) : (
         <ul className="cart-lines" aria-label="담은 메뉴">
           {view.cart.map((line) => {
-            const key = lineKey(line);
+            const key = serverKey(line); // 서버 시범·개입이 짚는 이름과 같게
             const name = displayName(menu, line);
             const opts = optionSummary(menu, line);
             const u = unitOf(menu, line.menu_id);
             return (
-              <li key={key} className="cart-line">
+              <li key={lineKey(line)} className="cart-line">
                 <div className="cl-info">
                   <span className="cl-name">{name}</span>
                   {opts && <span className="cl-opts">{opts}</span>}

@@ -1,5 +1,6 @@
 // 장바구니 규칙 (명세 7절). 순수 함수만.
 import type { CartLine, Menu, MenuItem } from '../api/types';
+import { serverOptions } from './menuExtras';
 
 export const MAX_PER_LINE = 20; // 같은 음료 최대
 export const MAX_TOTAL = 30; // 전체 최대
@@ -9,6 +10,12 @@ export const LIMIT_TOTAL_MSG = `한 번에 ${MAX_TOTAL}개까지 주문할 수 �
 /** 줄 이름: 백엔드 시범 target(cart:minus:<key> 등)과 반드시 같은 규칙 */
 export function lineKey(line: Pick<CartLine, 'menu_id' | 'options'>): string {
   return line.menu_id + Object.keys(line.options).sort().map((k) => `.${k}-${line.options[k]}`).join('');
+}
+
+/** 서버가 아는 옵션만으로 만든 줄 이름. 버튼 이름(cart:minus:<key> 등)에 쓴다.
+ * 서버가 새 옵션을 반영하면 lineKey와 같아진다 */
+export function serverKey(line: Pick<CartLine, 'menu_id' | 'options'>): string {
+  return lineKey({ menu_id: line.menu_id, options: serverOptions(line.options) });
 }
 
 export function findItem(menu: Menu, id: string): MenuItem | undefined {
@@ -119,7 +126,9 @@ export function addLine(cart: CartLine[], line: CartLine): CartResult {
 
 /** 줄 수량 바꾸기. 0이 되면 줄을 지운다 */
 export function changeLine(cart: CartLine[], key: string, change: { delta: number } | 'remove'): CartResult {
-  const idx = cart.findIndex((l) => lineKey(l) === key);
+  // 서버 시범·개입은 서버용 줄 이름(serverKey)을 보낸다
+  let idx = cart.findIndex((l) => lineKey(l) === key);
+  if (idx < 0) idx = cart.findIndex((l) => serverKey(l) === key);
   if (idx < 0) return { cart, error: null };
   if (change === 'remove') return { cart: cart.filter((_, i) => i !== idx), error: null };
   const q = cart[idx].quantity + change.delta;

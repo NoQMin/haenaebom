@@ -61,6 +61,11 @@ export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiA
   return []; // confirm:submit, pay:submit 등: 손가락만 보여 준다
 }
 
+/** 대본이 매장/포장(dine:*)부터면 매장/포장 화면에서 시작해야 손가락이 그 버튼을 짚는다 */
+export function demoStart(state: UiState, steps: Pick<DemoStep, 'target'>[]): UiState {
+  return steps[0]?.target.startsWith('dine:') && state.screen !== 'dine' ? { ...state, screen: 'dine', sheet: null, cartOpen: false } : state;
+}
+
 export function applyStep(menu: Menu, state: UiState, step: Pick<DemoStep, 'target'>): UiState {
   return stepActions(state, step).reduce((s, a) => reduceUi(menu, s, a), state);
 }

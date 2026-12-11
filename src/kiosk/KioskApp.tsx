@@ -11,7 +11,7 @@ import { KioskProvider, useKiosk } from './store';
 
 function Screen() {
   const { view, menu, menuError, loadMenu } = useKiosk();
-  const needsMenu = view.screen === 'menu' || view.screen === 'confirm' || view.screen === 'pay';
+  const needsMenu = view.screen === 'dine' || view.screen === 'menu' || view.screen === 'confirm' || view.screen === 'pay';
   if (needsMenu && !menu) {
     return menuError
       ? <ErrorPanel text={menuError} onRetry={loadMenu} />

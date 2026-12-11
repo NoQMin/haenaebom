@@ -435,7 +435,8 @@ h1, h2, h3, p { margin: 0; }
 /* 주문 확인 */
 .order-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; flex-wrap: wrap; }
 .order-head .screen-title { margin: 0; }
-.dine-chip { background: var(--navy); color: #fff; font-weight: 800; border-radius: 999px; padding: 0.2em 0.9em; white-space: nowrap; }
+.dine-chip { min-height: 64px; border: 0; background: var(--navy); color: #fff; font-weight: 800; border-radius: 999px; padding: 0.2em 0.9em; white-space: nowrap; }
+.dine-chip-change { color: var(--go); font-size: 0.85em; margin-left: 0.3em; text-decoration: underline; text-underline-offset: 0.2em; }
 .receipt-empty { color: var(--muted); font-weight: 700; text-align: center; padding: 1em; }
 .order-lines { list-style: none; margin: 0; padding: 0.2em 0.9em; }
 .order-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0.7em; padding: 0.6em 0; border-bottom: 2px solid var(--canvas); }

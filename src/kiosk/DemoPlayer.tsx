@@ -1,6 +1,6 @@
 // 시범 재생기 (명세 12절): 샌드박스 상태에서 손가락 커서가 실제 버튼을 누른다
 import { useEffect, useRef, useState } from 'react';
-import { applyStep, captionPlaceFor, DEMO_TITLES, stepTiming } from '../lib/demo';
+import { applyStep, captionPlaceFor, DEMO_TITLES, demoStart, stepTiming } from '../lib/demo';
 import { speak, stopSpeaking } from '../lib/speech';
 import { cssRect, viewH, viewW } from '../lib/screenFit';
 import { findDemoEl } from './Coach';
@@ -62,7 +62,7 @@ export function DemoPlayer() {
     };
 
     const play = async () => {
-      let sandbox = run.start;
+      let sandbox = demoStart(run.start, run.demo.steps);
       setSandbox(run.id, sandbox);
       setBox(null);
       setIndex(-1);

@@ -3,7 +3,7 @@ import type { Demo, Menu, Mission } from '../api/types';
 import demosJson from './fixtures/demos.json';
 import menuJson from './fixtures/menu.json';
 import missionsJson from './fixtures/missions.json';
-import { applyStep, captionPlaceFor, runSteps, stepTiming } from './demo';
+import { applyStep, captionPlaceFor, demoStart, runSteps, stepTiming } from './demo';
 import { A, missionStartUi, reduceUi } from './kioskState';
 import { initialOptions } from './cart';
 
@@ -120,4 +120,10 @@ it('새 대본: 주문 확인 → 적립 → 결제 단계', () => {
   expect(s).toMatchObject({ screen: 'pay', payment: 'qr' });
   expect(applyStep(menu, s, step('pay:submit'))).toBe(s);
   expect(applyStep(menu, { ...missionStartUi(), screen: 'confirm' }, step('points:skip'))).toMatchObject({ screen: 'pay', points: 'skipped' });
+});
+
+it('대본이 dine:* 로 시작하면 매장/포장 화면에서 시작한다', () => {
+  expect(demoStart(missionStartUi(), [step('dine:takeout'), step('category:커피')]).screen).toBe('dine');
+  const s = missionStartUi();
+  expect(demoStart(s, [step('category:커피')])).toBe(s);
 });

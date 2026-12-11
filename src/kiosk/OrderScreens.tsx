@@ -32,10 +32,17 @@ export function OrderSteps({ at }: { at: (typeof STEPS)[number]['id'] }) {
   );
 }
 
+/** 주문 확인에서 매장/포장을 보여 주고, 누르면 반대로 바꾼다 (처음에 잘못 골랐을 때) */
 export function DineChip() {
-  const { view } = useKiosk();
+  const { view, act } = useKiosk();
   const d = DINE.find((x) => x.d === view.dine);
-  return d ? <span className="dine-chip">{d.ico} {d.d === 'dine_in' ? '매장' : '포장'}</span> : null;
+  if (!d) return null;
+  const other = d.d === 'dine_in' ? 'takeout' : 'dine_in';
+  return (
+    <button type="button" className="dine-chip" data-demo={`dine:${other}`} onClick={() => act(`dine:${other}`, A.setDine(other))}>
+      {d.ico} {d.d === 'dine_in' ? '매장' : '포장'} <span className="dine-chip-change">바꾸기</span>
+    </button>
+  );
 }
 
 /** 매장/포장·적립·결제 화면에서도 미션을 볼 수 있게 */
