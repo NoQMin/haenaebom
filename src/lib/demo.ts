@@ -1,5 +1,5 @@
 // 시범 단계 → reducer 액션, 재생 속도, 자막 위치 (명세 12절)
-import type { DemoStep, DineOption, Menu } from '../api/types';
+import type { DemoStep, DineOption, Menu, PaymentMethod } from '../api/types';
 import { A, reduceUi, type UiAction, type UiState } from './kioskState';
 
 export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiAction[] {
@@ -22,6 +22,7 @@ export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiA
   if (t === 'add-to-cart') return [A.addSheet()];
   if (t === 'cart:open') return [A.cartOpen(true)];
   if (t === 'cart:checkout') return [A.go('confirm')];
+  if (t === 'confirm:submit') return [A.go('points')]; // 실제 화면처럼 적립 화면으로
   const m = /^cart:(minus|plus|remove):(.+)$/.exec(t);
   if (m) {
     const acts: UiAction[] = [];
@@ -36,6 +37,20 @@ export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiA
     acts.push(A.setDine(t.slice('dine:'.length) as DineOption));
     return acts;
   }
+  // 적립: 번호판 열기 / 적립 / 건너뛰기 (시범에서는 번호를 채우지 않고 손가락만 보여 준다)
+  if (t === 'points:yes' || t === 'points:skip' || t === 'points:save') {
+    const acts: UiAction[] = [];
+    if (state.screen !== 'points') acts.push(A.go('points'));
+    if (t === 'points:yes') acts.push(A.setPoints('typing'));
+    else acts.push(A.setPoints(t === 'points:save' ? 'saved' : 'skipped'), A.go('pay'));
+    return acts;
+  }
+  if (t === 'pay:card' || t === 'pay:qr') {
+    const acts: UiAction[] = [];
+    if (state.screen !== 'pay') acts.push(A.go('pay'));
+    acts.push(A.setPayment(t.slice('pay:'.length) as PaymentMethod));
+    return acts;
+  }
   // 옛 대본(확인 화면에서 고르기): 확인 화면에 버튼이 없어졌으니 값만 바꾼다
   if (t.startsWith('confirm:dine:')) {
     const acts: UiAction[] = [];
@@ -43,7 +58,7 @@ export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiA
     acts.push(A.setDine(t.slice('confirm:dine:'.length) as DineOption));
     return acts;
   }
-  return []; // confirm:submit 등: 손가락만 보여 준다
+  return []; // confirm:submit, pay:submit 등: 손가락만 보여 준다
 }
 
 export function applyStep(menu: Menu, state: UiState, step: Pick<DemoStep, 'target'>): UiState {

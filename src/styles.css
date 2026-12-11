@@ -20,7 +20,7 @@
   --danger: #b3261e; --danger-soft: #fde7e5;
   --success: #17703f;
   --focus: #ff8a00;
-  --card-coffee: #efe1d1; --card-drink: #fbe0e3; --card-tea: #e0efd8;
+  --card-coffee: #efe1d1; --card-drink: #fbe0e3; --card-tea: #e0efd8; --card-dessert: #fdeccc;
   --r-sm: 10px; --r: 16px; --r-lg: 24px;
   --lift: 0 1px 0 rgba(18,41,75,.08), 0 2px 8px rgba(18,41,75,.08);
   --tb-h: 0px; --cart-h: 0px;
@@ -296,6 +296,7 @@ h1, h2, h3, p { margin: 0; }
 .card-coffee { background: var(--card-coffee); }
 .card-drink { background: var(--card-drink); }
 .card-tea { background: var(--card-tea); }
+.card-dessert { background: var(--card-dessert); }
 .menu-name { font-weight: 800; text-align: center; }
 .menu-price { color: var(--text); font-weight: 900; }
 
@@ -474,12 +475,10 @@ h1, h2, h3, p { margin: 0; }
 .pay-note { color: var(--muted); font-size: 0.9em; }
 
 /* 추가 메뉴 권유 팝업 */
-.upsell-items { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
-.upsell-item { min-height: 130px; border-radius: var(--r-lg); border: 3px solid var(--line); background: var(--surface); font-size: 1.1em; font-weight: 800; display: grid; justify-items: center; align-content: center; gap: 0.15em; }
-.upsell-item .dine-ico { font-size: 2em; line-height: 1.2; }
+.upsell-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5em; }
+.upsell-item { border-radius: var(--r-lg); border: 3px solid var(--line); background: var(--surface); font-size: 1em; font-weight: 800; display: grid; justify-items: center; align-content: start; gap: 0.15em; padding: 0 0 0.5em; overflow: hidden; }
+.upsell-item .menu-emoji { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; font-size: 2.2em; }
 .upsell-price { color: var(--muted); font-size: 0.9em; }
-.upsell-tip { font-size: 1.1em; font-weight: 700; color: var(--coach); background: var(--coach-soft); border-radius: var(--r); padding: 0.4em 0.7em; }
-.upsell-no-pulse { outline: 4px solid var(--coach); outline-offset: 3px; }
 
 /* ============ 결과 ============ */
 .result-screen { text-align: center; max-width: 900px; margin: 0 auto; }

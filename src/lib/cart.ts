@@ -3,8 +3,8 @@ import type { CartLine, Menu, MenuItem } from '../api/types';
 
 export const MAX_PER_LINE = 20; // 같은 음료 최대
 export const MAX_TOTAL = 30; // 전체 최대
-export const LIMIT_LINE_MSG = `같은 음료는 ${MAX_PER_LINE}잔까지 담을 수 있어요.`;
-export const LIMIT_TOTAL_MSG = `한 번에 ${MAX_TOTAL}잔까지 주문할 수 있어요.`;
+export const LIMIT_LINE_MSG = `같은 메뉴는 ${MAX_PER_LINE}개까지 담을 수 있어요.`;
+export const LIMIT_TOTAL_MSG = `한 번에 ${MAX_TOTAL}개까지 주문할 수 있어요.`;
 
 /** 줄 이름: 백엔드 시범 target(cart:minus:<key> 등)과 반드시 같은 규칙 */
 export function lineKey(line: Pick<CartLine, 'menu_id' | 'options'>): string {
@@ -53,6 +53,17 @@ export function displayName(menu: Menu, line: Pick<CartLine, 'menu_id' | 'option
     if (adj) adjs.push(adj);
   }
   return [...adjs, item.name].join(' ');
+}
+
+/** 세는 단위: 음료는 '잔', 디저트는 '개' */
+export function unitOf(menu: Menu, menuId: string): string {
+  return findItem(menu, menuId)?.unit ?? '잔';
+}
+
+/** 장바구니 전체 개수: 음료만 있으면 "3잔", 디저트가 섞이면 "3개" */
+export function countText(menu: Menu, cart: CartLine[]): string {
+  const allCups = cart.every((l) => unitOf(menu, l.menu_id) === '잔');
+  return `${cartCount(cart)}${allCups ? '잔' : '개'}`;
 }
 
 export function formatPrice(n: number): string {
@@ -123,9 +134,10 @@ export function changeLine(cart: CartLine[], key: string, change: { delta: numbe
 const EMOJI: Record<string, string> = {
   americano: '☕', decaf_americano: '☕', cafe_latte: '🥛', vanilla_latte: '🍦',
   green_tea_latte: '🍵', strawberry_latte: '🍓', lemonade: '🍋', chamomile: '🌼',
+  choco_cookie: '🍪', croissant: '🥐', cheesecake: '🍰', madeleine: '🧁',
 };
-const CATEGORY_EMOJI: Record<string, string> = { 커피: '☕', 음료: '🥤', 차: '🍵' };
-const CATEGORY_CLASS: Record<string, string> = { 커피: 'coffee', 음료: 'drink', 차: 'tea' };
+const CATEGORY_EMOJI: Record<string, string> = { 커피: '☕', 음료: '🥤', 차: '🍵', 디저트: '🍰' };
+const CATEGORY_CLASS: Record<string, string> = { 커피: 'coffee', 음료: 'drink', 차: 'tea', 디저트: 'dessert' };
 
 export function menuEmoji(item: MenuItem): string {
   return EMOJI[item.id] ?? CATEGORY_EMOJI[item.category] ?? '☕';

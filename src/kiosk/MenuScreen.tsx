@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { MenuItem } from '../api/types';
 import {
-  cartCount, cartTotal, categoryClass, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage, optionSummary, unitPrice,
+  cartCount, cartTotal, categoryClass, countText, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage, optionSummary, unitOf, unitPrice,
 } from '../lib/cart';
 import { A, SHEET_QTY_MAX, SHEET_QTY_MIN } from '../lib/kioskState';
+import { dessertsOf } from '../lib/menuExtras';
 import { useKiosk } from './store';
 
 export function MenuScreen() {
@@ -72,7 +73,8 @@ function OptionSheet() {
   if (!menu || !item) return null;
   const miss = missingMessage(menu, item, sheet.options);
   const error = sheet.error ?? miss;
-  const unit = unitPrice(menu, { menu_id: item.id, options: sheet.options });
+  const unit = unitOf(menu, item.id);
+  const one = unitPrice(menu, { menu_id: item.id, options: sheet.options });
 
   return (
     <div className="sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) act(null, A.closeSheet()); }}>
@@ -126,10 +128,10 @@ function OptionSheet() {
         <div className="opt-group">
           <h3 className="opt-label">수량</h3>
           <div className="qty-row">
-            <button type="button" className="qty-btn" data-demo="qty:minus" aria-label="한 잔 빼기"
+            <button type="button" className="qty-btn" data-demo="qty:minus" aria-label={`1${unit} 빼기`}
               disabled={sheet.qty <= SHEET_QTY_MIN} onClick={() => act('qty:minus', A.sheetQty(-1))}>−</button>
-            <span className="qty-value" aria-live="polite">{sheet.qty}잔</span>
-            <button type="button" className="qty-btn" data-demo="qty:plus" aria-label="한 잔 더하기"
+            <span className="qty-value" aria-live="polite">{sheet.qty}{unit}</span>
+            <button type="button" className="qty-btn" data-demo="qty:plus" aria-label={`1${unit} 더하기`}
               disabled={sheet.qty >= SHEET_QTY_MAX} onClick={() => act('qty:plus', A.sheetQty(1))}>+</button>
           </div>
         </div>
@@ -142,7 +144,7 @@ function OptionSheet() {
           <button ref={closeRef} type="button" className="btn btn-lg" onClick={() => act(null, A.closeSheet())}>닫기</button>
           <button type="button" className="btn btn-primary btn-lg btn-add" data-demo="add-to-cart" disabled={!!miss}
             onClick={() => act('add-to-cart', A.addSheet())}>
-            <span className="hide-sm">장바구니에 </span>담기 · {formatPrice(unit * sheet.qty)}
+            <span className="hide-sm">장바구니에 </span>담기 · {formatPrice(one * sheet.qty)}
           </button>
         </div>
         </div>
@@ -154,38 +156,29 @@ function OptionSheet() {
 // styles.css의 휴대폰 배치(@media max-width: 480px)와 같은 기준
 const isPhone = () => window.matchMedia('(max-width: 480px)').matches;
 
-const UPSELL = [
-  { id: 'cookie', ico: '🍪', name: '초코 쿠키', price: '2,500원' },
-  { id: 'cake', ico: '🍰', name: '치즈 케이크', price: '4,500원' },
-];
-
-/** 실제 키오스크의 "함께 드시겠어요?" 권유 연습. 미션에 없는 메뉴라 담지 않고 '아니요'로 이끈다 */
-function UpsellPopup({ onNo }: { onNo: () => void }) {
-  const [tried, setTried] = useState(false);
-  // 주문 패널(흰 글씨, 낮은 z-index) 밖에 띄운다
+/** 실제 키오스크의 "함께 드시겠어요?" 권유. 디저트를 고르면 옵션 창이 열리고, 필요 없으면 '아니요' */
+function UpsellPopup({ items, onPick, onNo }: { items: MenuItem[]; onPick: (id: string) => void; onNo: () => void }) {
+  // 주문 패널(흰 글씨, 낮은 z-index) 밖, 키오스크 틀 안에 띄운다
   return createPortal(
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upsell-title">
       <div className="modal-card upsell-card">
-        <h2 id="upsell-title" className="modal-title">함께 드시면 더 맛있어요!</h2>
+        <h2 id="upsell-title" className="modal-title">디저트도 함께 드릴까요?</h2>
+        <p className="modal-text">필요 없으면 아래 ‘아니요’를 눌러 주세요.</p>
         <div className="upsell-items">
-          {UPSELL.map((u) => (
-            <button key={u.id} type="button" className="upsell-item" data-demo={`upsell:${u.id}`} onClick={() => setTried(true)}>
-              <span className="dine-ico" aria-hidden>{u.ico}</span>{u.name}<span className="upsell-price">+{u.price}</span>
+          {items.map((it) => (
+            <button key={it.id} type="button" className="upsell-item" data-demo={`upsell:${it.id}`} onClick={() => onPick(it.id)}>
+              <MenuThumb item={it} />
+              <span>{it.name}</span>
+              <span className="upsell-price">{formatPrice(it.price)}</span>
             </button>
           ))}
         </div>
-        {tried && (
-          <p className="upsell-tip" role="alert">
-            이번 미션에는 없는 메뉴예요. 이런 권유는 필요 없으면 <b>‘아니요’</b>를 누르면 돼요.
-          </p>
-        )}
-        <button type="button" className={`btn btn-primary btn-xl ${tried ? 'upsell-no-pulse' : ''}`} data-demo="upsell:no"
-          autoFocus onClick={onNo}>
+        <button type="button" className="btn btn-primary btn-xl" data-demo="upsell:no" autoFocus onClick={onNo}>
           아니요, 괜찮아요
         </button>
       </div>
     </div>,
-    document.body,
+    document.querySelector('.kiosk') ?? document.body, // 키오스크 글자 크기를 그대로 받도록
   );
 }
 
@@ -193,6 +186,9 @@ function CartBar() {
   const { menu, view, act } = useKiosk();
   const ref = useRef<HTMLDivElement>(null);
   const [upsell, setUpsell] = useState(false);
+  const desserts = menu ? dessertsOf(menu) : [];
+  // 디저트를 아직 안 담았을 때만 권유한다 (권유에서 디저트를 담고 돌아오면 바로 주문 확인으로)
+  const shouldUpsell = desserts.length > 0 && !view.cart.some((l) => desserts.some((d) => d.id === l.menu_id));
 
   // 메뉴 목록이 아래 주문 패널에 가리지 않도록 높이를 CSS 변수로 알린다
   useLayoutEffect(() => {
@@ -216,13 +212,14 @@ function CartBar() {
     <div ref={ref} className={`cart-bar ${view.cartOpen ? 'open' : ''}`}>
       {/* 실제 키오스크처럼 담은 목록을 항상 보여 준다. 휴대폰(좁은 화면)에서만 접어 두고 [🛒 n잔]으로 펼친다 */}
       {count === 0 ? (
-        <p className="cart-empty">아직 담은 음료가 없어요. 위에서 메뉴를 눌러 담아 주세요.</p>
+        <p className="cart-empty">아직 담은 메뉴가 없어요. 위에서 메뉴를 눌러 담아 주세요.</p>
       ) : (
-        <ul className="cart-lines" aria-label="담은 음료">
+        <ul className="cart-lines" aria-label="담은 메뉴">
           {view.cart.map((line) => {
             const key = lineKey(line);
             const name = displayName(menu, line);
             const opts = optionSummary(menu, line);
+            const u = unitOf(menu, line.menu_id);
             return (
               <li key={key} className="cart-line">
                 <div className="cl-info">
@@ -231,10 +228,10 @@ function CartBar() {
                   <span className="cl-price">{formatPrice(linePrice(menu, line))}</span>
                 </div>
                 <div className="cl-qty">
-                  <button type="button" className="qty-btn sm" data-demo={`cart:minus:${key}`} aria-label={`${name} 한 잔 빼기`}
+                  <button type="button" className="qty-btn sm" data-demo={`cart:minus:${key}`} aria-label={`${name} 1${u} 빼기`}
                     onClick={() => act(`cart:minus:${key}`, A.cartLine(key, { delta: -1 }))}>−</button>
-                  <span className="cl-count">{line.quantity}잔</span>
-                  <button type="button" className="qty-btn sm" data-demo={`cart:plus:${key}`} aria-label={`${name} 한 잔 더하기`}
+                  <span className="cl-count">{line.quantity}{u}</span>
+                  <button type="button" className="qty-btn sm" data-demo={`cart:plus:${key}`} aria-label={`${name} 1${u} 더하기`}
                     onClick={() => act(`cart:plus:${key}`, A.cartLine(key, { delta: 1 }))}>+</button>
                 </div>
                 <button type="button" className="btn btn-danger-ghost cl-remove" data-demo={`cart:remove:${key}`}
@@ -247,28 +244,30 @@ function CartBar() {
       {/* 휴대폰에서 목록을 접었을 때도 무엇을 담았는지 보이게 */}
       {first && (
         <p className="cart-summary">
-          {displayName(menu, first)} {first.quantity}잔{rest > 0 && ` 외 ${rest}잔`}
+          {displayName(menu, first)} {first.quantity}{unitOf(menu, first.menu_id)}{rest > 0 && ` 외 ${rest}개`}
         </p>
       )}
       <div className="op-row">
-        <button type="button" className="cart-toggle" data-demo="cart:open" disabled={!count} aria-label={`담은 음료 ${count}잔`}
+        <button type="button" className="cart-toggle" data-demo="cart:open" disabled={!count} aria-label={`담은 메뉴 ${countText(menu, view.cart)}`}
           aria-expanded={view.cartOpen}
           onClick={() => act('cart:open', A.cartOpen(isPhone() ? !view.cartOpen : true))}>
-          <span><b className="step-no">3</b>🛒 {count}잔</span>
+          <span><b className="step-no">3</b>🛒 {countText(menu, view.cart)}</span>
           <span className="cart-toggle-hint">
             {!count ? '비어 있어요' : (
-              <><span className="hide-sm">담은 음료</span><span className="show-sm">{view.cartOpen ? '접기 ▼' : '목록 보기 ▲'}</span></>
+              <><span className="hide-sm">담은 메뉴</span><span className="show-sm">{view.cartOpen ? '접기 ▼' : '목록 보기 ▲'}</span></>
             )}
           </span>
         </button>
         <div className="op-total"><span>총 금액</span><strong>{formatPrice(total)}</strong></div>
         <button type="button" className="btn btn-accent btn-checkout" data-demo="cart:checkout"
-          onClick={() => (count ? setUpsell(true) : act('cart:checkout', A.go('confirm')))}>
+          onClick={() => (count && shouldUpsell ? setUpsell(true) : act('cart:checkout', A.go('confirm')))}>
           <b className="step-no">4</b> 주문하기
         </button>
       </div>
       {upsell && (
-        <UpsellPopup onNo={() => { setUpsell(false); act('cart:checkout', A.go('confirm')); }} />
+        <UpsellPopup items={desserts.slice(0, 3)}
+          onPick={(id) => { setUpsell(false); act(`menu:${id}`, A.openSheet(id)); }}
+          onNo={() => { setUpsell(false); act('cart:checkout', A.go('confirm')); }} />
       )}
     </div>
   );

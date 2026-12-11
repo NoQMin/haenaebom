@@ -1,10 +1,12 @@
 // 화면 상태 reducer (명세 6절). 학습자 조작과 시범 재생이 같은 순수 함수를 쓴다.
-import type { CartLine, DineOption, Menu } from '../api/types';
-import { addLine, changeLine, displayName, findItem, initialOptions, missingMessage } from './cart';
+import type { CartLine, DineOption, Menu, PaymentMethod } from '../api/types';
+import { addLine, changeLine, displayName, findItem, initialOptions, missingMessage, unitOf } from './cart';
 
 export type Screen = 'start' | 'missions' | 'missionIntro' | 'dine' | 'menu' | 'confirm' | 'points' | 'pay' | 'missionResult';
 export type Sheet = { menu_id: string; options: Record<string, string>; qty: number; error: string | null };
 export type Notice = { id: number; text: string };
+/** 적립 화면: null 아직 안 고름, typing 번호 누르는 중, saved 적립함, skipped 적립 안 함 */
+export type PointsState = 'typing' | 'saved' | 'skipped' | null;
 export type UiState = {
   screen: Screen;
   category: string | null;
@@ -12,11 +14,13 @@ export type UiState = {
   cartOpen: boolean;
   cart: CartLine[];
   dine: DineOption | null;
+  points: PointsState;
+  payment: PaymentMethod | null;
   notice: Notice | null;
 };
 
 export const initialUi: UiState = {
-  screen: 'start', category: null, sheet: null, cartOpen: false, cart: [], dine: null, notice: null,
+  screen: 'start', category: null, sheet: null, cartOpen: false, cart: [], dine: null, points: null, payment: null, notice: null,
 };
 /** 연습 시작·재도전 상태 */
 export const missionStartUi = (): UiState => ({ ...initialUi, screen: 'menu' });
@@ -35,6 +39,8 @@ export type UiAction =
   | { type: 'setCart'; cart: CartLine[] }
   | { type: 'cartLine'; key: string; change: { delta: number } | 'remove' }
   | { type: 'setDine'; dine: DineOption | null }
+  | { type: 'setPoints'; points: PointsState }
+  | { type: 'setPayment'; payment: PaymentMethod | null }
   | { type: 'replace'; state: UiState };
 
 export const A = {
@@ -49,6 +55,8 @@ export const A = {
   setCart: (cart: CartLine[]): UiAction => ({ type: 'setCart', cart }),
   cartLine: (key: string, change: { delta: number } | 'remove'): UiAction => ({ type: 'cartLine', key, change }),
   setDine: (dine: DineOption | null): UiAction => ({ type: 'setDine', dine }),
+  setPoints: (points: PointsState): UiAction => ({ type: 'setPoints', points }),
+  setPayment: (payment: PaymentMethod | null): UiAction => ({ type: 'setPayment', payment }),
   replace: (state: UiState): UiAction => ({ type: 'replace', state }),
 };
 
@@ -105,7 +113,7 @@ export function reduceUi(menu: Menu, state: UiState, action: UiAction): UiState 
         ...state,
         cart: r.cart,
         sheet: null,
-        notice: notice(state, `${displayName(menu, line)} ${sheet.qty}잔 담았어요.`),
+        notice: notice(state, `${displayName(menu, line)} ${sheet.qty}${unitOf(menu, line.menu_id)} 담았어요.`),
       };
     }
     case 'cartOpen':
@@ -119,6 +127,10 @@ export function reduceUi(menu: Menu, state: UiState, action: UiAction): UiState 
     }
     case 'setDine':
       return { ...state, dine: action.dine };
+    case 'setPoints':
+      return { ...state, points: action.points };
+    case 'setPayment':
+      return { ...state, payment: action.payment };
     case 'replace':
       return action.state;
     default:

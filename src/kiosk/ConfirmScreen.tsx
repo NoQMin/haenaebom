@@ -1,4 +1,4 @@
-import { cartCount, cartTotal, displayName, findItem, formatPrice, lineKey, linePrice, optionSummary } from '../lib/cart';
+import { cartTotal, countText, displayName, findItem, formatPrice, lineKey, linePrice, optionSummary, unitOf } from '../lib/cart';
 import { A } from '../lib/kioskState';
 import { MenuThumb } from './MenuScreen';
 import { DineChip, OrderSteps } from './OrderScreens';
@@ -16,7 +16,7 @@ export function ConfirmScreen() {
       </div>
 
       {view.cart.length === 0 ? (
-        <p className="panel receipt-empty">아직 담은 음료가 없어요.</p>
+        <p className="panel receipt-empty">아직 담은 메뉴가 없어요.</p>
       ) : (
         <ul className="panel order-lines">
           {view.cart.map((l) => {
@@ -29,7 +29,7 @@ export function ConfirmScreen() {
                   <span className="ol-name">{displayName(menu, l)}</span>
                   {opts && <span className="ol-opts">{opts}</span>}
                 </div>
-                <span className="ol-qty">{l.quantity}잔</span>
+                <span className="ol-qty">{l.quantity}{unitOf(menu, l.menu_id)}</span>
                 <span className="ol-price">{formatPrice(linePrice(menu, l))}</span>
               </li>
             );
@@ -38,7 +38,7 @@ export function ConfirmScreen() {
       )}
 
       <div className="total-bar">
-        <span>총 {cartCount(view.cart)}잔</span>
+        <span>총 {countText(menu, view.cart)}</span>
         <strong>{formatPrice(cartTotal(menu, view.cart))}</strong>
       </div>
 

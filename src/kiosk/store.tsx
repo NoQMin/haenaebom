@@ -295,7 +295,12 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     const elapsed = Math.max(0, Math.round((Date.now() - p.attemptStartedAt) / 1000));
     seq.invalidate(); // 늦게 오는 개입 무시
     try {
-      const r = await api.submit(p.practiceId, { cart, elapsed_seconds: elapsed });
+      const { points, payment } = uiRef.current;
+      const r = await api.submit(p.practiceId, {
+        cart, elapsed_seconds: elapsed,
+        points_saved: points === 'saved' ? true : points === 'skipped' ? false : null,
+        payment_method: payment,
+      });
       if (practiceRef.current?.practiceId !== p.practiceId) return;
       seq.invalidate();
       setCoach(null);

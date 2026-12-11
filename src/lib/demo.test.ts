@@ -33,7 +33,7 @@ describe('applyStep', () => {
     expect(s.screen).toBe('confirm');
     s = applyStep(menu, s, step('confirm:dine:takeout'));
     expect(s.dine).toBe('takeout');
-    expect(applyStep(menu, s, step('confirm:submit'))).toBe(s);
+    expect(applyStep(menu, s, step('confirm:submit')).screen).toBe('points');
     s = applyStep(menu, s, step('cart:remove:americano.temp-ice'));
     expect(s).toMatchObject({ screen: 'menu', cart: [], cartOpen: false });
   });
@@ -107,4 +107,17 @@ it('새 대본: dine:* 는 매장/포장 화면에서 고르고, 다음 단계�
   expect(s).toMatchObject({ screen: 'dine', dine: 'takeout' });
   s = applyStep(menu, s, step('category:커피'));
   expect(s.screen).toBe('menu');
+});
+
+it('새 대본: 주문 확인 → 적립 → 결제 단계', () => {
+  let s = applyStep(menu, { ...missionStartUi(), screen: 'confirm' }, step('confirm:submit'));
+  expect(s.screen).toBe('points');
+  s = applyStep(menu, s, step('points:yes'));
+  expect(s).toMatchObject({ screen: 'points', points: 'typing' });
+  s = applyStep(menu, s, step('points:save'));
+  expect(s).toMatchObject({ screen: 'pay', points: 'saved' });
+  s = applyStep(menu, s, step('pay:qr'));
+  expect(s).toMatchObject({ screen: 'pay', payment: 'qr' });
+  expect(applyStep(menu, s, step('pay:submit'))).toBe(s);
+  expect(applyStep(menu, { ...missionStartUi(), screen: 'confirm' }, step('points:skip'))).toMatchObject({ screen: 'pay', points: 'skipped' });
 });

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { Menu } from '../api/types';
+import type { CartLine, Menu } from '../api/types';
 import menuJson from './fixtures/menu.json';
 import {
   addLine, changeLine, displayName, formatPrice, initialOptions, lineKey, LIMIT_LINE_MSG, LIMIT_TOTAL_MSG, linePrice, missingOptions,
-  optionSummary, unitPrice,
+  countText, optionSummary, unitOf, unitPrice,
 } from './cart';
-import { serverOptions, withMenuExtras } from './menuExtras';
+import { dessertsOf, serverLines, serverOptions, withMenuExtras } from './menuExtras';
 
 const menu = menuJson as Menu;
 const item = (id: string) => menu.items.find((i) => i.id === id)!;
@@ -98,5 +98,29 @@ describe('늘어난 옵션 (menuExtras)', () => {
     expect(linePrice(full, line)).toBe(9000);
     expect(optionSummary(full, line)).toBe('크게 (라지) · 오트 우유');
     expect(displayName(full, line)).toBe('차가운 카페라떼');
+  });
+});
+
+describe('디저트 (menuExtras)', () => {
+  const full = withMenuExtras(menu);
+  it('디저트 탭과 4가지 디저트를 덧붙인다', () => {
+    expect(full.categories.at(-1)).toBe('디저트');
+    expect(dessertsOf(full).map((d) => d.id)).toEqual(['choco_cookie', 'croissant', 'cheesecake', 'madeleine']);
+  });
+  it('단위: 음료는 잔, 디저트는 개, 섞이면 개로 센다', () => {
+    expect(unitOf(full, 'americano')).toBe('잔');
+    expect(unitOf(full, 'croissant')).toBe('개');
+    const drink = { menu_id: 'americano', quantity: 2, options: { temp: 'ice' } };
+    const bread = { menu_id: 'croissant', quantity: 1, options: { warm: 'yes' } };
+    expect(countText(full, [drink])).toBe('2잔');
+    expect(countText(full, [drink, bread])).toBe('3개');
+    expect(displayName(full, bread)).toBe('따뜻하게 데운 크루아상');
+  });
+  it('서버로 보낼 때 서버가 모르는 디저트 줄과 옵션을 뺀다', () => {
+    const lines: CartLine[] = [
+      { menu_id: 'americano', quantity: 1, options: { temp: 'ice', size: 'large' } },
+      { menu_id: 'croissant', quantity: 1, options: { warm: 'yes' } },
+    ];
+    expect(serverLines(lines)).toEqual([{ menu_id: 'americano', quantity: 1, options: { temp: 'ice' } }]);
   });
 });
