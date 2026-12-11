@@ -52,16 +52,17 @@ export function MenuScreen() {
 export function LineQty({ line, className = '' }: { line: CartLine; className?: string }) {
   const { menu, act } = useKiosk();
   if (!menu) return null;
-  const key = serverKey(line); // 서버 시범·개입이 짚는 이름과 같게
+  // 버튼 이름은 서버 시범·개입이 짚는 짧은 이름, 실제로 바꿀 줄은 긴 이름(옵션만 다른 줄끼리 짧은 이름이 같을 수 있음)
+  const key = serverKey(line);
   const name = displayName(menu, line);
   const u = unitOf(menu, line.menu_id);
   return (
     <div className={`cl-qty ${className}`}>
       <button type="button" className="qty-btn sm" data-demo={`cart:minus:${key}`} aria-label={`${name} 1${u} 빼기`}
-        onClick={() => act(`cart:minus:${key}`, A.cartLine(key, { delta: -1 }))}>−</button>
+        onClick={() => act(`cart:minus:${key}`, A.cartLine(lineKey(line), { delta: -1 }))}>−</button>
       <span className="cl-count">{line.quantity}{u}</span>
       <button type="button" className="qty-btn sm" data-demo={`cart:plus:${key}`} aria-label={`${name} 1${u} 더하기`}
-        onClick={() => act(`cart:plus:${key}`, A.cartLine(key, { delta: 1 }))}>+</button>
+        onClick={() => act(`cart:plus:${key}`, A.cartLine(lineKey(line), { delta: 1 }))}>+</button>
     </div>
   );
 }
@@ -246,7 +247,7 @@ function CartBar() {
                 </div>
                 <LineQty line={line} />
                 <button type="button" className="btn btn-danger-ghost cl-remove" data-demo={`cart:remove:${key}`}
-                  aria-label={`${name} 삭제`} onClick={() => act(`cart:remove:${key}`, A.cartLine(key, 'remove'))}>삭제</button>
+                  aria-label={`${name} 삭제`} onClick={() => act(`cart:remove:${key}`, A.cartLine(lineKey(line), 'remove'))}>삭제</button>
               </li>
             );
           })}

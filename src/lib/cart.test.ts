@@ -134,4 +134,11 @@ describe('서버용 줄 이름 (serverKey)', () => {
     expect(changeLine([line], 'americano.temp-ice', { delta: -1 }).cart[0].quantity).toBe(1);
     expect(changeLine([line], lineKey(line), 'remove').cart).toEqual([]);
   });
+  it('서버용 이름이 같은 두 줄(크기만 다름)도 긴 이름으로는 정확히 그 줄만 바꾼다', () => {
+    const large = { ...line, quantity: 1, options: { ...line.options, size: 'large' } };
+    expect(serverKey(large)).toBe(serverKey(line));
+    const r = changeLine([line, large], lineKey(large), { delta: 1 }).cart;
+    expect(r.map((l) => l.quantity)).toEqual([2, 2]);
+    expect(changeLine([line, large], lineKey(large), 'remove').cart).toEqual([line]);
+  });
 });
