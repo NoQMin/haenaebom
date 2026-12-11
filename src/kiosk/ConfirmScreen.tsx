@@ -1,6 +1,6 @@
-import { cartTotal, countText, displayName, findItem, formatPrice, lineKey, linePrice, optionSummary, unitOf } from '../lib/cart';
+import { cartTotal, countText, displayName, findItem, formatPrice, lineKey, linePrice, optionSummary } from '../lib/cart';
 import { A } from '../lib/kioskState';
-import { MenuThumb } from './MenuScreen';
+import { LineQty, MenuThumb } from './MenuScreen';
 import { DineChip, OrderSteps } from './OrderScreens';
 import { useKiosk } from './store';
 
@@ -29,7 +29,7 @@ export function ConfirmScreen() {
                   <span className="ol-name">{displayName(menu, l)}</span>
                   {opts && <span className="ol-opts">{opts}</span>}
                 </div>
-                <span className="ol-qty">{l.quantity}{unitOf(menu, l.menu_id)}</span>
+                <LineQty line={l} className="ol-qty" />
                 <span className="ol-price">{formatPrice(linePrice(menu, l))}</span>
               </li>
             );
@@ -43,7 +43,7 @@ export function ConfirmScreen() {
       </div>
 
       <div className="order-actions">
-        <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('menu'))}>← 메뉴 더 고르기</button>
+        <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('menu'))}>← 더 고르기</button>
         <button type="button" className="btn btn-accent btn-xl btn-submit" data-demo="confirm:submit"
           disabled={!view.cart.length} onClick={() => act(null, A.go('points'))}>
           결제하기 →

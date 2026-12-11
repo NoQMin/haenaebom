@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { MenuItem } from '../api/types';
+import type { CartLine, MenuItem } from '../api/types';
 import {
   cartCount, cartTotal, categoryClass, countText, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage, optionSummary, serverKey, unitOf, unitPrice,
 } from '../lib/cart';
@@ -48,6 +48,24 @@ export function MenuScreen() {
 }
 
 /** 메뉴 사진: public/images/menu/<id>.jpg 가 있으면 사진, 없으면 이모지 */
+/** 장바구니 줄의 − 수량 + (메뉴 화면 장바구니와 주문 확인에서 같이 쓴다) */
+export function LineQty({ line, className = '' }: { line: CartLine; className?: string }) {
+  const { menu, act } = useKiosk();
+  if (!menu) return null;
+  const key = serverKey(line); // 서버 시범·개입이 짚는 이름과 같게
+  const name = displayName(menu, line);
+  const u = unitOf(menu, line.menu_id);
+  return (
+    <div className={`cl-qty ${className}`}>
+      <button type="button" className="qty-btn sm" data-demo={`cart:minus:${key}`} aria-label={`${name} 1${u} 빼기`}
+        onClick={() => act(`cart:minus:${key}`, A.cartLine(key, { delta: -1 }))}>−</button>
+      <span className="cl-count">{line.quantity}{u}</span>
+      <button type="button" className="qty-btn sm" data-demo={`cart:plus:${key}`} aria-label={`${name} 1${u} 더하기`}
+        onClick={() => act(`cart:plus:${key}`, A.cartLine(key, { delta: 1 }))}>+</button>
+    </div>
+  );
+}
+
 export function MenuThumb({ item, big = false }: { item: MenuItem; big?: boolean }) {
   const [failed, setFailed] = useState(false);
   const cls = `menu-emoji${big ? ' big' : ''} card-${categoryClass(item.category)}`;
@@ -219,7 +237,6 @@ function CartBar() {
             const key = serverKey(line); // 서버 시범·개입이 짚는 이름과 같게
             const name = displayName(menu, line);
             const opts = optionSummary(menu, line);
-            const u = unitOf(menu, line.menu_id);
             return (
               <li key={lineKey(line)} className="cart-line">
                 <div className="cl-info">
@@ -227,13 +244,7 @@ function CartBar() {
                   {opts && <span className="cl-opts">{opts}</span>}
                   <span className="cl-price">{formatPrice(linePrice(menu, line))}</span>
                 </div>
-                <div className="cl-qty">
-                  <button type="button" className="qty-btn sm" data-demo={`cart:minus:${key}`} aria-label={`${name} 1${u} 빼기`}
-                    onClick={() => act(`cart:minus:${key}`, A.cartLine(key, { delta: -1 }))}>−</button>
-                  <span className="cl-count">{line.quantity}{u}</span>
-                  <button type="button" className="qty-btn sm" data-demo={`cart:plus:${key}`} aria-label={`${name} 1${u} 더하기`}
-                    onClick={() => act(`cart:plus:${key}`, A.cartLine(key, { delta: 1 }))}>+</button>
-                </div>
+                <LineQty line={line} />
                 <button type="button" className="btn btn-danger-ghost cl-remove" data-demo={`cart:remove:${key}`}
                   aria-label={`${name} 삭제`} onClick={() => act(`cart:remove:${key}`, A.cartLine(key, 'remove'))}>삭제</button>
               </li>

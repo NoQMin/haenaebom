@@ -49,11 +49,13 @@ h1, h2, h3, p { margin: 0; }
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
   overflow-x: clip; /* 무엇이 넘쳐도 화면이 옆으로 밀리지 않게 */
+  display: flex; flex-direction: column;
 }
 .show-sm { display: none; }
 .cart-summary { display: none; margin: 0 0 0.3em; padding: 0 0.2em; color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .kiosk-main {
+  flex: 1; width: 100%;
   max-width: 1100px;
   margin: 0 auto;
   padding: 1em 0.75em calc(var(--cart-h) + 4em);
@@ -394,7 +396,9 @@ h1, h2, h3, p { margin: 0; }
 .btn-checkout .step-no { background: var(--navy); color: #fff; }
 
 /* ============ 주문 단계 화면 (매장/포장 · 확인 · 적립 · 결제) ============ */
-.order-screen { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.7em; }
+/* 화면 높이를 다 쓰고, 이전·다음 버튼은 실제 키오스크처럼 맨 아래에 */
+.screen-dine .kiosk-main, .screen-confirm .kiosk-main, .screen-points .kiosk-main, .screen-pay .kiosk-main { display: flex; flex-direction: column; padding-bottom: 1em; }
+.order-screen { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.7em; }
 .panel { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--lift); }
 .center { text-align: center; }
 .big-q { text-align: center; font-size: 1.7em; margin: 0.2em 0 0; }
@@ -402,8 +406,8 @@ h1, h2, h3, p { margin: 0; }
 .screen-sub.center { margin: -0.3em 0 0.2em; }
 
 /* 단계 표시: ① 매장/포장 ─ ② 메뉴 ─ ③ 확인 ─ ④ 적립 ─ ⑤ 결제 */
-.order-steps { list-style: none; margin: 0; padding: 0.5em 0.4em; display: flex; justify-content: space-between; counter-reset: s; }
-.order-steps li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.15em; position: relative; color: var(--muted); font-size: 0.72em; font-weight: 700; }
+.order-steps { list-style: none; margin: 0; padding: 0.5em 0.4em; display: flex; justify-content: space-between; }
+.order-steps li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.15em; position: relative; color: var(--muted); font-size: 0.85em; font-weight: 700; }
 .order-steps li::before { content: ''; position: absolute; top: 0.95em; left: -50%; right: 50%; height: 4px; background: var(--line); z-index: 0; }
 .order-steps li:first-child::before { display: none; }
 .order-steps li.done::before, .order-steps li.now::before { background: var(--navy); }
@@ -417,14 +421,17 @@ h1, h2, h3, p { margin: 0; }
 
 /* 큰 선택 카드 (매장/포장 · 적립 · 결제 방법) */
 .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; }
+.dine-screen .big-choice { min-height: clamp(220px, calc(var(--vh) * 36), 520px); }
+.dine-screen .bc-ico { font-size: 4.5em; }
+.dine-screen .bc-label { font-size: 1.6em; }
 .big-choice {
-  min-height: 250px; padding: 0.8em; border-radius: var(--r-lg);
+  min-height: clamp(220px, calc(var(--vh) * 28), 420px); padding: 0.8em; border-radius: var(--r-lg);
   border: 3px solid transparent; background: var(--surface); box-shadow: 0 2px 0 rgba(18,41,75,.06), 0 8px 24px rgba(18,41,75,.1);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2em;
   transition: transform .08s, border-color .15s;
 }
 .big-choice:active:not(:disabled) { transform: translateY(3px); border-color: var(--navy); }
-.big-choice.compact { min-height: 150px; }
+.big-choice.compact { min-height: clamp(150px, calc(var(--vh) * 15), 240px); }
 .big-choice.on { border-color: var(--navy); background: var(--navy); color: #fff; }
 .bc-ico { font-size: 3em; line-height: 1.1; }
 .compact .bc-ico { font-size: 2.2em; }
@@ -445,15 +452,14 @@ h1, h2, h3, p { margin: 0; }
 .ol-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
 .ol-name { font-weight: 800; font-size: 1.05em; }
 .ol-opts, .cl-opts { color: var(--muted); font-size: 0.8em; font-weight: 600; }
-.ol-qty { font-weight: 800; background: var(--canvas); border-radius: 999px; padding: 0.1em 0.7em; white-space: nowrap; }
 .ol-price { font-weight: 900; min-width: 4.8em; text-align: right; white-space: nowrap; }
 
 /* 합계 띠: 남색 판에 노란 금액 */
 .total-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.5em; background: var(--navy); color: #fff; border-radius: var(--r-lg); padding: 0.6em 1em; font-weight: 700; }
 .total-bar strong { color: var(--go); font-size: 1.7em; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
 
-.order-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 0.5em; margin-top: 0.3em; }
-.order-actions.single { grid-template-columns: minmax(0, 18em); }
+.order-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 0.5em; margin-top: auto; padding-top: 0.3em; }
+.order-actions.single { grid-template-columns: 1fr 2fr; } /* 이전 버튼을 어느 화면이든 같은 자리에 */
 .btn-submit { font-size: 1.35em; font-weight: 900; }
 
 /* 적립: 번호 칸 + 숫자판 */
@@ -466,7 +472,7 @@ h1, h2, h3, p { margin: 0; }
 .pd-fixed { color: var(--muted); }
 .pd-dash { color: var(--line); }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45em; width: min(100%, 520px); margin: 0 auto; }
-.key { min-height: 78px; border-radius: var(--r); border: 0; background: var(--surface); box-shadow: 0 3px 0 var(--line); font-size: 1.6em; font-weight: 900; }
+.key { min-height: clamp(78px, calc(var(--vh) * 8), 120px); border-radius: var(--r); border: 0; background: var(--surface); box-shadow: 0 3px 0 var(--line); font-size: 1.6em; font-weight: 900; }
 .key:active { transform: translateY(3px); box-shadow: none; }
 .key-fn { font-size: 0.95em; background: #d6dde7; color: var(--text); box-shadow: 0 3px 0 #b3bfcd; }
 
@@ -583,7 +589,8 @@ h1, h2, h3, p { margin: 0; }
 .dc-actions .btn-next:disabled { opacity: .4; }
 
 /* ============ 토스트 ============ */
-.toast-wrap { position: fixed; left: 0; right: 0; top: calc(var(--tb-h) + 16px); z-index: 100; display: flex; justify-content: center; pointer-events: none; padding: 0 16px; }
+.toast-wrap { position: fixed; left: 0; right: 0; bottom: 6em; /* 위쪽 미션 문구와 아래 버튼을 가리지 않게 */ z-index: 100; display: flex; justify-content: center; pointer-events: none; padding: 0 16px; }
+.screen-menu .toast-wrap { bottom: calc(var(--cart-h) + 12px); }
 .toast {
   background: var(--navy); color: #fff; padding: 0.5em 1.2em; border-radius: 999px;
   font-weight: 800; box-shadow: 0 6px 20px rgba(0,0,0,.25); animation: toastIn .25s ease-out;
@@ -651,7 +658,6 @@ h1, h2, h3, p { margin: 0; }
 
   /* 알림은 미션 배너를 가리지 않게 아래쪽(주문 패널 위)에 */
   /* 메뉴 화면에서만 아래로: 위쪽 미션 배너를 가리지 않게 (다른 화면은 아래에 버튼이 있어 위 그대로) */
-  .screen-menu .toast-wrap { top: auto; bottom: calc(var(--cart-h) + 12px); }
   .order-line { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.1em; }
   .order-line .menu-emoji { display: none; }
   .ol-qty { grid-row: 2; justify-self: start; }
