@@ -22,6 +22,10 @@
 | `menu/strawberry_latte.jpg` | 딸기라떼 |
 | `menu/lemonade.jpg` | 레몬에이드 |
 | `menu/chamomile.jpg` | 캐모마일 차 |
+| `menu/choco_cookie.jpg` | 초코 쿠키 |
+| `menu/croissant.jpg` | 크루아상 |
+| `menu/cheesecake.jpg` | 치즈 케이크 |
+| `menu/madeleine.jpg` | 마들렌 |
 
 - 확장자는 `.jpg`만 읽습니다. PNG라면 JPG로 바꿔 저장해 주세요.
 - 백엔드에 메뉴가 추가되면 그 메뉴 id로 파일을 하나 더 넣으면 됩니다.
@@ -40,3 +44,7 @@
 | `menu/strawberry_latte.jpg` | https://unsplash.com/photos/crX4jNcxgmE |
 | `menu/lemonade.jpg` | https://unsplash.com/photos/TecD-1MTMiE |
 | `menu/chamomile.jpg` | https://unsplash.com/photos/PiVZUFpsx1Q |
+| `menu/choco_cookie.jpg` | https://unsplash.com/photos/UrvxNspQhCc |
+| `menu/croissant.jpg` | https://unsplash.com/photos/a4xoMVKzbak |
+| `menu/cheesecake.jpg` | https://unsplash.com/photos/rWz-WXVOYPw |
+| `menu/madeleine.jpg` | https://unsplash.com/photos/kc06r3VGb6Y |
