@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Giga Coffee flat icon: iced americano (hand-drawn for this project) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300">
+  <!-- straw -->
+  <rect x="104" y="6" width="12" height="96" rx="4" fill="#D21F26" transform="rotate(14 110 100)"/>
+  <rect x="104" y="6" width="12" height="10" rx="3" fill="#FAF8F4" transform="rotate(14 110 100)"/>
+
+  <!-- cup body (clear plastic) -->
+  <path d="M34 104 L166 104 L150 288 Q149 294 143 294 L57 294 Q51 294 50 288 Z" fill="#E6E1D8"/>
+  <!-- coffee -->
+  <path d="M42 122 L158 122 L145 280 Q144 285 139 285 L61 285 Q56 285 55 280 Z" fill="#3B2416"/>
+  <!-- ice cubes -->
+  <rect x="58" y="128" width="30" height="26" rx="5" fill="#FFFFFF" fill-opacity="0.28" transform="rotate(-12 73 141)"/>
+  <rect x="96" y="126" width="28" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.22" transform="rotate(10 110 138)"/>
+  <rect x="122" y="140" width="24" height="22" rx="5" fill="#FFFFFF" fill-opacity="0.25" transform="rotate(-6 134 151)"/>
+  <!-- glass highlight -->
+  <path d="M50 128 L58 128 L66 276 L60 276 Z" fill="#FFFFFF" fill-opacity="0.18"/>
+  <!-- sleeve (wraps outside the cup edge) -->
+  <path d="M35 178 L165 178 L159 238 L41 238 Z" fill="#E8C99B"/>
+  <path d="M35 178 L165 178 L164.6 182 L35.4 182 Z" fill="#D9B784"/>
+  <path d="M40.6 234 L159.4 234 L159 238 L41 238 Z" fill="#D9B784"/>
+  <!-- GC logo text is added in Unity (TextMeshPro, same font as the sign logo cup) at the sleeve center (100, 208) -->
+
+
+  <!-- lid -->
+  <path d="M44 92 Q100 44 156 92 Z" fill="#FAF8F4"/>
+  <rect x="26" y="88" width="148" height="18" rx="9" fill="#FAF8F4"/>
+  <rect x="26" y="100" width="148" height="6" rx="3" fill="#D9D4CB"/>
+</svg>

@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61a9e35b8133bfd4c85bc241df15a239, type: 3}
+  m_Name: CafeLayout
+  m_EditorClassIdentifier: Assembly-CSharp::GigaCoffee.Data.CafeLayout
+  storeWidth: 6
+  pillarWidth: 0.35
+  facadeDepth: 0.3
+  baseStepHeight: 0.12
+  baseStepProtrude: 0.25
+  counterTopHeight: 1.05
+  counterTopThickness: 0.06
+  counterTopOverhang: 0.3
+  counterPanelInset: 0.12
+  moldingThickness: 0.05
+  counterPanelCount: 3
+  signBottom: 3.9
+  signHeight: 1.6
+  signDepth: 0.5
+  accentStripeHeight: 0.12
+  brandWordWidth: 2.1
+  brandWordHeight: 0.62
+  brandWordOffsetX: 1.55
+  brandWordOffsetY: 0.15
+  taglineHeight: 0.2
+  taglineOffsetY: -0.36
+  letterShadowOffset: {x: 0.025, y: -0.025, z: 0.012}
+  signLogoSize: {x: 1, y: 1.18}
+  signLogoRelief: 0.03
+  signLogoTextureHeight: 512
+  signLogoBevelRatio: 0.03
+  signLogoBumpScale: 1.2
+  awningDepth: 1.1
+  awningThickness: 0.06
+  awningAngle: 18
+  awningValanceHeight: 0.18
+  buildingHeight: 9.3
+  upperWindowMargin: 0.5
+  upperWindowBottomMargin: 0.12
+  upperWindowFrameWidth: 0.06
+  upperWindowMullions: 2
+  roomFloorThickness: 0.12
+  roomWallThickness: 0.1
+  roomLogoCenter: {x: 1.01, y: 2.05}
+  roomLogoSize: {x: 2.6, y: 1.5}
+  roomLogoMarkHeight: 1.35
+  roomLogoMarkGap: 0.2
+  brickColumnWidth: 0.45
+  brickColumnDepth: 0.25
+  tablePositions:
+  - {x: -1, y: 1.7}
+  - {x: 0.9, y: 2.3}
+  tableTopRadius: 0.33
+  tableHeight: 0.74
+  tableTopThickness: 0.05
+  tablePoleRadius: 0.035
+  tableBaseRadius: 0.22
+  tableBaseHeight: 0.03
+  chairOffset: 0.62
+  chairSeatSize: {x: 0.44, y: 0.07, z: 0.42}
+  chairSeatHeight: 0.46
+  chairBackSize: {x: 0.42, y: 0.34, z: 0.05}
+  chairBackTilt: 10
+  chairLegThickness: 0.025
+  interiorDepth: 3.5
+  interiorHeight: 4.2
+  backCounterHeight: 0.95
+  backCounterDepth: 0.6
+  espressoMachineSize: {x: 0.8, y: 0.5, z: 0.45}
+  menuBoardSize: {x: 1, y: 0.75}
+  menuBoardCenterY: 2.6
+  menuBoardGap: 0.2
+  menuBoardLineCount: 5
+  pendantCount: 3
+  pendantDrop: 0.9
+  pendantBulbRadius: 0.09
+  pendantLightIntensity: 2.5
+  pendantLightRange: 3
+  pendantZ: 1.4
+  kiosk:
+    position: {x: 1.75, y: -1}
+    rotationY: 0
+    scale: 1.7
+    cornerRadius: 0.018
+    cornerSegments: 4
+    baseSize: {x: 0.52, y: 0.05, z: 0.42}
+    cabinetSize: {x: 0.46, y: 0.75, z: 0.3}
+    sidePanelThickness: 0.012
+    headSize: {x: 0.5, y: 0.82, z: 0.1}
+    headCenterZ: -0.06
+    capHeight: 0.1
+    glassMargin: 0.012
+    displaySize: {x: 0.4, y: 0.64}
+    displayOffsetY: 0.04
+    cameraRadius: 0.006
+    speakerGrid: {x: 8, y: 3}
+    speakerDotSize: 0.004
+    speakerDotSpacing: 0.009
+    shelfSize: {x: 0.46, y: 0.035, z: 0.17}
+    shelfTilt: 28
+    shelfItemSpacing: 0.15
+    cardTerminalSize: {x: 0.12, y: 0.04, z: 0.075}
+    cardSlotSize: {x: 0.085, y: 0.006}
+    receiptPrinterSize: {x: 0.12, y: 0.035, z: 0.07}
+    receiptPaperSize: {x: 0.075, y: 0.06}
+    receiptPaperLean: 18
+    scannerSize: {x: 0.075, y: 0.02, z: 0.055}
+    scannerEmission: 2
+    shelfLabelHeight: 0.02
+    doorInset: 0.03
+    doorRange: {x: 0.06, y: 0.56}
+    seamWidth: 0.004
+    keyholeRadius: 0.008
+    ventSlotCount: 6
+    ventSlotSize: {x: 0.24, y: 0.007}
+    ventSlotSpacing: 0.02
+    ventBottom: 0.1
+    doorLogoHeight: 0.16
+    doorLogoY: 0.4
+    capLogoHeight: 0.075
+    capTextSize: {x: 0.3, y: 0.05}
+  sidewalkWidth: 24
+  sidewalkDepth: 8
+  sidewalkThickness: 0.1
+  neighborWidth: 6
+  roadDepth: 18
+  curbWidth: 0.25
+  curbHeight: 0.15
+  roadMarkThickness: 0.005
+  laneLineWidth: 0.12
+  laneLineGap: 0.12
+  crosswalkCenterX: -1.5
+  crosswalkWidth: 3
+  crosswalkStripeDepth: 0.45
+  crosswalkStripeGap: 0.45
+  tactileCenterZ: -3.6
+  tactileWidth: 0.3
+  tactileHeight: 0.012
+  bollardSpacing: 1.6
+  bollardRadius: 0.07
+  bollardHeight: 0.85
+  bollardInsetFromCurb: 0.35
+  treePositions:
+  - {x: -6.8, y: -7.2}
+  - {x: 6.8, y: -7.2}
+  treePrefabs:
+  - {fileID: 1820073310235746, guid: 9b77d12e48b7f364a82333485eca4473, type: 3}
+  - {fileID: 1226896354247008, guid: f1ac1674b1044b940a5e6f1e32750350, type: 3}
+  treePrefabScale: 1.8
+  trunkRadius: 0.12
+  trunkHeight: 3.2
+  canopyRadius: 1.6
+  canopyBlobCount: 14
+  canopyBlobSize: 1.2
+  treePitSize: 1
+  outdoorSeatPosition: {x: -5.036, y: -2.116}
+  outdoorSeatRotation: 29.6
+  parasolHeight: 2.2
+  parasolRadius: 0.95
+  parasolCanopyHeight: 0.45
+  planterPositions: []
+  planterRadius: 0.25
+  planterHeight: 0.5
+  shrubSize: 0.55
+  flowersPerPlanter: 4
+  neighborWindowSize: {x: 1.1, y: 1.4}
+  neighborWindowRows:
+  - 3.05
+  - 7.3
+  neighborWindowColumns: 3
+  neighborWindowFrame: 0.07
+  neighborWindowDepth: 0.08
+  bannerSize: {x: 1.1, y: 2.4}
+  bannerBottom: 0.25
+  bannerOffsetFromStoreEdge: 0
+  bannerOffsetZ: -1
+  bannerThickness: 0.03
+  bannerBaseSize: {x: 0.9, y: 0.1, z: 0.4}
+  drinkIconSize: 0.22
+  drinkIconRows: 3
+  drinkCupTaper: 0.75
+  drinkSleeveHeight: 0.34
+  drinkSleeveCenter: -0.04
+  drinkSleeveThickness: 0.04
+  drinkLidHeight: 0.07
+  drinkLidOverhang: 0.06
+  drinkDomeHeight: 0.16
+  bannerTextAreaRatio: 0.4
+  bannerImagePadding: 0.12
+  bannerLogoCenter: {x: 0, y: -0.193}
+  bannerLogoSize: {x: 0.4, y: 0.11}
+  cameraFrameCenter: {x: 0, y: 4.45, z: 0}
+  cameraFrameSize: {x: 8.6, y: 9.5}
+  cameraEuler: {x: 0, y: 0, z: 0}
+  cameraFieldOfView: 40

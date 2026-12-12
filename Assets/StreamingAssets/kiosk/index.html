@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giga Coffee 키오스크</title>
+  <!-- 임시 첫 화면: 실제 주문 화면이 만들어지면 이 파일을 바꾸거나 KioskIntroSettings.screenUrl 을 바꾼다. -->
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6vh;
+      background: #F7F3EC; color: #2B2B2D; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+      text-align: center; overflow: hidden;
+    }
+    .brand { font-weight: 900; font-size: 9vw; letter-spacing: 0.04em; color: #D21F26; line-height: 1.05; }
+    .hello { font-weight: 700; font-size: 7vw; line-height: 1.4; }
+    button {
+      font: inherit; font-weight: 800; font-size: 8vw; color: #fff; background: #D21F26;
+      border: 0; border-radius: 3vw; padding: 4vh 10vw; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">GIGA<br>COFFEE</div>
+  <div class="hello">어서 오세요</div>
+  <button type="button">주문하기</button>
+</body>
+</html>

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75b3e1b6c217eac45921ae2ff3d1bde9, type: 3}
+  m_Name: KioskIntroSettings
+  m_EditorClassIdentifier: Assembly-CSharp::GigaCoffee.Data.KioskIntroSettings
+  startPosition: {x: -3.481, y: 5.009, z: -10.654}
+  startEuler: {x: 23.24, y: 4.06, z: 0}
+  startFieldOfView: 60
+  startDelay: 1.2
+  blend:
+    Style: 1
+    Time: 2.5
+    CustomCurve:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  kioskShotFieldOfView: 30
+  screenMargin: 0.12
+  storeShotPriority: 10
+  screenUrl: https://haenaebom.vercel.app
+  screenFadeSeconds: 0.6
+  screenCornerRadius: 0
