@@ -144,7 +144,11 @@ function OptionSheet() {
           );
         })}
 
-        <div className="opt-group">
+        </div>
+
+        <div className="sheet-foot">
+        {/* 수량은 옵션이 길어도 늘 보이게 담기 버튼 위에 둔다 */}
+        <div className="sheet-qty">
           <h3 className="opt-label">수량</h3>
           <div className="qty-row">
             <button type="button" className="qty-btn" data-demo="qty:minus" aria-label={`1${unit} 빼기`}
@@ -154,10 +158,6 @@ function OptionSheet() {
               disabled={sheet.qty >= SHEET_QTY_MAX} onClick={() => act('qty:plus', A.sheetQty(1))}>+</button>
           </div>
         </div>
-
-        </div>
-
-        <div className="sheet-foot">
         {error && <p className="sheet-error" role="alert">{error}</p>}
         <div className="sheet-actions">
           <button ref={closeRef} type="button" className="btn btn-lg" onClick={() => act(null, A.closeSheet())}>닫기</button>

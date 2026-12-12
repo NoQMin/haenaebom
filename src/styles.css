@@ -342,6 +342,8 @@ h1, h2, h3, p { margin: 0; }
 .opt-btn.opt-temp-ice.on { background: var(--ice); border-color: var(--ice); color: #fff; }
 .opt-only { padding: 0.4em 0.7em; background: var(--canvas); border-radius: var(--r-sm); font-weight: 700; display: inline-block; }
 .qty-row { display: flex; align-items: center; gap: 0.6em; }
+.sheet-qty { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; }
+.sheet-qty .opt-label { margin: 0; }
 .qty-btn {
   width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--line); background: var(--surface);
   font-size: 1.5em; font-weight: 900; line-height: 1; flex-shrink: 0;
@@ -666,6 +668,10 @@ h1, h2, h3, p { margin: 0; }
   .opt-buttons.n3 .opt-btn { min-height: 64px; flex-direction: row; justify-content: space-between; padding: 0 0.8em; }
   .sheet-body { padding: 0.8em 0.7em 0.3em; }
   .sheet-foot { padding: 0.4em 0.7em 0.8em; }
+  /* 적립: 번호가 한 줄에 들어가고, 숫자판·적립하기 버튼이 845px 높이 안에 들어오게 */
+  .phone-display { font-size: 1.5em; white-space: nowrap; }
+  .key { min-height: 56px; }
+  .order-screen { gap: 0.4em; }
 
   .opt-btn { min-height: 72px; font-size: 1.05em; }
   .intro-instruction { font-size: 1.5em; }

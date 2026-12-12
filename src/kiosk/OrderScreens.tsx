@@ -1,5 +1,5 @@
 // 주문 시작(매장/포장), 포인트 적립, 결제 화면과 공통 조각. 실제로 결제되지 않는다.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PaymentMethod } from '../api/types';
 import { cartTotal, countText, formatPrice } from '../lib/cart';
 import { A } from '../lib/kioskState';
@@ -104,7 +104,7 @@ export function PointsScreen() {
           </button>
         </div>
         <div className="order-actions single">
-          <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('confirm'))}>← 주문 확인으로</button>
+          <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('confirm'))}>← 이전</button>
         </div>
       </section>
     );
@@ -113,7 +113,7 @@ export function PointsScreen() {
     <section className="screen order-screen">
       <OrderSteps at="points" />
       <h1 className="screen-title big-q">휴대폰 번호를 눌러 주세요</h1>
-      <p className="screen-sub center">연습이라 아무 번호나 눌러도 돼요. 번호는 저장되지 않아요.</p>
+      <p className="screen-sub center">아무 번호나 눌러도 돼요. 저장되지 않아요.</p>
       <div className="phone-display" aria-live="polite" aria-label={`010 ${digits}`}>
         <span className="pd-fixed">010</span>
         <span className="pd-dash">-</span>
@@ -145,8 +145,11 @@ const METHODS: { id: PaymentMethod; ico: string; label: string; how: string; act
 
 export function PayScreen() {
   const { menu, view, act, submit, submitting } = useKiosk();
-  if (!menu) return null;
   const method = view.payment;
+  const stepRef = useRef<HTMLDivElement>(null);
+  // 결제 방법을 고르면 나타나는 결제 버튼이 낮은 화면(유니티 키오스크)에서 아래로 잘리지 않게
+  useEffect(() => { if (method) stepRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [method]);
+  if (!menu) return null;
   const m = METHODS.find((x) => x.id === method);
   return (
     <section className="screen order-screen pay-screen">
@@ -165,7 +168,7 @@ export function PayScreen() {
       </div>
 
       {m && (
-        <div className="panel pay-step" aria-live="polite">
+        <div ref={stepRef} className="panel pay-step" aria-live="polite">
           <p className="pay-how">{submitting ? '결제하는 중이에요… 잠시만 기다려 주세요.' : m.how}</p>
           <button type="button" className="btn btn-accent btn-xl btn-submit" data-demo="pay:submit"
             disabled={submitting} onClick={() => submit()}>
