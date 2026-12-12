@@ -19,7 +19,13 @@ export type MenuItem = {
   options: Record<string, string[]>; // 이 메뉴에서 고를 수 있는 값
   unit?: string; // 세는 단위. 없으면 '잔' (디저트는 '개')
 };
-export type Menu = { categories: string[]; option_defs: Record<string, OptionDef>; items: MenuItem[] };
+// categories·category는 키(한국어 그대로, data-demo에 쓰임). 화면에 보여 줄 이름은 category_labels
+export type Menu = {
+  categories: string[];
+  category_labels?: Record<string, string>;
+  option_defs: Record<string, OptionDef>;
+  items: MenuItem[];
+};
 
 // ---------- 장바구니 ----------
 export type DineOption = 'dine_in' | 'takeout';
@@ -43,7 +49,7 @@ export type Mission = {
 
 // ---------- 시범 ----------
 export type DemoStep = {
-  screen: 'menu' | 'option' | 'cart' | 'confirm';
+  screen: 'dine' | 'menu' | 'option' | 'cart' | 'confirm' | 'points' | 'pay';
   action: 'tap';
   target: string; // data-demo 이름 (13절)
   say: string; // 자막 + 음성

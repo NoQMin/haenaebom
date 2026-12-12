@@ -124,6 +124,11 @@ h1, h2, h3, p { margin: 0; }
 .tool-ico { font-size: 1.45em; }
 .tool-btn[aria-pressed="true"] { background: var(--go); border-color: var(--go); color: var(--go-text); }
 .tool-btn.home { background: var(--canvas); border-color: var(--canvas); color: var(--ink); }
+/* 언어 고르기: 두 버튼을 한 덩어리로 */
+.lang-switch { display: inline-flex; gap: 0; }
+.lang-switch .lang-btn { min-width: 64px; border-radius: 0; }
+.lang-switch .lang-btn:first-child { border-radius: 16px 0 0 16px; }
+.lang-switch .lang-btn:last-child { border-radius: 0 16px 16px 0; }
 
 /* ============ 교육 레이어: 미션 배너 + 힌트 패널 ============ */
 .kiosk-head { position: sticky; top: var(--tb-h); z-index: 30; }

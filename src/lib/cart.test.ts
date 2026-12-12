@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CartLine, Menu } from '../api/types';
 import menuJson from './fixtures/menu.json';
 import {
-  addLine, changeLine, displayName, formatPrice, initialOptions, lineKey, LIMIT_LINE_MSG, LIMIT_TOTAL_MSG, linePrice, missingOptions,
+  addLine, changeLine, displayName, formatPrice, initialOptions, lineKey, limitLineMsg, limitTotalMsg, linePrice, missingOptions,
   countText, optionSummary, serverKey, unitOf, unitPrice,
 } from './cart';
 import { dessertsOf, serverLines, serverOptions, withMenuExtras } from './menuExtras';
@@ -59,16 +59,16 @@ describe('addLine / changeLine', () => {
   it('같은 음료 20잔 한도', () => {
     const a = addLine([], { ...ice, quantity: 20 }).cart;
     const r = addLine(a, ice);
-    expect(r.error).toBe(LIMIT_LINE_MSG);
+    expect(r.error).toBe(limitLineMsg());
     expect(r.cart).toBe(a);
-    expect(changeLine(a, 'americano.temp-ice', { delta: 1 }).error).toBe(LIMIT_LINE_MSG);
+    expect(changeLine(a, 'americano.temp-ice', { delta: 1 }).error).toBe(limitLineMsg());
   });
   it('전체 30잔 한도', () => {
     let cart = addLine([], { ...ice, quantity: 20 }).cart;
     cart = addLine(cart, { menu_id: 'cafe_latte', quantity: 10, options: { temp: 'hot' } }).cart;
     const r = addLine(cart, { menu_id: 'lemonade', quantity: 1, options: { temp: 'ice', sweetness: 'normal' } });
-    expect(r.error).toBe(LIMIT_TOTAL_MSG);
-    expect(changeLine(cart, 'cafe_latte.temp-hot', { delta: 1 }).error).toBe(LIMIT_TOTAL_MSG);
+    expect(r.error).toBe(limitTotalMsg());
+    expect(changeLine(cart, 'cafe_latte.temp-hot', { delta: 1 }).error).toBe(limitTotalMsg());
   });
   it('0이 되면 줄을 지운다, remove', () => {
     const a = addLine([], ice).cart;

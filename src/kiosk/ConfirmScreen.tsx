@@ -4,6 +4,7 @@ import { LineQty, MenuThumb } from './MenuScreen';
 import { DineChip, OrderSteps } from './OrderScreens';
 import { Icon } from './Icon';
 import { useKiosk } from './store';
+import { L } from '../lib/i18n';
 
 export function ConfirmScreen() {
   const { menu, view, act } = useKiosk();
@@ -12,12 +13,12 @@ export function ConfirmScreen() {
     <section className="screen order-screen confirm-screen">
       <OrderSteps at="confirm" />
       <div className="order-head">
-        <h1 className="screen-title">주문 내역을 확인해 주세요</h1>
+        <h1 className="screen-title">{L('주문 내역을 확인해 주세요', 'Please check your order')}</h1>
         <DineChip />
       </div>
 
       {view.cart.length === 0 ? (
-        <p className="panel receipt-empty">아직 담은 메뉴가 없어요.</p>
+        <p className="panel receipt-empty">{L('아직 담은 메뉴가 없어요.', 'Nothing in your order yet.')}</p>
       ) : (
         <ul className="panel order-lines">
           {view.cart.map((l) => {
@@ -39,15 +40,15 @@ export function ConfirmScreen() {
       )}
 
       <div className="total-bar">
-        <span>총 {countText(menu, view.cart)}</span>
+        <span>{L('총 ', 'Total ')}{countText(menu, view.cart)}</span>
         <strong>{formatPrice(cartTotal(menu, view.cart))}</strong>
       </div>
 
       <div className="order-actions">
-        <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('menu'))}><Icon name="left" /> 더 고르기</button>
+        <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('menu'))}><Icon name="left" /> {L('더 고르기', 'Add more')}</button>
         <button type="button" className="btn btn-accent btn-xl btn-submit" data-demo="confirm:submit"
           disabled={!view.cart.length} onClick={() => act(null, A.go('points'))}>
-          결제하기 <Icon name="right" />
+          {L('결제하기', 'Pay now')} <Icon name="right" />
         </button>
       </div>
     </section>

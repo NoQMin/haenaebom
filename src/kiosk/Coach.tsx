@@ -1,11 +1,15 @@
 // 개입 창, 힌트 패널, 버튼 강조(펄스), 미션 배너
 import { useEffect, useRef, useState } from 'react';
 import { listen, sttSupported, type Listener } from '../lib/speech';
-import { AI_NOTE, useKiosk } from './store';
+import { aiNote, useKiosk } from './store';
 import { Icon, type IconName } from './Icon';
 import { cssRect } from '../lib/screenFit';
 import { isLocalHintScreen } from '../lib/localHint';
 import type { Screen } from '../lib/kioskState';
+import { L } from '../lib/i18n';
+
+/** 실수하고 시범이 저절로 시작될 때까지 (초). 실수 알림 포함 5초 안에 시범이 나오게 짧게 둔다 */
+export const IV_COUNTDOWN = 3;
 
 /** 위쪽 미션·도움 바를 보여 주는 주문 화면 */
 const ORDER_SCREENS: Screen[] = ['dine', 'menu', 'confirm', 'points', 'pay'];
@@ -28,12 +32,12 @@ export function MissionBanner() {
   if (!practice && !demoRun) return null;
   if (!demoRun && !ORDER_SCREENS.includes(view.screen)) return null;
   if (demoRun && demoRun.kind === 'preview' && !practice) {
-    return <div className="mission-banner demo"><span className="mb-tag"><Icon name="eye" /> 시범</span><span className="mb-text">미리 보기</span></div>;
+    return <div className="mission-banner demo"><span className="mb-tag"><Icon name="eye" /> {L('시범', 'Demo')}</span><span className="mb-text">{L('미리 보기', 'Preview')}</span></div>;
   }
   if (demoRun) {
     return (
       <div className="mission-banner demo">
-        <span className="mb-tag"><Icon name="eye" /> 시범</span>
+        <span className="mb-tag"><Icon name="eye" /> {L('시범', 'Demo')}</span>
         <span className="mb-text">{practice?.mission.instruction}</span>
       </div>
     );
@@ -41,17 +45,17 @@ export function MissionBanner() {
   if (!practice) return null;
   return (
     <div className="mission-banner">
-      <p className="mb-text"><span className="mb-tag" aria-label="미션"><Icon name="note" /> 미션</span> {practice.mission.instruction}</p>
+      <p className="mb-text"><span className="mb-tag" aria-label={L('미션', 'Mission')}><Icon name="note" /> {L('미션', 'Mission')}</span> {practice.mission.instruction}</p>
       <div className="mb-help">
         <span className={`mb-mode ${practice.assist ? 'assist' : 'solo'}`}>
-          {practice.assist ? <><Icon name="together" /> 도움</> : <><Icon name="solo" /> 혼자</>}
+          {practice.assist ? <><Icon name="together" /> {L('도움', 'Guided')}</> : <><Icon name="solo" /> {L('혼자', 'Solo')}</>}
         </span>
-        <button type="button" className="icon-btn" aria-label="미션 다시 듣기" onClick={() => say(`미션입니다. ${practice.mission.instruction}`)}><Icon name="sound" /></button>
+        <button type="button" className="icon-btn" aria-label={L('미션 다시 듣기', 'Hear the mission again')} onClick={() => say(L(`미션입니다. ${practice.mission.instruction}`, `Your mission: ${practice.mission.instruction}`))}><Icon name="sound" /></button>
         <button type="button" className="help-btn hint-btn" disabled={hintLoading || !!pendingIv} onClick={() => requestHint()}>
-          <Icon name="bulb" /> 힌트
+          <Icon name="bulb" /> {L('힌트', 'Hint')}
         </button>
         <button type="button" className="help-btn" disabled={previewLoading || !!pendingIv} onClick={() => playPreview()}>
-          <Icon name="eye" /> {previewLoading ? '불러오는 중…' : <>시범<span className="hide-sm"> 보기</span></>}
+          <Icon name="eye" /> {previewLoading ? L('불러오는 중…', 'Loading…') : <>{L('시범', 'Watch')}<span className="hide-sm">{L(' 보기', ' demo')}</span></>}
         </button>
       </div>
     </div>
@@ -62,7 +66,7 @@ export function MissionBanner() {
 export function InterventionOverlay() {
   const { pendingIv, demoRun, startFixDemo } = useKiosk();
   const iv = pendingIv?.iv;
-  const total = iv ? Math.max(3, Math.ceil(iv.say.length / 8)) : 0;
+  const total = iv ? IV_COUNTDOWN : 0;
   const [left, setLeft] = useState(total);
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -84,20 +88,22 @@ export function InterventionOverlay() {
     <div className="modal-backdrop iv-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="iv-title" aria-describedby="iv-say">
       <div className="modal-card iv-card">
         <div className="iv-icon"><Icon name="hand" /></div>
-        <h2 id="iv-title" className="iv-title">잠깐만요</h2>
-        <p className="iv-mistake">{iv.mistake.message}</p>
+        <h2 id="iv-title" className="iv-title">{L('잠깐만요', 'Hold on')}</h2>
+        {/* 안내 말이 실수 문장으로 시작하면 같은 글을 두 번 보여 주지 않는다 */}
+        {!iv.say.startsWith(iv.mistake.message) && <p className="iv-mistake">{iv.mistake.message}</p>}
         <p id="iv-say" className="iv-say">{iv.say}</p>
-        {!iv.ai_ok && <p className="ai-note">{AI_NOTE}</p>}
+        {!iv.ai_ok && <p className="ai-note">{aiNote()}</p>}
         <button ref={btnRef} type="button" className="btn btn-primary btn-xl" onClick={startFixDemo}>
-          <Icon name="eye" /> 시범 보기 <span className="iv-count">{left}</span>
+          <Icon name="eye" /> {L('시범 보기', 'Watch demo')} <span className="iv-count">{left}</span>
         </button>
       </div>
     </div>
   );
 }
 
-const TAGS = { hint: '힌트', answer: '답변', next: '이제 직접 해 보세요', error: '안내' } as const;
-const TAG_ICON: Record<keyof typeof TAGS, IconName> = { hint: 'bulb', answer: 'chat', next: 'right', error: 'alert' };
+const tags = () => ({ hint: L('힌트', 'Hint'), answer: L('답변', 'Answer'), next: L('이제 직접 해 보세요', 'Now you try'), error: L('안내', 'Notice') });
+type Tone = 'hint' | 'answer' | 'next' | 'error';
+const TAG_ICON: Record<Tone, IconName> = { hint: 'bulb', answer: 'chat', next: 'right', error: 'alert' };
 
 export function CoachPanel() {
   const { view, practice, demoRun, pendingIv, coach, hintLoading, requestHint, clearCoach } = useKiosk();
@@ -149,12 +155,12 @@ export function CoachPanel() {
       {showPanel && (
         <section className={`coach-panel tone-${hintLoading ? 'loading' : coach?.tone ?? 'hint'}`} aria-live="polite">
           {hintLoading ? (
-            <p className="coach-text"><span className="dots" aria-hidden><i /><i /><i /></span> 생각하는 중이에요…</p>
+            <p className="coach-text"><span className="dots" aria-hidden><i /><i /><i /></span> {L('생각하는 중이에요…', 'Thinking…')}</p>
           ) : coach ? (
             <>
               <span className="coach-tag">
                 <Icon name={TAG_ICON[coach.tone]} />
-                {coach.tone === 'hint' && coach.level ? `${TAGS.hint} ${coach.level}단계` : TAGS[coach.tone]}
+                {coach.tone === 'hint' && coach.level ? L(`힌트 ${coach.level}단계`, `Hint · level ${coach.level}`) : tags()[coach.tone]}
               </span>
               <p className="coach-text">{coach.text}</p>
               {coach.note && <p className="ai-note">{coach.note}</p>}
@@ -163,18 +169,18 @@ export function CoachPanel() {
 
           {askOpen && !hintLoading && (
             <div className="ask-box">
-              {listening && <p className="listening"><Icon name="mic" /> 듣고 있어요… 말씀해 주세요</p>}
+              {listening && <p className="listening"><Icon name="mic" /> {L('듣고 있어요… 말씀해 주세요', "I'm listening… go ahead")}</p>}
               {sttError && <p className="stt-error">{sttError}</p>}
               <form className="ask-row" onSubmit={(e) => { e.preventDefault(); ask(question); }}>
                 {canStt && (
-                  <button type="button" className={`btn mic-btn ${listening ? 'on' : ''}`} aria-label={listening ? '듣기 멈추기' : '말로 물어보기 시작'}
+                  <button type="button" className={`btn mic-btn ${listening ? 'on' : ''}`} aria-label={listening ? L('듣기 멈추기', 'Stop listening') : L('말로 물어보기 시작', 'Start asking by voice')}
                     onClick={() => (listening ? (listener.current?.stop(), setListening(false)) : startListening())}>
                     <Icon name="mic" />
                   </button>
                 )}
                 <input className="ask-input" value={question} onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="궁금한 것을 적어 주세요" aria-label="질문 입력" />
-                <button type="submit" className="btn btn-primary" disabled={!question.trim()}>물어보기</button>
+                  placeholder={L('궁금한 것을 적어 주세요', 'Type your question')} aria-label={L('질문 입력', 'Question')} />
+                <button type="submit" className="btn btn-primary" disabled={!question.trim()}>{L('물어보기', 'Ask')}</button>
               </form>
             </div>
           )}
@@ -182,17 +188,17 @@ export function CoachPanel() {
           {!hintLoading && (
             <div className="coach-actions">
               {coach?.tone === 'error' ? (
-                <button type="button" className="btn btn-primary" onClick={() => requestHint()}>다시 시도</button>
+                <button type="button" className="btn btn-primary" onClick={() => requestHint()}>{L('다시 시도', 'Try again')}</button>
               ) : (
-                <button type="button" className="btn btn-primary" onClick={() => requestHint()}><Icon name="bulb" /> 더 알려 주세요</button>
+                <button type="button" className="btn btn-primary" onClick={() => requestHint()}><Icon name="bulb" /> {L('더 알려 주세요', 'Tell me more')}</button>
               )}
               {!askOpen && canAsk && (
                 <button type="button" className="btn" onClick={() => { setAskOpen(true); setSttError(null); }}>
-                  <Icon name="mic" /> 말로 물어보기
+                  <Icon name="mic" /> {L('말로 물어보기', 'Ask by voice')}
                 </button>
               )}
               <button type="button" className="btn btn-ghost" onClick={() => { clearCoach(); setAskOpen(false); listener.current?.stop(); setListening(false); }}>
-                닫기
+                {L('닫기', 'Close')}
               </button>
             </div>
           )}

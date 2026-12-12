@@ -1,11 +1,12 @@
 // 장바구니 규칙 (명세 7절). 순수 함수만.
 import type { CartLine, Menu, MenuItem } from '../api/types';
 import { serverOptions } from './menuExtras';
+import { formatWon, L, qtyText } from './i18n';
 
 export const MAX_PER_LINE = 20; // 같은 음료 최대
 export const MAX_TOTAL = 30; // 전체 최대
-export const LIMIT_LINE_MSG = `같은 메뉴는 ${MAX_PER_LINE}개까지 담을 수 있어요.`;
-export const LIMIT_TOTAL_MSG = `한 번에 ${MAX_TOTAL}개까지 주문할 수 있어요.`;
+export const limitLineMsg = () => L(`같은 메뉴는 ${MAX_PER_LINE}개까지 담을 수 있어요.`, `You can add up to ${MAX_PER_LINE} of the same item.`);
+export const limitTotalMsg = () => L(`한 번에 ${MAX_TOTAL}개까지 주문할 수 있어요.`, `You can order up to ${MAX_TOTAL} items at once.`);
 
 /** 줄 이름: 백엔드 시범 target(cart:minus:<key> 등)과 반드시 같은 규칙 */
 export function lineKey(line: Pick<CartLine, 'menu_id' | 'options'>): string {
@@ -45,7 +46,7 @@ export function missingMessage(menu: Menu, item: MenuItem, options: Record<strin
   const missing = missingOptions(item, options);
   if (!missing.length) return null;
   const label = menu.option_defs[missing[0]]?.label ?? missing[0];
-  return `${label}를 먼저 골라 주세요.`;
+  return L(`${label}를 먼저 골라 주세요.`, `Please choose the ${label.toLowerCase()} first.`);
 }
 
 /** 표시 이름: 고를 수 있는 옵션의 adj를 앞에 붙인다. 값이 하나뿐인 옵션은 생략 */
@@ -67,14 +68,21 @@ export function unitOf(menu: Menu, menuId: string): string {
   return findItem(menu, menuId)?.unit ?? '잔';
 }
 
-/** 장바구니 전체 개수: 음료만 있으면 "3잔", 디저트가 섞이면 "3개" */
+/** 장바구니 전체 개수: 음료만 있으면 "3잔", 디저트가 섞이면 "3개" (영어: 3 cups / 3 items) */
 export function countText(menu: Menu, cart: CartLine[]): string {
   const allCups = cart.every((l) => unitOf(menu, l.menu_id) === '잔');
-  return `${cartCount(cart)}${allCups ? '잔' : '개'}`;
+  const n = cartCount(cart);
+  if (allCups) return qtyText(n, '잔');
+  return L(`${n}개`, `${n} ${n === 1 ? 'item' : 'items'}`);
 }
 
 export function formatPrice(n: number): string {
-  return `${n.toLocaleString('ko-KR')}원`;
+  return formatWon(n);
+}
+
+/** 카테고리 키 → 화면 이름 (영어면 Coffee 등) */
+export function categoryLabel(menu: Menu, category: string): string {
+  return menu.category_labels?.[category] ?? category;
 }
 
 export function cartCount(cart: CartLine[]): number {
@@ -114,8 +122,8 @@ export function addLine(cart: CartLine[], line: CartLine): CartResult {
   const key = lineKey(line);
   const idx = cart.findIndex((l) => lineKey(l) === key);
   const current = idx >= 0 ? cart[idx].quantity : 0;
-  if (current + line.quantity > MAX_PER_LINE) return { cart, error: LIMIT_LINE_MSG };
-  if (cartCount(cart) + line.quantity > MAX_TOTAL) return { cart, error: LIMIT_TOTAL_MSG };
+  if (current + line.quantity > MAX_PER_LINE) return { cart, error: limitLineMsg() };
+  if (cartCount(cart) + line.quantity > MAX_TOTAL) return { cart, error: limitTotalMsg() };
   if (idx >= 0) {
     const next = cart.slice();
     next[idx] = { ...cart[idx], quantity: current + line.quantity };
@@ -133,8 +141,8 @@ export function changeLine(cart: CartLine[], key: string, change: { delta: numbe
   if (change === 'remove') return { cart: cart.filter((_, i) => i !== idx), error: null };
   const q = cart[idx].quantity + change.delta;
   if (q <= 0) return { cart: cart.filter((_, i) => i !== idx), error: null };
-  if (q > MAX_PER_LINE) return { cart, error: LIMIT_LINE_MSG };
-  if (change.delta > 0 && cartCount(cart) + change.delta > MAX_TOTAL) return { cart, error: LIMIT_TOTAL_MSG };
+  if (q > MAX_PER_LINE) return { cart, error: limitLineMsg() };
+  if (change.delta > 0 && cartCount(cart) + change.delta > MAX_TOTAL) return { cart, error: limitTotalMsg() };
   const next = cart.slice();
   next[idx] = { ...cart[idx], quantity: q };
   return { cart: next, error: null };

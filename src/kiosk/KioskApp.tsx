@@ -8,6 +8,7 @@ import { DineScreen, PayScreen, PointsScreen } from './OrderScreens';
 import { MissionIntroScreen, MissionListScreen, MissionResultScreen } from './MissionScreens';
 import { StartScreen } from './StartScreen';
 import { KioskProvider, useKiosk } from './store';
+import { L } from '../lib/i18n';
 
 function Screen() {
   const { view, menu, menuError, loadMenu } = useKiosk();
@@ -15,7 +16,7 @@ function Screen() {
   if (needsMenu && !menu) {
     return menuError
       ? <ErrorPanel text={menuError} onRetry={loadMenu} />
-      : <Loading text="메뉴를 불러오는 중이에요…" />;
+      : <Loading text={L('메뉴를 불러오는 중이에요…', 'Loading the menu…')} />;
   }
   switch (view.screen) {
     case 'start': return <StartScreen />;

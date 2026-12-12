@@ -4,3 +4,4 @@ dist
 
 # 백엔드에 따로 보내는 요청 문서 (저장소에 올리지 않음)
 backend-requests.md
+.vercel

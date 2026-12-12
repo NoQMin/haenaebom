@@ -2,6 +2,7 @@ import type {
   Demo, HintRequest, HintResult, Intervention, Menu, Mission, PracticeStartResponse,
   SubmitRequest, SubmitResult, Summary, TapEventRequest,
 } from './types';
+import { getLang, L, type Lang } from '../lib/i18n';
 
 const DEFAULT_API_BASE = 'https://cafe-api-990788092168.asia-northeast3.run.app';
 export const API_BASE: string = ((import.meta.env.VITE_API_BASE as string | undefined) || DEFAULT_API_BASE).replace(/\/+$/, '');
@@ -19,10 +20,10 @@ export class ApiError extends Error {
 
 /** 학습자에게 보여 줄 오류 문장 (17절) */
 export function errorMessage(status: number, detail: unknown): string {
-  if (typeof detail === 'string' && detail.trim()) return detail;
-  if (status === 0) return '인터넷 연결이 원활하지 않아요.';
-  if (status >= 500) return '잠시 문제가 생겼어요.';
-  return '요청을 처리하지 못했어요.';
+  if (typeof detail === 'string' && detail.trim() && getLang() === 'ko') return detail;
+  if (status === 0) return L('인터넷 연결이 원활하지 않아요.', 'The internet connection is unstable.');
+  if (status >= 500) return L('잠시 문제가 생겼어요.', 'Something went wrong for a moment.');
+  return L('요청을 처리하지 못했어요.', "We couldn't handle that request.");
 }
 
 async function request<T>(method: 'GET' | 'POST', path: string, body: unknown, timeoutMs: number): Promise<T> {
@@ -31,7 +32,9 @@ async function request<T>(method: 'GET' | 'POST', path: string, body: unknown, t
   try {
     let res: Response;
     try {
-      res = await fetch(API_BASE + path, {
+      // 서버 문장(메뉴·미션·시범·힌트·채점)을 화면 언어로 받는다
+      const url = `${API_BASE}${path}${path.includes('?') ? '&' : '?'}lang=${getLang()}`;
+      res = await fetch(url, {
         method,
         headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -65,7 +68,12 @@ export function normalizeMenu(menu: Menu): Menu {
   const items = menu.items ?? [];
   let categories = menu.categories ?? [];
   if (!categories.length) categories = [...new Set(items.map((i) => i.category))];
-  return { categories, option_defs: menu.option_defs ?? {}, items };
+  return { categories, category_labels: menu.category_labels ?? {}, option_defs: menu.option_defs ?? {}, items };
+}
+
+/** 음성 안내 mp3 주소 (같은 문장은 브라우저가 저장해 둔다) */
+export function ttsUrl(text: string, lang: Lang): string {
+  return `${API_BASE}/tts?lang=${lang}&text=${encodeURIComponent(text)}`;
 }
 
 export const api = {

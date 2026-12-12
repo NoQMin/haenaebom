@@ -1,6 +1,7 @@
 // 시범 단계 → reducer 액션, 재생 속도, 자막 위치 (명세 12절)
 import type { DemoStep, DineOption, Menu, PaymentMethod } from '../api/types';
 import { A, reduceUi, type UiAction, type UiState } from './kioskState';
+import { getLang, L } from './i18n';
 
 export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiAction[] {
   const t = step.target;
@@ -78,7 +79,9 @@ export type StepTiming = { moveMs: number; dwellMs: number; waitForNext: boolean
 
 export function stepTiming(step: Pick<DemoStep, 'say'>, index: number, focusStep: number | null, slow: boolean): StepTiming {
   const important = focusStep !== null && index === focusStep;
-  const base = Math.max(1800, step.say.length * 110);
+  // 한국어 한 글자 ≈ 영어 2.2글자 (같은 말을 읽는 시간)
+  const perChar = getLang() === 'en' ? 50 : 110;
+  const base = Math.max(1800, step.say.length * perChar);
   const factor = (slow ? 1.5 : 1) * (important ? 1.5 : 1);
   return {
     moveMs: Math.round((slow ? 1200 : 800) * (important ? 1.2 : 1)),
@@ -105,9 +108,12 @@ export function captionPlaceFor(target: Box | null, viewportH: number, toolbar: 
   return { atTop, offset };
 }
 
-export const DEMO_TITLES = {
-  preview: '👀 시범: 처음부터 끝까지',
-  full: '👀 시범: 처음부터 끝까지',
-  fix: '👀 이렇게 고쳐요',
-  hint: '👀 다음에 할 일',
-} as const;
+export const demoTitle = (kind: 'preview' | 'full' | 'fix' | 'hint'): string => ({
+  preview: L('시범: 처음부터 끝까지', 'Demo: start to finish'),
+  full: L('시범: 처음부터 끝까지', 'Demo: start to finish'),
+  fix: L('이렇게 고쳐요', 'How to fix it'),
+  hint: L('다음에 할 일', 'What to do next'),
+})[kind];
+
+/** 시범 중 강조 단계 앞에 붙여 읽는 말 */
+export const importantPrefix = () => L('여기가 중요해요. ', 'This part is important. ');

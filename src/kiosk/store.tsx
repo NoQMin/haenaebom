@@ -9,10 +9,18 @@ import { withMenuExtras } from '../lib/menuExtras';
 import { markDone } from '../lib/missions';
 import { cartOf, createSequencer, eventContext, eventScreen, restoreFor } from '../lib/practice';
 import { loadPrefs, savePrefs, type Prefs } from '../lib/prefs';
-import { setMuted, speak, stopSpeaking } from '../lib/speech';
+import { prefetchSpeech, setMuted, speak, stopSpeaking } from '../lib/speech';
+import { importantPrefix } from '../lib/demo';
+import { getLang, L, onLangChange, setLang as setAppLang, type Lang } from '../lib/i18n';
 
-export const AI_NOTE = 'AI 연결이 원활하지 않아 기본 안내를 보여 드려요.';
-export const TRY_NOW = '이제 직접 해 보세요.';
+export const aiNote = () => L('AI 연결이 원활하지 않아 기본 안내를 보여 드려요.', "The AI is slow right now, so here's the basic guide.");
+export const tryNow = () => L('이제 직접 해 보세요.', 'Now you try.');
+
+/** 시범에서 읽을 문장을 미리 받아 둔다 (강조 단계는 앞말이 붙은 문장도) */
+function prefetchDemo(demo: Demo | null | undefined, extra: (string | null | undefined)[] = []) {
+  const steps = demo?.steps ?? [];
+  prefetchSpeech([...extra, ...steps.flatMap((st) => [st.say, importantPrefix() + st.say])]);
+}
 
 export type Practice = { mission: Mission; practiceId: string; assist: boolean; attemptStartedAt: number };
 export type DemoKind = 'preview' | 'full' | 'fix' | 'hint';
@@ -40,6 +48,8 @@ type Store = {
   result: SubmitResult | null;
   toast: Toast | null;
   prefs: Prefs;
+  lang: Lang;
+  setLang: (l: Lang) => void;
   setPref: (k: keyof Prefs, v: boolean) => void;
   act: (target: string | null, ...actions: UiAction[]) => void;
   submit: () => void;
@@ -71,7 +81,8 @@ export function useKiosk(): Store {
 
 declare global {
   interface Window {
-    haenaebom?: { openMission: (id: string) => Promise<boolean> };  }
+    haenaebom?: { openMission: (id: string) => Promise<boolean>; setLang: (l: Lang) => void };
+  }
 }
 
 export function KioskProvider({ children }: { children: ReactNode }) {
@@ -90,6 +101,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
+  const [lang, setLangState] = useState<Lang>(getLang);
 
   // 비동기 콜백에서 최신 값을 읽기 위한 ref
   const uiRef = useRef(ui);
@@ -112,6 +124,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
   ivRef.current = pendingIv;
   pulseRef.current = pulse;
   menuRef.current = menu;
+  const selectedMissionRef = useRef(selectedMission);
+  selectedMissionRef.current = selectedMission;
 
   const setUi = useCallback((s: UiState) => { uiRef.current = s; setUiState(s); }, []);
   const setPulseNow = useCallback((p: string | null) => { pulseRef.current = p; setPulse(p); }, []);
@@ -134,7 +148,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
   // ---------- 메뉴 ----------
   const loadMenu = useCallback(() => {
     setMenuError(null);
-    api.menu().then((m) => setMenu(withMenuExtras(m))).catch((e: unknown) => setMenuError(e instanceof ApiError ? e.message : '메뉴를 불러오지 못했어요.'));
+    api.menu().then((m) => setMenu(withMenuExtras(m))).catch((e: unknown) => setMenuError(e instanceof ApiError ? e.message : L('메뉴를 불러오지 못했어요.', "Couldn't load the menu.")));
   }, []);
   useEffect(() => { loadMenu(); }, [loadMenu]);
 
@@ -146,6 +160,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     setPulseNow(null);
     setCoach(null);
     demoIdRef.current += 1;
+    prefetchDemo(demo, [opts.after]);
     setDemoNow({ id: demoIdRef.current, kind, demo, slow, start, sandbox: start, opts });
   }, [setDemoNow, setPulseNow]);
 
@@ -167,8 +182,9 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     setPractice((p) => (p ? { ...p, attemptStartedAt: Date.now() } : p));
     setUi(orderStartUi());
     if (withCoach) {
-      setCoach({ tone: 'next', text: TRY_NOW });
-      speak(TRY_NOW);
+      const t = tryNow();
+      setCoach({ tone: 'next', text: t });
+      speak(t);
     } else setCoach(null);
   }, [seq, setPendingNow, setPulseNow, setUi]);
 
@@ -187,7 +203,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     // fix / hint
     setPendingNow(null);
     if (d.opts.restore) setUi(d.opts.restore);
-    const after = d.opts.after ?? TRY_NOW;
+    const after = d.opts.after ?? tryNow();
     setCoach({ tone: 'next', text: after });
     speak(after);
     setPulseNow(d.opts.expected ?? null);
@@ -200,6 +216,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     setPulseNow(null);
     setPendingNow({ iv, snapshot: uiRef.current });
     speak(iv.say);
+    // 시범 문장을 지금 받아 두면 '시범 보기' 직후 바로 말한다
+    prefetchDemo(iv.demo, [iv.after_demo]);
   }, [setPendingNow, setPulseNow]);
 
   const startFixDemo = useCallback(() => {
@@ -236,7 +254,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     if (target && target === pulseRef.current) {
       setPulseNow(null);
       setCoach(null);
-      showToast('잘하셨어요!');
+      showToast(L('잘하셨어요!', 'Well done!'));
     }
     if (target && target !== 'confirm:submit' && practiceRef.current && (next.screen === 'menu' || next.screen === 'confirm')) {
       sendEvent(target, next);
@@ -277,13 +295,13 @@ export function KioskProvider({ children }: { children: ReactNode }) {
         // r.text는 시범 첫머리 자막으로 보여 주고 읽는다
         playDemo('hint', r.demo, false, snapshot, {
           restore: restoreFor(snapshot, r.highlight_target),
-          after: TRY_NOW,
+          after: tryNow(),
           expected: r.highlight_target,
           intro: r.text,
         });
         return;
       }
-      setCoach({ tone: r.kind === 'answer' ? 'answer' : 'hint', text: r.text, level: r.level, note: r.ai_ok ? null : AI_NOTE });
+      setCoach({ tone: r.kind === 'answer' ? 'answer' : 'hint', text: r.text, level: r.level, note: r.ai_ok ? null : aiNote() });
       say(r.text);
       if (r.highlight_target) {
         // 휴대폰에서는 장바구니가 접혀 있을 수 있으니, 짚을 버튼이 줄 안에 있으면 펼친다
@@ -293,7 +311,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
         setPulseNow(r.highlight_target);
       }
     } catch {
-      setCoach({ tone: 'error', text: '힌트를 불러오지 못했어요. 다시 눌러 주세요.' });
+      setCoach({ tone: 'error', text: L('힌트를 불러오지 못했어요. 다시 눌러 주세요.', "Couldn't load a hint. Please try again.") });
     } finally {
       hintLoadingRef.current = false;
       setHintLoading(false);
@@ -327,7 +345,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       if (r.passed) {
         markDone(p.mission.id);
         beep(3, prefs.sound);
-        speak(`${r.message} 주문번호는 ${r.practice_order_number ?? ''}번입니다.`);
+        speak(L(`${r.message} 주문번호는 ${r.practice_order_number ?? ''}번입니다.`, `${r.message} Your order number is ${r.practice_order_number ?? ''}.`));
         // Unity 페이지가 이 앱을 iframe으로 띄우므로 바깥 페이지에 알린다. 바깥 페이지가 KioskBridge.OnOrderComplete로 넘긴다.
         // 미션 id·연습 주문번호뿐이라 받는 주소를 '*'로 둔다
         if (window.parent !== window) {
@@ -335,11 +353,12 @@ export function KioskProvider({ children }: { children: ReactNode }) {
             payload: JSON.stringify({ mission_id: p.mission.id, practice_order_number: r.practice_order_number }) }, '*');
         }
       } else {
+        prefetchDemo(r.demo);
         beep(1, prefs.sound);
         speak(`${r.message} ${r.mistakes[0]?.message ?? ''}`);
       }
     } catch {
-      showToast('채점하지 못했어요. 다시 눌러 주세요.');
+      showToast(L('채점하지 못했어요. 다시 눌러 주세요.', "Couldn't check your order. Please try again."));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -367,6 +386,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     setPractice(null);
     setUi(initialUi);
   }, [resetFlow, setUi]);
+  const goHomeRef = useRef(goHome);
+  goHomeRef.current = goHome;
 
   const goMissions = useCallback(() => {
     resetFlow();
@@ -399,14 +420,14 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       setPractice({ mission: r.mission ?? m, practiceId: r.practice_id, assist: r.assist, attemptStartedAt: Date.now() });
       setUi(orderStartUi());
     } catch {
-      showToast('연습을 시작하지 못했어요.');
+      showToast(L('연습을 시작하지 못했어요.', "Couldn't start the practice."));
     }
   }, [loadMenu, resetFlow, selectedMission, setUi, showToast]);
 
   const playPreview = useCallback(async () => {
     const m = selectedMission;
     if (!m || previewLoading || demoRef.current || ivRef.current) return;
-    if (!menuRef.current) { loadMenu(); showToast('메뉴를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.'); return; }
+    if (!menuRef.current) { loadMenu(); showToast(L('메뉴를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.', 'Loading the menu. Please try again in a moment.')); return; }
     setPreviewLoading(true);
     try {
       const demo = await api.missionDemo(m.id);
@@ -416,7 +437,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       if (demoRef.current || ivRef.current) return;
       playDemo('preview', demo, false, missionStartUi());
     } catch (e) {
-      showToast(e instanceof ApiError ? e.message : '시범을 불러오지 못했어요.');
+      showToast(e instanceof ApiError ? e.message : L('시범을 불러오지 못했어요.', "Couldn't load the demo."));
     } finally {
       setPreviewLoading(false);
     }
@@ -429,7 +450,7 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       const m = await api.mission(id);
       selectMission(m);
     } catch {
-      showToast('다음 미션을 불러오지 못했어요.');
+      showToast(L('다음 미션을 불러오지 못했어요.', "Couldn't load the next mission."));
       goMissions();
     }
   }, [goMissions, result, selectMission, showToast]);
@@ -446,19 +467,32 @@ export function KioskProvider({ children }: { children: ReactNode }) {
           return false;
         }
       },
+      setLang: (l: Lang) => setAppLang(l),
     };
     return () => { delete window.haenaebom; };
   }, [selectMission]);
+
+  // ---------- 언어 ----------
+  // 바뀌면 메뉴·고른 미션을 그 언어로 다시 받는다. 연습 중이던 흐름은 처음 화면으로 돌린다(문장이 섞이지 않게).
+  const setLang = useCallback((l: Lang) => setAppLang(l), []);
+  useEffect(() => onLangChange((l) => {
+    setLangState(l);
+    stopSpeaking();
+    loadMenu();
+    const sm = selectedMissionRef.current;
+    if (sm) api.mission(sm.id).then(setSelectedMission).catch(() => { /* 이전 글자 유지 */ });
+    if (practiceRef.current || demoRef.current) goHomeRef.current();
+  }), [loadMenu]);
 
   const view = demoRun?.sandbox ?? ui;
 
   const value = useMemo<Store>(() => ({
     menu, menuError, loadMenu, ui, view, practice, selectedMission, demoRun, pendingIv, coach, pulse,
-    hintLoading, submitting, previewLoading, result, toast, prefs, setPref, act, submit, requestHint, showToast,
+    hintLoading, submitting, previewLoading, result, toast, prefs, lang, setLang, setPref, act, submit, requestHint, showToast,
     clearCoach, selectMission, beginPractice, playPreview, startFixDemo, playFullDemo, restartAttempt, nextMission,
     goHome, goMissions, goScreen, setSandbox, endDemo, say,
   }), [menu, menuError, loadMenu, ui, view, practice, selectedMission, demoRun, pendingIv, coach, pulse,
-    hintLoading, submitting, previewLoading, result, toast, prefs, setPref, act, submit, requestHint, showToast,
+    hintLoading, submitting, previewLoading, result, toast, prefs, lang, setLang, setPref, act, submit, requestHint, showToast,
     clearCoach, selectMission, beginPractice, playPreview, startFixDemo, playFullDemo, restartAttempt, nextMission,
     goHome, goMissions, goScreen, setSandbox, endDemo, say]);
 

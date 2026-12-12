@@ -1,6 +1,7 @@
 // 시범 재생기 (명세 12절): 샌드박스 상태에서 손가락 커서가 실제 버튼을 누른다
 import { useEffect, useRef, useState } from 'react';
-import { applyStep, captionPlaceFor, DEMO_TITLES, demoStart, stepTiming } from '../lib/demo';
+import { applyStep, captionPlaceFor, demoStart, demoTitle, importantPrefix, stepTiming } from '../lib/demo';
+import { getLang, L } from '../lib/i18n';
 import { speak, stopSpeaking } from '../lib/speech';
 import { cssRect, viewH, viewW } from '../lib/screenFit';
 import { findDemoEl } from './Coach';
@@ -76,7 +77,7 @@ export function DemoPlayer() {
         setCaption(run.opts.intro);
         setPlace(captionPlaceFor(null, viewH(), toolbarRect()));
         speak(run.opts.intro);
-        await wait(Math.max(1500, run.opts.intro.length * 100));
+        await wait(Math.max(1500, run.opts.intro.length * (getLang() === 'en' ? 45 : 100)));
       }
 
       const steps = run.demo.steps;
@@ -101,7 +102,7 @@ export function DemoPlayer() {
         setIndex(i);
         setImportant(t.important);
         setCaption(step.say);
-        speak((t.important ? '여기가 중요해요. ' : '') + step.say);
+        speak((t.important ? importantPrefix() : '') + step.say);
         await wait(t.moveMs + t.dwellMs);
         if (t.waitForNext) { await waitNext(); check(); }
 
@@ -177,20 +178,20 @@ export function DemoPlayer() {
       <div ref={captionRef} className={`demo-caption ${place.atTop ? 'at-top' : 'at-bottom'}`}
         style={place.atTop ? { top: place.offset } : { bottom: place.offset }}>
         <div className="dc-head">
-          <span className="dc-kind"><Icon name="eye" /> {DEMO_TITLES[demoRun.kind].replace(/^👀\s*/, '')}</span>
-          {important && <span className="dc-important"><Icon name="star" fill /> 여기가 중요해요</span>}
+          <span className="dc-kind"><Icon name="eye" /> {demoTitle(demoRun.kind)}</span>
+          {important && <span className="dc-important"><Icon name="star" fill /> {L('여기가 중요해요', 'Important')}</span>}
           <span className="dc-progress">{Math.max(0, index + 1)} / {total}</span>
         </div>
-        <p className="dc-text">{caption || '시범을 준비하고 있어요…'}</p>
+        <p className="dc-text">{caption || L('시범을 준비하고 있어요…', 'Getting the demo ready…')}</p>
         <div className="dc-actions">
           {demoRun.slow && (
             <button type="button" className="btn btn-primary btn-next" disabled={!waitingNext} onClick={() => nextRef.current?.()}>
-              다음 <Icon name="play" fill />
+              {L('다음', 'Next')} <Icon name="play" fill />
             </button>
           )}
-          <button type="button" className="btn" onClick={togglePause}>{paused ? <><Icon name="play" fill /> 계속</> : <><Icon name="pause" fill /> 멈춤</>}</button>
-          <button type="button" className="btn" onClick={replay}><Icon name="replay" /> 다시 보기</button>
-          <button type="button" className="btn btn-ghost" onClick={skip}>건너뛰기 <Icon name="skip" /></button>
+          <button type="button" className="btn" onClick={togglePause}>{paused ? <><Icon name="play" fill /> {L('계속', 'Resume')}</> : <><Icon name="pause" fill /> {L('멈춤', 'Pause')}</>}</button>
+          <button type="button" className="btn" onClick={replay}><Icon name="replay" /> {L('다시 보기', 'Replay')}</button>
+          <button type="button" className="btn btn-ghost" onClick={skip}>{L('건너뛰기', 'Skip')} <Icon name="skip" /></button>
         </div>
       </div>
     </div>

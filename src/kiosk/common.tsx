@@ -2,19 +2,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrandMark, Icon } from './Icon';
 import { useKiosk } from './store';
+import { L, LANGS } from '../lib/i18n';
 
 export function Toolbar() {
-  const { ui, prefs, setPref, goHome } = useKiosk();
+  const { ui, prefs, setPref, goHome, lang, setLang } = useKiosk();
+  // 언어는 연습을 시작하기 전(처음·미션 고르기·미션 소개)에만 바꾼다
+  const canSwitchLang = ui.screen === 'start' || ui.screen === 'missions' || ui.screen === 'missionIntro';
   return (
-    <header className="toolbar" role="toolbar" aria-label="화면 설정">
-      <span className="brand" aria-hidden><BrandMark /><span className="brand-name">해내봄<small>CAFE</small></span></span>
+    <header className="toolbar" role="toolbar" aria-label={L('화면 설정', 'Settings')}>
+      <span className="brand" aria-hidden><BrandMark /><span className="brand-name">{L('해내봄', 'Haenaebom')}<small>CAFE</small></span></span>
       <div className="tool-spacer" />
+      {canSwitchLang && (
+        <div className="lang-switch" role="group" aria-label="언어 · Language">
+          {LANGS.map((l) => (
+            <button key={l} type="button" className="tool-btn lang-btn" aria-pressed={lang === l} lang={l}
+              onClick={() => setLang(l)}>{l === 'ko' ? '한국어' : 'English'}</button>
+          ))}
+        </div>
+      )}
       <button type="button" className="tool-btn" aria-pressed={!prefs.sound} onClick={() => setPref('sound', !prefs.sound)}>
-        <Icon name={prefs.sound ? 'sound' : 'mute'} className="tool-ico" />{prefs.sound ? '소리 켬' : '소리 끔'}
+        <Icon name={prefs.sound ? 'sound' : 'mute'} className="tool-ico" />{prefs.sound ? L('소리 켬', 'Sound on') : L('소리 끔', 'Sound off')}
       </button>
       {ui.screen !== 'start' && (
         <button type="button" className="tool-btn home" onClick={goHome}>
-          <Icon name="home" className="tool-ico" />처음으로
+          <Icon name="home" className="tool-ico" />{L('처음으로', 'Home')}
         </button>
       )}
     </header>
@@ -42,8 +53,8 @@ export function ErrorPanel({ text, onRetry }: { text: string; onRetry: () => voi
     <div className="error-panel" role="alert">
       <div className="error-icon"><Icon name="wifiOff" /></div>
       <p className="error-text">{text}</p>
-      <p className="error-help">잠시 후 다시 눌러 주세요. 계속 안 되면 선생님께 알려 주세요.</p>
-      <button type="button" className="btn btn-primary btn-lg" onClick={onRetry}><Icon name="retry" /> 다시 시도</button>
+      <p className="error-help">{L('잠시 후 다시 눌러 주세요. 계속 안 되면 선생님께 알려 주세요.', 'Please try again in a moment. If it keeps failing, tell your teacher.')}</p>
+      <button type="button" className="btn btn-primary btn-lg" onClick={onRetry}><Icon name="retry" /> {L('다시 시도', 'Try again')}</button>
     </div>
   );
 }
@@ -93,11 +104,11 @@ export function IdleGuard() {
     <div className="modal-backdrop idle-backdrop" role="dialog" aria-modal="true" aria-labelledby="idle-title">
       <div className="modal-card idle-card">
         <div className="modal-badge"><span>{warn}</span></div>
-        <h2 id="idle-title" className="modal-title">계속 연습하시겠어요?</h2>
-        <p className="modal-text">{warn}초 뒤에 처음 화면으로 돌아가요.</p>
+        <h2 id="idle-title" className="modal-title">{L('계속 연습하시겠어요?', 'Still practicing?')}</h2>
+        <p className="modal-text">{L(`${warn}초 뒤에 처음 화면으로 돌아가요.`, `Going back to the start in ${warn} sec.`)}</p>
         <button type="button" className="btn btn-primary btn-xl" autoFocus
           onClick={() => { last.current = Date.now(); setWarn(null); }}>
-          네, 계속할게요
+          {L('네, 계속할게요', 'Yes, keep going')}
         </button>
       </div>
     </div>

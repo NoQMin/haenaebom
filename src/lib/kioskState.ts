@@ -1,6 +1,7 @@
 // 화면 상태 reducer (명세 6절). 학습자 조작과 시범 재생이 같은 순수 함수를 쓴다.
 import type { CartLine, DineOption, Menu, PaymentMethod } from '../api/types';
 import { addLine, changeLine, displayName, findItem, initialOptions, missingMessage, unitOf } from './cart';
+import { L, qtyText } from './i18n';
 
 export type Screen = 'start' | 'missions' | 'missionIntro' | 'dine' | 'menu' | 'confirm' | 'points' | 'pay' | 'missionResult';
 export type Sheet = { menu_id: string; options: Record<string, string>; qty: number; error: string | null };
@@ -113,7 +114,8 @@ export function reduceUi(menu: Menu, state: UiState, action: UiAction): UiState 
         ...state,
         cart: r.cart,
         sheet: null,
-        notice: notice(state, `${displayName(menu, line)} ${sheet.qty}${unitOf(menu, line.menu_id)} 담았어요.`),
+        notice: notice(state, L(`${displayName(menu, line)} ${sheet.qty}${unitOf(menu, line.menu_id)} 담았어요.`,
+          `Added ${qtyText(sheet.qty, unitOf(menu, line.menu_id))} of ${displayName(menu, line)}.`)),
       };
     }
     case 'cartOpen':
