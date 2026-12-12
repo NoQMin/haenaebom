@@ -615,7 +615,7 @@ h1, h2, h3, p { margin: 0; }
   .order-steps span { display: none; }
   .start-title { font-size: 2.6em; }
 }
-@media (max-width: 420px) {
+@media (max-width: 480px) { /* 유니티 키오스크 iframe(폭 450px)도 여기: 9em 칸 둘이 안 들어가 한 칸이 되던 것 */
   .menu-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
