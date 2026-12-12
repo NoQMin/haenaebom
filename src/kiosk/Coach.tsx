@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { listen, sttSupported, type Listener } from '../lib/speech';
 import { AI_NOTE, useKiosk } from './store';
+import { Icon, type IconName } from './Icon';
 import { cssRect } from '../lib/screenFit';
 import { isLocalHintScreen } from '../lib/localHint';
 import type { Screen } from '../lib/kioskState';
@@ -27,12 +28,12 @@ export function MissionBanner() {
   if (!practice && !demoRun) return null;
   if (!demoRun && !ORDER_SCREENS.includes(view.screen)) return null;
   if (demoRun && demoRun.kind === 'preview' && !practice) {
-    return <div className="mission-banner demo"><span className="mb-tag">👀 시범</span><span className="mb-text">미리 보기</span></div>;
+    return <div className="mission-banner demo"><span className="mb-tag"><Icon name="eye" /> 시범</span><span className="mb-text">미리 보기</span></div>;
   }
   if (demoRun) {
     return (
       <div className="mission-banner demo">
-        <span className="mb-tag">👀 시범</span>
+        <span className="mb-tag"><Icon name="eye" /> 시범</span>
         <span className="mb-text">{practice?.mission.instruction}</span>
       </div>
     );
@@ -40,17 +41,17 @@ export function MissionBanner() {
   if (!practice) return null;
   return (
     <div className="mission-banner">
-      <p className="mb-text"><span className="mb-tag" aria-label="미션">📝</span> {practice.mission.instruction}</p>
+      <p className="mb-text"><span className="mb-tag" aria-label="미션"><Icon name="note" /> 미션</span> {practice.mission.instruction}</p>
       <div className="mb-help">
         <span className={`mb-mode ${practice.assist ? 'assist' : 'solo'}`}>
-          {practice.assist ? '🤝 도움' : '💪 혼자'}
+          {practice.assist ? <><Icon name="together" /> 도움</> : <><Icon name="solo" /> 혼자</>}
         </span>
-        <button type="button" className="icon-btn" aria-label="미션 다시 듣기" onClick={() => say(`미션입니다. ${practice.mission.instruction}`)}>🔊</button>
+        <button type="button" className="icon-btn" aria-label="미션 다시 듣기" onClick={() => say(`미션입니다. ${practice.mission.instruction}`)}><Icon name="sound" /></button>
         <button type="button" className="help-btn hint-btn" disabled={hintLoading || !!pendingIv} onClick={() => requestHint()}>
-          💡 힌트
+          <Icon name="bulb" /> 힌트
         </button>
         <button type="button" className="help-btn" disabled={previewLoading || !!pendingIv} onClick={() => playPreview()}>
-          👀 {previewLoading ? '불러오는 중…' : <>시범<span className="hide-sm"> 보기</span></>}
+          <Icon name="eye" /> {previewLoading ? '불러오는 중…' : <>시범<span className="hide-sm"> 보기</span></>}
         </button>
       </div>
     </div>
@@ -82,19 +83,21 @@ export function InterventionOverlay() {
   return (
     <div className="modal-backdrop iv-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="iv-title" aria-describedby="iv-say">
       <div className="modal-card iv-card">
-        <h2 id="iv-title" className="iv-title">✋ 잠깐만요</h2>
+        <div className="iv-icon"><Icon name="hand" /></div>
+        <h2 id="iv-title" className="iv-title">잠깐만요</h2>
         <p className="iv-mistake">{iv.mistake.message}</p>
         <p id="iv-say" className="iv-say">{iv.say}</p>
         {!iv.ai_ok && <p className="ai-note">{AI_NOTE}</p>}
         <button ref={btnRef} type="button" className="btn btn-primary btn-xl" onClick={startFixDemo}>
-          👀 시범 보기 ({left})
+          <Icon name="eye" /> 시범 보기 <span className="iv-count">{left}</span>
         </button>
       </div>
     </div>
   );
 }
 
-const TAGS = { hint: '💡 힌트', answer: '💬 답변', next: '👉 이제 직접 해 보세요', error: '⚠️ 안내' } as const;
+const TAGS = { hint: '힌트', answer: '답변', next: '이제 직접 해 보세요', error: '안내' } as const;
+const TAG_ICON: Record<keyof typeof TAGS, IconName> = { hint: 'bulb', answer: 'chat', next: 'right', error: 'alert' };
 
 export function CoachPanel() {
   const { view, practice, demoRun, pendingIv, coach, hintLoading, requestHint, clearCoach } = useKiosk();
@@ -146,10 +149,11 @@ export function CoachPanel() {
       {showPanel && (
         <section className={`coach-panel tone-${hintLoading ? 'loading' : coach?.tone ?? 'hint'}`} aria-live="polite">
           {hintLoading ? (
-            <p className="coach-text">💭 생각하는 중이에요…</p>
+            <p className="coach-text"><span className="dots" aria-hidden><i /><i /><i /></span> 생각하는 중이에요…</p>
           ) : coach ? (
             <>
               <span className="coach-tag">
+                <Icon name={TAG_ICON[coach.tone]} />
                 {coach.tone === 'hint' && coach.level ? `${TAGS.hint} ${coach.level}단계` : TAGS[coach.tone]}
               </span>
               <p className="coach-text">{coach.text}</p>
@@ -159,13 +163,13 @@ export function CoachPanel() {
 
           {askOpen && !hintLoading && (
             <div className="ask-box">
-              {listening && <p className="listening">🎙️ 듣고 있어요… 말씀해 주세요</p>}
+              {listening && <p className="listening"><Icon name="mic" /> 듣고 있어요… 말씀해 주세요</p>}
               {sttError && <p className="stt-error">{sttError}</p>}
               <form className="ask-row" onSubmit={(e) => { e.preventDefault(); ask(question); }}>
                 {canStt && (
                   <button type="button" className={`btn mic-btn ${listening ? 'on' : ''}`} aria-label={listening ? '듣기 멈추기' : '말로 물어보기 시작'}
                     onClick={() => (listening ? (listener.current?.stop(), setListening(false)) : startListening())}>
-                    🎤
+                    <Icon name="mic" />
                   </button>
                 )}
                 <input className="ask-input" value={question} onChange={(e) => setQuestion(e.target.value)}
@@ -180,11 +184,11 @@ export function CoachPanel() {
               {coach?.tone === 'error' ? (
                 <button type="button" className="btn btn-primary" onClick={() => requestHint()}>다시 시도</button>
               ) : (
-                <button type="button" className="btn btn-primary" onClick={() => requestHint()}>💡 더 알려 주세요</button>
+                <button type="button" className="btn btn-primary" onClick={() => requestHint()}><Icon name="bulb" /> 더 알려 주세요</button>
               )}
               {!askOpen && canAsk && (
                 <button type="button" className="btn" onClick={() => { setAskOpen(true); setSttError(null); }}>
-                  🎤 말로 물어보기
+                  <Icon name="mic" /> 말로 물어보기
                 </button>
               )}
               <button type="button" className="btn btn-ghost" onClick={() => { clearCoach(); setAskOpen(false); listener.current?.stop(); setListening(false); }}>

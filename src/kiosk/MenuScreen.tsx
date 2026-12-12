@@ -6,6 +6,7 @@ import {
 } from '../lib/cart';
 import { A, SHEET_QTY_MAX, SHEET_QTY_MIN } from '../lib/kioskState';
 import { dessertsOf } from '../lib/menuExtras';
+import { Icon } from './Icon';
 import { useKiosk } from './store';
 
 export function MenuScreen() {
@@ -37,6 +38,7 @@ export function MenuScreen() {
               <MenuThumb item={item} />
               <span className="menu-name">{item.name}</span>
               <span className="menu-price">{formatPrice(item.price)}</span>
+              <span className="menu-add" aria-hidden>+</span>
             </button>
           );
         })}
@@ -106,7 +108,7 @@ function OptionSheet() {
             <p className="sheet-desc">{item.description}</p>
             <p className="sheet-info">
               <span className="info-chip">{item.allergens.length ? `알레르기: ${item.allergens.join(', ')}` : '알레르기 성분 없음'}</span>
-              <span className="info-chip">{item.caffeine ? '☕ 카페인 있음' : '🌙 카페인 없음'}</span>
+              <span className={`info-chip ${item.caffeine ? 'caf' : 'decaf'}`}>{item.caffeine ? '카페인 있음' : '카페인 없음'}</span>
             </p>
           </div>
         </div>
@@ -133,7 +135,7 @@ function OptionSheet() {
                   return (
                     <button key={v} type="button" role="radio" aria-checked={on} data-demo={t}
                       className={`opt-btn ${on ? 'on' : ''} opt-${name}-${v}`} onClick={() => act(t, A.sheetOption(name, v))}>
-                      <span>{on && <span aria-hidden>✔ </span>}{def.values[v]?.label ?? v}</span>
+                      <span className="opt-text">{on && <Icon name="check" className="opt-check" />}{def.values[v]?.label ?? v}</span>
                       {!!def.values[v]?.price && <span className="opt-price">+{formatPrice(def.values[v]!.price!)}</span>}
                     </button>
                   );
@@ -231,7 +233,7 @@ function CartBar() {
     <div ref={ref} className={`cart-bar ${view.cartOpen ? 'open' : ''}`}>
       {/* 실제 키오스크처럼 담은 목록을 항상 보여 준다. 휴대폰(좁은 화면)에서만 접어 두고 [🛒 n잔]으로 펼친다 */}
       {count === 0 ? (
-        <p className="cart-empty">아직 담은 메뉴가 없어요. 위에서 메뉴를 눌러 담아 주세요.</p>
+        <p className="cart-empty"><Icon name="cart" /> 아직 담은 메뉴가 없어요. 위에서 메뉴를 눌러 담아 주세요.</p>
       ) : (
         <ul className="cart-lines" aria-label="담은 메뉴">
           {view.cart.map((line) => {
@@ -263,7 +265,7 @@ function CartBar() {
         <button type="button" className="cart-toggle" data-demo="cart:open" disabled={!count} aria-label={`담은 메뉴 ${countText(menu, view.cart)}`}
           aria-expanded={view.cartOpen}
           onClick={() => act('cart:open', A.cartOpen(isPhone() ? !view.cartOpen : true))}>
-          <span><b className="step-no">3</b>🛒 {countText(menu, view.cart)}</span>
+          <span className="cart-toggle-main"><b className="step-no">3</b><Icon name="cart" /> {countText(menu, view.cart)}</span>
           <span className="cart-toggle-hint">
             {!count ? '비어 있어요' : (
               <><span className="hide-sm">담은 메뉴</span><span className="show-sm">{view.cartOpen ? '접기 ▼' : '목록 보기 ▲'}</span></>
@@ -277,7 +279,7 @@ function CartBar() {
             if (!count) { act('cart:checkout'); showToast('메뉴를 먼저 담아 주세요.'); return; }
             if (shouldUpsell) setUpsell(true); else act('cart:checkout', A.go('confirm'));
           }}>
-          <b className="step-no">4</b> 주문하기
+          <b className="step-no">4</b> 주문하기 <Icon name="right" className="hide-sm" />
         </button>
       </div>
       {upsell && (

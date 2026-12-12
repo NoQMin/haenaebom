@@ -1,19 +1,20 @@
 // 도구 막대, 토스트, 오류 패널, 무조작 타이머
 import { useEffect, useRef, useState } from 'react';
+import { BrandMark, Icon } from './Icon';
 import { useKiosk } from './store';
 
 export function Toolbar() {
   const { ui, prefs, setPref, goHome } = useKiosk();
   return (
     <header className="toolbar" role="toolbar" aria-label="화면 설정">
-      <span className="brand" aria-hidden><span className="brand-mark">☕</span>해내봄 카페</span>
+      <span className="brand" aria-hidden><BrandMark /><span className="brand-name">해내봄<small>CAFE</small></span></span>
       <div className="tool-spacer" />
       <button type="button" className="tool-btn" aria-pressed={!prefs.sound} onClick={() => setPref('sound', !prefs.sound)}>
-        <span className="tool-ico" aria-hidden>{prefs.sound ? '🔊' : '🔇'}</span>{prefs.sound ? '소리 켬' : '소리 끔'}
+        <Icon name={prefs.sound ? 'sound' : 'mute'} className="tool-ico" />{prefs.sound ? '소리 켬' : '소리 끔'}
       </button>
       {ui.screen !== 'start' && (
         <button type="button" className="tool-btn home" onClick={goHome}>
-          <span className="tool-ico" aria-hidden>🏠</span>처음으로
+          <Icon name="home" className="tool-ico" />처음으로
         </button>
       )}
     </header>
@@ -39,10 +40,10 @@ export function ToastView() {
 export function ErrorPanel({ text, onRetry }: { text: string; onRetry: () => void }) {
   return (
     <div className="error-panel" role="alert">
-      <div className="error-icon" aria-hidden>⚠️</div>
+      <div className="error-icon"><Icon name="wifiOff" /></div>
       <p className="error-text">{text}</p>
       <p className="error-help">잠시 후 다시 눌러 주세요. 계속 안 되면 선생님께 알려 주세요.</p>
-      <button type="button" className="btn btn-primary btn-lg" onClick={onRetry}>다시 시도</button>
+      <button type="button" className="btn btn-primary btn-lg" onClick={onRetry}><Icon name="retry" /> 다시 시도</button>
     </div>
   );
 }
@@ -90,7 +91,8 @@ export function IdleGuard() {
   if (warn === null || !active) return null;
   return (
     <div className="modal-backdrop idle-backdrop" role="dialog" aria-modal="true" aria-labelledby="idle-title">
-      <div className="modal-card">
+      <div className="modal-card idle-card">
+        <div className="modal-badge"><span>{warn}</span></div>
         <h2 id="idle-title" className="modal-title">계속 연습하시겠어요?</h2>
         <p className="modal-text">{warn}초 뒤에 처음 화면으로 돌아가요.</p>
         <button type="button" className="btn btn-primary btn-xl" autoFocus

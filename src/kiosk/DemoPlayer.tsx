@@ -4,6 +4,7 @@ import { applyStep, captionPlaceFor, DEMO_TITLES, demoStart, stepTiming } from '
 import { speak, stopSpeaking } from '../lib/speech';
 import { cssRect, viewH, viewW } from '../lib/screenFit';
 import { findDemoEl } from './Coach';
+import { Icon } from './Icon';
 import { useKiosk } from './store';
 
 class Cancelled extends Error {}
@@ -166,26 +167,30 @@ export function DemoPlayer() {
       {finger && (
         <div className={`demo-finger ${pressing ? 'pressing' : ''}`} aria-hidden
           style={{ left: finger.x, top: finger.y, transitionDuration: `${finger.ms}ms` }}>
-          <span>👆</span>
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden>
+            <circle className="finger-ring" cx="25" cy="8" r="10" />
+            <path d="M21 10v24l-5.5-5.5a4.2 4.2 0 0 0-6 6L21 46.5C25 52 29.5 56 36 56h3a14 14 0 0 0 14-14V30a4 4 0 0 0-8 0v-2.5a4 4 0 0 0-8 0V25a4 4 0 0 0-8 0V10a4 4 0 0 0-8 0z"
+              fill="#fff" stroke="#2b2119" strokeWidth="3" strokeLinejoin="round" />
+          </svg>
         </div>
       )}
       <div ref={captionRef} className={`demo-caption ${place.atTop ? 'at-top' : 'at-bottom'}`}
         style={place.atTop ? { top: place.offset } : { bottom: place.offset }}>
         <div className="dc-head">
-          <span className="dc-kind">{DEMO_TITLES[demoRun.kind]}</span>
-          {important && <span className="dc-important">⭐ 여기가 중요해요</span>}
+          <span className="dc-kind"><Icon name="eye" /> {DEMO_TITLES[demoRun.kind].replace(/^👀\s*/, '')}</span>
+          {important && <span className="dc-important"><Icon name="star" fill /> 여기가 중요해요</span>}
           <span className="dc-progress">{Math.max(0, index + 1)} / {total}</span>
         </div>
         <p className="dc-text">{caption || '시범을 준비하고 있어요…'}</p>
         <div className="dc-actions">
           {demoRun.slow && (
             <button type="button" className="btn btn-primary btn-next" disabled={!waitingNext} onClick={() => nextRef.current?.()}>
-              다음 ▶
+              다음 <Icon name="play" fill />
             </button>
           )}
-          <button type="button" className="btn" onClick={togglePause}>{paused ? '▶ 계속' : '⏸ 멈춤'}</button>
-          <button type="button" className="btn" onClick={replay}>↺ 다시 보기</button>
-          <button type="button" className="btn btn-ghost" onClick={skip}>건너뛰기 ⏭</button>
+          <button type="button" className="btn" onClick={togglePause}>{paused ? <><Icon name="play" fill /> 계속</> : <><Icon name="pause" fill /> 멈춤</>}</button>
+          <button type="button" className="btn" onClick={replay}><Icon name="replay" /> 다시 보기</button>
+          <button type="button" className="btn btn-ghost" onClick={skip}>건너뛰기 <Icon name="skip" /></button>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { cartTotal, countText, displayName, findItem, formatPrice, lineKey, line
 import { A } from '../lib/kioskState';
 import { LineQty, MenuThumb } from './MenuScreen';
 import { DineChip, OrderSteps } from './OrderScreens';
+import { Icon } from './Icon';
 import { useKiosk } from './store';
 
 export function ConfirmScreen() {
@@ -43,10 +44,10 @@ export function ConfirmScreen() {
       </div>
 
       <div className="order-actions">
-        <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('menu'))}>← 더 고르기</button>
+        <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('menu'))}><Icon name="left" /> 더 고르기</button>
         <button type="button" className="btn btn-accent btn-xl btn-submit" data-demo="confirm:submit"
           disabled={!view.cart.length} onClick={() => act(null, A.go('points'))}>
-          결제하기 →
+          결제하기 <Icon name="right" />
         </button>
       </div>
     </section>

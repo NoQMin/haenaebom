@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { PaymentMethod } from '../api/types';
 import { cartTotal, countText, formatPrice } from '../lib/cart';
 import { A } from '../lib/kioskState';
+import { Icon, type IconName } from './Icon';
 import { useKiosk } from './store';
 
-const DINE = [
-  { d: 'dine_in' as const, ico: '🍽️', label: '매장에서 먹어요', sub: '머그컵에 담아 드려요' },
-  { d: 'takeout' as const, ico: '🛍️', label: '포장해 가요', sub: '일회용 컵에 담아 드려요' },
+const DINE: { d: 'dine_in' | 'takeout'; ico: IconName; label: string; sub: string }[] = [
+  { d: 'dine_in', ico: 'cup', label: '매장에서 먹어요', sub: '머그컵에 담아 드려요' },
+  { d: 'takeout', ico: 'bag', label: '포장해 가요', sub: '일회용 컵에 담아 드려요' },
 ];
 
 const STEPS = [
@@ -25,7 +26,7 @@ export function OrderSteps({ at }: { at: (typeof STEPS)[number]['id'] }) {
     <ol className="order-steps" aria-label={`주문 단계 ${STEPS.length}단계 중 ${cur + 1}단계`}>
       {STEPS.map((s, i) => (
         <li key={s.id} className={i < cur ? 'done' : i === cur ? 'now' : ''} aria-current={i === cur ? 'step' : undefined}>
-          <b>{i < cur ? '✔' : i + 1}</b><span>{s.label}</span>
+          <b>{i < cur ? <Icon name="check" /> : i + 1}</b><span>{s.label}</span>
         </li>
       ))}
     </ol>
@@ -40,7 +41,7 @@ export function DineChip() {
   const other = d.d === 'dine_in' ? 'takeout' : 'dine_in';
   return (
     <button type="button" className="dine-chip" data-demo={`dine:${other}`} onClick={() => act(`dine:${other}`, A.setDine(other))}>
-      {d.ico} {d.d === 'dine_in' ? '매장' : '포장'} <span className="dine-chip-change">바꾸기</span>
+      <Icon name={d.ico} /> {d.d === 'dine_in' ? '매장' : '포장'} <span className="dine-chip-change">바꾸기</span>
     </button>
   );
 }
@@ -66,7 +67,7 @@ export function DineScreen() {
         {DINE.map(({ d, ico, label, sub }) => (
           <button key={d} type="button" className="big-choice" data-demo={`dine:${d}`}
             onClick={() => act(`dine:${d}`, A.setDine(d), A.go('menu'))}>
-            <span className="bc-ico" aria-hidden>{ico}</span>
+            <span className={`bc-ico bc-${d}`}><Icon name={ico} /></span>
             <span className="bc-label">{label}</span>
             <span className="bc-sub">{sub}</span>
           </button>
@@ -92,19 +93,19 @@ export function PointsScreen() {
         <p className="screen-sub center">휴대폰 번호로 적립해요. 적립하지 않아도 주문할 수 있어요.</p>
         <div className="choice-grid">
           <button type="button" className="big-choice" data-demo="points:yes" onClick={() => act('points:yes', A.setPoints('typing'))}>
-            <span className="bc-ico" aria-hidden>⭐</span>
+            <span className="bc-ico bc-star"><Icon name="star" /></span>
             <span className="bc-label">적립할게요</span>
             <span className="bc-sub">휴대폰 번호를 눌러요</span>
           </button>
           <button type="button" className="big-choice" data-demo="points:skip"
             onClick={() => act('points:skip', A.setPoints('skipped'), A.go('pay'))}>
-            <span className="bc-ico" aria-hidden>➡️</span>
+            <span className="bc-ico bc-skip"><Icon name="skipArrow" /></span>
             <span className="bc-label">적립 안 할게요</span>
             <span className="bc-sub">바로 결제로 넘어가요</span>
           </button>
         </div>
         <div className="order-actions single">
-          <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('confirm'))}>← 이전</button>
+          <button type="button" className="btn btn-lg" onClick={() => act(null, A.go('confirm'))}><Icon name="left" /> 이전</button>
         </div>
       </section>
     );
@@ -128,7 +129,7 @@ export function PointsScreen() {
         ))}
       </div>
       <div className="order-actions">
-        <button type="button" className="btn btn-lg" onClick={() => { setDigits(''); act(null, A.setPoints(null)); }}>← 이전</button>
+        <button type="button" className="btn btn-lg" onClick={() => { setDigits(''); act(null, A.setPoints(null)); }}><Icon name="left" /> 이전</button>
         <button type="button" className="btn btn-accent btn-xl btn-submit" data-demo="points:save" disabled={digits.length < 8}
           onClick={() => { setDigits(''); showToast('포인트를 적립했어요. (연습)'); act('points:save', A.setPoints('saved'), A.go('pay')); }}>
           {digits.length < 8 ? `${8 - digits.length}자리 더 눌러 주세요` : '적립하기'}
@@ -138,9 +139,9 @@ export function PointsScreen() {
   );
 }
 
-const METHODS: { id: PaymentMethod; ico: string; label: string; how: string; act: string }[] = [
-  { id: 'card', ico: '💳', label: '신용·체크카드', how: '카드를 아래 투입구에 끝까지 꽂아 주세요.', act: '카드 꽂기' },
-  { id: 'qr', ico: '📱', label: '간편결제', how: '휴대폰의 결제 바코드를 아래 스캐너에 보여 주세요.', act: '바코드 보여 주기' },
+const METHODS: { id: PaymentMethod; ico: IconName; label: string; how: string; act: string }[] = [
+  { id: 'card', ico: 'card', label: '신용·체크카드', how: '카드를 아래 투입구에 끝까지 꽂아 주세요.', act: '카드 꽂기' },
+  { id: 'qr', ico: 'phone', label: '간편결제', how: '휴대폰의 결제 바코드를 아래 스캐너에 보여 주세요.', act: '바코드 보여 주기' },
 ];
 
 export function PayScreen() {
@@ -160,9 +161,9 @@ export function PayScreen() {
         {METHODS.map(({ id, ico, label }) => (
           <button key={id} type="button" role="radio" aria-checked={method === id} data-demo={`pay:${id}`}
             className={`big-choice compact ${method === id ? 'on' : ''}`} disabled={submitting} onClick={() => act(`pay:${id}`, A.setPayment(id))}>
-            <span className="bc-ico" aria-hidden>{ico}</span>
+            <span className="bc-ico"><Icon name={ico} /></span>
             <span className="bc-label">{label}</span>
-            {method === id && <span className="bc-check">✔ 선택됨</span>}
+            {method === id && <span className="bc-check"><Icon name="check" /> 선택됨</span>}
           </button>
         ))}
       </div>
@@ -172,14 +173,14 @@ export function PayScreen() {
           <p className="pay-how">{submitting ? '결제하는 중이에요… 잠시만 기다려 주세요.' : m.how}</p>
           <button type="button" className="btn btn-accent btn-xl btn-submit" data-demo="pay:submit"
             disabled={submitting} onClick={() => submit()}>
-            {submitting ? '결제 중…' : `${m.ico} ${m.act}`}
+            {submitting ? '결제 중…' : <><Icon name={m.ico} /> {m.act}</>}
           </button>
           <p className="pay-note">연습이라 실제로 결제되지 않아요.</p>
         </div>
       )}
 
       <div className="order-actions single">
-        <button type="button" className="btn btn-lg" disabled={submitting} onClick={() => act(null, A.setPoints(null), A.go('points'))}>← 이전</button>
+        <button type="button" className="btn btn-lg" disabled={submitting} onClick={() => act(null, A.setPoints(null), A.go('points'))}><Icon name="left" /> 이전</button>
       </div>
     </section>
   );
