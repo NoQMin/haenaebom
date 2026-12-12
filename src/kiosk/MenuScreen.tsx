@@ -91,7 +91,6 @@ function OptionSheet() {
 
   if (!menu || !item) return null;
   const miss = missingMessage(menu, item, sheet.options);
-  const error = sheet.error ?? miss;
   const unit = unitOf(menu, item.id);
   const one = unitPrice(menu, { menu_id: item.id, options: sheet.options });
 
@@ -158,7 +157,8 @@ function OptionSheet() {
               disabled={sheet.qty >= SHEET_QTY_MAX} onClick={() => act('qty:plus', A.sheetQty(1))}>+</button>
           </div>
         </div>
-        {error && <p className="sheet-error" role="alert">{error}</p>}
+        {/* 아직 안 고른 옵션은 안내로만, 담기를 시도해 생긴 오류만 빨간 경고로 */}
+        {sheet.error ? <p className="sheet-error" role="alert">{sheet.error}</p> : miss && <p className="sheet-need">{miss}</p>}
         <div className="sheet-actions">
           <button ref={closeRef} type="button" className="btn btn-lg" onClick={() => act(null, A.closeSheet())}>닫기</button>
           <button type="button" className="btn btn-primary btn-lg btn-add" data-demo="add-to-cart" disabled={!!miss}
@@ -202,7 +202,7 @@ function UpsellPopup({ items, onPick, onNo }: { items: MenuItem[]; onPick: (id: 
 }
 
 function CartBar() {
-  const { menu, view, act } = useKiosk();
+  const { menu, view, act, showToast } = useKiosk();
   const ref = useRef<HTMLDivElement>(null);
   const [upsell, setUpsell] = useState(false);
   const desserts = menu ? dessertsOf(menu) : [];
@@ -272,7 +272,11 @@ function CartBar() {
         </button>
         <div className="op-total"><span>총 금액</span><strong>{formatPrice(total)}</strong></div>
         <button type="button" className="btn btn-accent btn-checkout" data-demo="cart:checkout"
-          onClick={() => (count && shouldUpsell ? setUpsell(true) : act('cart:checkout', A.go('confirm')))}>
+          onClick={() => {
+            // 빈 장바구니는 실제 키오스크처럼 넘어가지 않는다 (누른 것은 서버에 그대로 알린다)
+            if (!count) { act('cart:checkout'); showToast('메뉴를 먼저 담아 주세요.'); return; }
+            if (shouldUpsell) setUpsell(true); else act('cart:checkout', A.go('confirm'));
+          }}>
           <b className="step-no">4</b> 주문하기
         </button>
       </div>

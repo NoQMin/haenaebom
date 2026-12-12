@@ -92,7 +92,7 @@ export function MissionResultScreen() {
   const { result, practice, playFullDemo, restartAttempt, nextMission, goMissions, demoRun } = useKiosk();
   const r = result;
   const firstMistake = r && !r.passed ? r.mistakes[0]?.message ?? '' : '';
-  const total = r && !r.passed && r.demo ? 3 + Math.ceil(firstMistake.length / 8) : 0;
+  const total = r && !r.passed && r.demo ? 6 + Math.ceil(firstMistake.length / 8) : 0;
   const [left, setLeft] = useState(total);
   const [counting, setCounting] = useState(total > 0);
 
@@ -144,8 +144,7 @@ export function MissionResultScreen() {
   return (
     <section className="screen result-screen fail">
       <div className="result-emoji" aria-hidden>🤔</div>
-      <h1 className="result-title">아쉬워요</h1>
-      <p className="result-message">{r.message}</p>
+      <h1 className="result-message">{r.message}</h1>
       {shown.length > 0 && (
         <ul className="mistake-list">
           {shown.map((m, i) => <li key={i}>{m.message}</li>)}

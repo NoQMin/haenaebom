@@ -352,6 +352,7 @@ h1, h2, h3, p { margin: 0; }
 .qty-btn.sm { width: 64px; height: 64px; font-size: 1.3em; }
 .qty-value { min-width: 3em; text-align: center; font-size: 1.4em; font-weight: 900; }
 .sheet-error { color: var(--danger); font-weight: 800; background: var(--danger-soft); padding: 0.4em 0.7em; border-radius: var(--r-sm); }
+.sheet-need { color: var(--muted); font-weight: 800; background: var(--canvas); padding: 0.4em 0.7em; border-radius: var(--r-sm); }
 .sheet-actions { display: grid; grid-template-columns: 1fr 2.2fr; gap: 0.5em; }
 .btn-add { background: var(--go); border-color: var(--go); color: var(--go-text); font-weight: 900; box-shadow: 0 4px 0 var(--go-press); }
 .btn-add:disabled { background: var(--line); border-color: var(--line); box-shadow: none; opacity: 1; color: var(--muted); }
@@ -490,7 +491,6 @@ h1, h2, h3, p { margin: 0; }
 /* ============ 결과 ============ */
 .result-screen { text-align: center; max-width: 900px; margin: 0 auto; }
 .result-emoji { font-size: 4em; line-height: 1.1; }
-.result-title { font-size: 1.8em; font-weight: 900; margin: 0.15em 0; }
 .result-message { font-size: 1.4em; font-weight: 800; margin: 0.15em 0 0.6em; line-height: 1.35; }
 .success .result-message { font-size: 1.6em; }
 
@@ -615,6 +615,7 @@ h1, h2, h3, p { margin: 0; }
   .sheet-actions { grid-template-columns: 1fr 2fr; }
   .big-choice { min-height: 190px; }
   .order-steps span { display: none; }
+  .order-steps li.now span { display: block; white-space: nowrap; } /* 좁아도 지금 단계 이름은 보인다 */
   .start-title { font-size: 2.6em; }
 }
 @media (max-width: 480px) { /* 유니티 키오스크 iframe(폭 450px)도 여기: 9em 칸 둘이 안 들어가 한 칸이 되던 것 */
@@ -672,6 +673,10 @@ h1, h2, h3, p { margin: 0; }
   .phone-display { font-size: 1.5em; white-space: nowrap; }
   .key { min-height: 56px; }
   .order-screen { gap: 0.4em; }
+  /* 메뉴 사진을 낮게 해서 한 화면에 메뉴가 더 보이게 */
+  .menu-card .menu-emoji { aspect-ratio: 16 / 9; }
+  /* 알림은 맨 아래에: 주문 단계 화면에서 고른 버튼("✔ 선택됨")을 가리지 않게. 메뉴 화면은 따로 정한다 */
+  .toast-wrap { bottom: 0.6em; }
 
   .opt-btn { min-height: 72px; font-size: 1.05em; }
   .intro-instruction { font-size: 1.5em; }

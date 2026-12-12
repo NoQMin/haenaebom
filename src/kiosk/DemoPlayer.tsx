@@ -82,8 +82,6 @@ export function DemoPlayer() {
       for (let i = 0; i < steps.length; i++) {
         const step = steps[i];
         const t = stepTiming(step, i, run.demo.focus_step, run.slow);
-        setIndex(i);
-        setImportant(t.important);
         await nextFrame(); await nextFrame(); check(); // 화면이 샌드박스를 그릴 때까지
 
         const el = findDemoEl(step.target);
@@ -98,6 +96,9 @@ export function DemoPlayer() {
           setBox(null); // 대상이 없어도 멈추지 않는다
           setPlace(captionPlaceFor(null, viewH(), toolbarRect()));
         }
+        // 번호·설명·강조를 한꺼번에 바꿔 "4/8"에 3단계 설명이 남지 않게
+        setIndex(i);
+        setImportant(t.important);
         setCaption(step.say);
         speak((t.important ? '여기가 중요해요. ' : '') + step.say);
         await wait(t.moveMs + t.dwellMs);
@@ -135,9 +136,12 @@ export function DemoPlayer() {
       if (!el) return;
       const r = cssRect(el.getBoundingClientRect());
       setBox({ left: r.left, top: r.top, width: r.width, height: r.height });
+      setFinger((f) => f && { x: r.left + r.width / 2, y: r.top + r.height / 2, ms: 0 });
     };
+    // capture: 옵션 창처럼 안쪽 상자가 스크롤돼도 받는다 (부드러운 스크롤이 0.45초보다 길 때 상자가 어긋나던 것)
     window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => { window.removeEventListener('resize', update); window.removeEventListener('scroll', update, true); };
   }, [demoRun, index]);
 
   if (!demoRun) return null;
