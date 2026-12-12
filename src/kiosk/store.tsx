@@ -71,9 +71,7 @@ export function useKiosk(): Store {
 
 declare global {
   interface Window {
-    haenaebom?: { openMission: (id: string) => Promise<boolean> };
-    unityInstance?: { SendMessage?: (obj: string, method: string, arg: string) => void };
-  }
+    haenaebom?: { openMission: (id: string) => Promise<boolean> };  }
 }
 
 export function KioskProvider({ children }: { children: ReactNode }) {
@@ -330,10 +328,12 @@ export function KioskProvider({ children }: { children: ReactNode }) {
         markDone(p.mission.id);
         beep(3, prefs.sound);
         speak(`${r.message} 주문번호는 ${r.practice_order_number ?? ''}번입니다.`);
-        try {
-          window.unityInstance?.SendMessage?.('KioskBridge', 'OnOrderComplete',
-            JSON.stringify({ mission_id: p.mission.id, practice_order_number: r.practice_order_number }));
-        } catch { /* Unity가 없어도 앱은 계속 */ }
+        // Unity 페이지가 이 앱을 iframe으로 띄우므로 바깥 페이지에 알린다. 바깥 페이지가 KioskBridge.OnOrderComplete로 넘긴다.
+        // 미션 id·연습 주문번호뿐이라 받는 주소를 '*'로 둔다
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'haenaebom:orderComplete',
+            payload: JSON.stringify({ mission_id: p.mission.id, practice_order_number: r.practice_order_number }) }, '*');
+        }
       } else {
         beep(1, prefs.sound);
         speak(`${r.message} ${r.mistakes[0]?.message ?? ''}`);
