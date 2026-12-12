@@ -6,10 +6,18 @@ import { L, LANGS } from '../lib/i18n';
 
 export function Toolbar() {
   const { ui, prefs, setPref, goHome, lang, setLang } = useKiosk();
+  // 글이 막대 밑으로 지나갈 때만 뒤를 흐리게
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 4);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   // 언어는 연습을 시작하기 전(처음·미션 고르기·미션 소개)에만 바꾼다
   const canSwitchLang = ui.screen === 'start' || ui.screen === 'missions' || ui.screen === 'missionIntro';
   return (
-    <header className="toolbar" role="toolbar" aria-label={L('화면 설정', 'Settings')}>
+    <header className={`toolbar${scrolled ? ' scrolled' : ''}`} role="toolbar" aria-label={L('화면 설정', 'Settings')}>
       <span className="brand" aria-hidden><BrandMark /><span className="brand-name">{L('해내봄', 'Haenaebom')}<small>CAFE</small></span></span>
       <div className="tool-spacer" />
       {canSwitchLang && (
@@ -24,7 +32,7 @@ export function Toolbar() {
         <Icon name={prefs.sound ? 'sound' : 'mute'} className="tool-ico" />{prefs.sound ? L('소리 켬', 'Sound on') : L('소리 끔', 'Sound off')}
       </button>
       {ui.screen !== 'start' && (
-        <button type="button" className="tool-btn home" onClick={goHome}>
+        <button type="button" className="tool-btn" onClick={goHome}>
           <Icon name="home" className="tool-ico" />{L('처음으로', 'Home')}
         </button>
       )}
