@@ -8,6 +8,9 @@ import { Icon } from './Icon';
 import { useKiosk } from './store';
 import { L } from '../lib/i18n';
 
+/** 단계 표시 점 개수 = 가장 높은 단계 */
+const LEVEL_DOTS = [1, 2, 3, 4, 5];
+
 export function MissionListScreen() {
   const { selectMission, lang } = useKiosk();
   const [missions, setMissions] = useState<Mission[] | null>(null);
@@ -34,7 +37,7 @@ export function MissionListScreen() {
       {missions && groupByLevel(missions).map((g) => (
         <div key={g.level} className="level-group">
           <h2 className={`level-title level-${g.level}`}>
-            <span className="level-dots" aria-hidden>{[1, 2, 3].map((n) => <i key={n} className={n <= g.level ? 'on' : ''} />)}</span>
+            <span className="level-dots" aria-hidden>{LEVEL_DOTS.map((n) => <i key={n} className={n <= g.level ? 'on' : ''} />)}</span>
             {g.label}
             <span className="level-count">{L(`${g.missions.length}개`, `${g.missions.length}`)}</span>
           </h2>

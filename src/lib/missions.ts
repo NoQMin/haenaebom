@@ -6,6 +6,8 @@ export const levelLabel = (level: number): string => ({
   1: L('단계 1 · 처음 해 봐요', 'Level 1 · First steps'),
   2: L('단계 2 · 조금 더', 'Level 2 · A bit more'),
   3: L('단계 3 · 실전처럼', 'Level 3 · Like the real thing'),
+  4: L('단계 4 · 꼼꼼하게', 'Level 4 · Mind the details'),
+  5: L('단계 5 · 모두 해내기', 'Level 5 · Put it all together'),
 } as Record<number, string>)[level] ?? L(`단계 ${level}`, `Level ${level}`);
 
 export function groupByLevel(missions: Mission[]): { level: number; label: string; missions: Mission[] }[] {

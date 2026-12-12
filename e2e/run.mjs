@@ -95,7 +95,7 @@ async function main() {
   const a = await evaluate(`
     const t = window.__t;
     await t.click('연습 시작하기');
-    await t.until(() => document.querySelectorAll('.mission-card').length >= 20);
+    await t.until(() => document.querySelectorAll('.mission-card').length >= 26);
     const count = document.querySelectorAll('.mission-card').length;
     await t.click('아이스 아메리카노 1잔');
     await t.click('도움 받으며 연습'); await t.tap('dine:dine_in');
@@ -139,7 +139,7 @@ async function main() {
     await t.until(() => t.q('.result-screen'), 30000);
     return { count, ivText, blocked, important, sandbox1, restored, pulse, pulseOnMinus, good, pulseGone, noIv, h1, h2, h3, result: t.text('.result-screen') };
   `);
-  check('미션 20개', a.count === 20, String(a.count));
+  check('미션 26개', a.count === 26, String(a.count));
   check('2잔 담기 → 개입 창 + 실수 문장', !!a.ivText, a.ivText);
   check('개입 중 입력 막힘', a.blocked);
   check('시범: 샌드박스 2잔 → 1잔', a.sandbox1);
@@ -159,7 +159,7 @@ async function main() {
   const b = await evaluate(`
     const t = window.__t;
     await t.click('미션 목록으로');
-    await t.until(() => document.querySelectorAll('.mission-card').length >= 20);
+    await t.until(() => document.querySelectorAll('.mission-card').length >= 26);
     await t.click('아이스 아메리카노 1잔');
     await t.click('혼자 해 보기'); await t.tap('dine:dine_in');
     await t.tap('menu:americano'); await t.tap('option:temp:ice'); await t.tap('qty:plus'); await t.tap('add-to-cart');

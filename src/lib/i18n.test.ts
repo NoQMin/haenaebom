@@ -52,9 +52,11 @@ describe('화면 언어', () => {
 
   it('미션 단계·시간·시범 제목', () => {
     expect(levelLabel(1)).toBe('단계 1 · 처음 해 봐요');
+    expect(levelLabel(4)).toBe('단계 4 · 꼼꼼하게');
     expect(formatElapsed(75)).toBe('1분 15초');
     setLang('en');
     expect(levelLabel(3)).toBe('Level 3 · Like the real thing');
+    expect(levelLabel(5)).toBe('Level 5 · Put it all together');
     expect(formatElapsed(75)).toBe('1 min 15 sec');
     expect(demoTitle('fix')).toBe('How to fix it');
     expect(importantPrefix()).toBe('This part is important. ');
