@@ -101,8 +101,9 @@ export function KioskProvider({ children }: { children: ReactNode }) {
   const pulseRef = useRef(pulse);
   const menuRef = useRef(menu);
   const hintLoadingRef = useRef(false);
-  const localLevelRef = useRef({ key: '', level: 0 }); // 같은 연습·화면에서 힌트를 또 누르면 2단계(버튼 짚기)
-  const localHintsRef = useRef({ practiceId: '', count: 0 }); // 서버가 세지 않는 힌트 횟수 (결과 화면에 더한다)
+  const localLevelRef = useRef(''); // 같은 도전·화면에서 힌트를 또 누르면 2단계(버튼 짚기). 연습 시작·채점 때 비운다
+  // shortcut: 서버가 세지 않는 화면 힌트라 결과 화면에만 더하고 서버 기록엔 없음, 서버 통계를 쓰게 되면 submit에 보낼 것
+  const localHintsRef = useRef(0);
   const submittingRef = useRef(false);
   const seq = useRef(createSequencer()).current;
   const demoIdRef = useRef(0);
@@ -252,13 +253,12 @@ export function KioskProvider({ children }: { children: ReactNode }) {
     const snapshot = uiRef.current;
     // 매장/포장·적립·결제는 답이 미션 목표로 정해져 있어 서버에 묻지 않고 바로 알려 준다
     if (!question && isLocalHintScreen(snapshot.screen)) {
-      const key = `${p.practiceId}:${snapshot.screen}:${snapshot.points ?? ''}:${snapshot.payment ?? ''}`;
-      const level: 1 | 2 = localLevelRef.current.key === key && localLevelRef.current.level >= 1 ? 2 : 1;
-      localLevelRef.current = { key, level };
+      const key = `${snapshot.screen}:${snapshot.points ?? ''}:${snapshot.payment ?? ''}`;
+      const level: 1 | 2 = localLevelRef.current === key ? 2 : 1;
+      localLevelRef.current = key;
       const h = localHint(snapshot, p.mission, level);
       if (!h) return;
-      const c = localHintsRef.current;
-      localHintsRef.current = { practiceId: p.practiceId, count: (c.practiceId === p.practiceId ? c.count : 0) + 1 };
+      localHintsRef.current++;
       setCoach({ tone: 'hint', text: h.text, level, note: null });
       say(h.text);
       setPulseNow(h.target);
@@ -322,7 +322,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       seq.invalidate();
       setCoach(null);
       setPulseNow(null);
-      const local = localHintsRef.current.practiceId === p.practiceId ? localHintsRef.current.count : 0;
+      localLevelRef.current = ''; // 다시 도전하면 첫 힌트는 1단계부터
+      const local = localHintsRef.current;
       setResult(local ? { ...r, summary: { ...r.summary, hints_used: r.summary.hints_used + local } } : r);
       setUi({ ...uiRef.current, screen: 'missionResult', sheet: null, cartOpen: false });
       if (r.passed) {
@@ -393,6 +394,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
       const r = await api.startPractice(m.id, assist);
       api.warmup(); // 기다리지 않는다
       resetFlow();
+      localLevelRef.current = '';
+      localHintsRef.current = 0;
       setPractice({ mission: r.mission ?? m, practiceId: r.practice_id, assist: r.assist, attemptStartedAt: Date.now() });
       setUi(orderStartUi());
     } catch {
