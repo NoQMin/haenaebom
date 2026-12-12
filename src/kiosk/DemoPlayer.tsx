@@ -6,6 +6,7 @@ import { speak, stopSpeaking } from '../lib/speech';
 import { cssRect, viewH, viewW } from '../lib/screenFit';
 import { findDemoEl } from './Coach';
 import { Icon } from './Icon';
+import { Mascot } from './Mascot';
 import { useKiosk } from './store';
 
 class Cancelled extends Error {}
@@ -178,7 +179,7 @@ export function DemoPlayer() {
       <div ref={captionRef} className={`demo-caption ${place.atTop ? 'at-top' : 'at-bottom'}`}
         style={place.atTop ? { top: place.offset } : { bottom: place.offset }}>
         <div className="dc-head">
-          <span className="dc-kind"><Icon name="eye" /> {demoTitle(demoRun.kind)}</span>
+          <span className="dc-kind"><Mascot mood="happy" size="1.7em" /> {demoTitle(demoRun.kind)}</span>
           {important && <span className="dc-important"><Icon name="star" fill /> {L('여기가 중요해요', 'Important')}</span>}
           <span className="dc-progress">{Math.max(0, index + 1)} / {total}</span>
         </div>

@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import { Mascot } from './Mascot';
 import { useKiosk } from './store';
 import { L } from '../lib/i18n';
 
@@ -10,6 +11,7 @@ export function StartScreen() {
       <div className="start-bg" aria-hidden
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/background/main.jpg)` }} />
       <div className="start-copy">
+        <Mascot mood="wave" size="4.4em" bob className="start-mascot" />
         <p className="start-kicker">{L('키오스크 주문 연습', 'Kiosk ordering practice')}</p>
         <h1 className="start-title">{L('천천히 해도', 'Take your')}<br /><em>{L('괜찮아요', 'time')}</em></h1>
         <p className="start-sub">{L('진짜 카페 키오스크와 똑같은 화면이에요.', 'It looks just like a real café kiosk.')}<br />{L('실제로 주문·결제되지 않아요.', 'Nothing is really ordered or paid.')}</p>

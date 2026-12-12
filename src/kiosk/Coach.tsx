@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { listen, sttSupported, type Listener } from '../lib/speech';
 import { aiNote, useKiosk } from './store';
 import { Icon, type IconName } from './Icon';
+import { Mascot, type MascotMood } from './Mascot';
 import { cssRect } from '../lib/screenFit';
 import { isLocalHintScreen } from '../lib/localHint';
 import type { Screen } from '../lib/kioskState';
@@ -87,7 +88,7 @@ export function InterventionOverlay() {
   return (
     <div className="modal-backdrop iv-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="iv-title" aria-describedby="iv-say">
       <div className="modal-card iv-card">
-        <div className="iv-icon"><Icon name="hand" /></div>
+        <div className="iv-icon"><Mascot mood="oops" size="3.6em" /></div>
         <h2 id="iv-title" className="iv-title">{L('잠깐만요', 'Hold on')}</h2>
         {/* 안내 말이 실수 문장으로 시작하면 같은 글을 두 번 보여 주지 않는다 */}
         {!iv.say.startsWith(iv.mistake.message) && <p className="iv-mistake">{iv.mistake.message}</p>}
@@ -103,6 +104,8 @@ export function InterventionOverlay() {
 
 const tags = () => ({ hint: L('힌트', 'Hint'), answer: L('답변', 'Answer'), next: L('이제 직접 해 보세요', 'Now you try'), error: L('안내', 'Notice') });
 type Tone = 'hint' | 'answer' | 'next' | 'error';
+/** 힌트 패널의 봄이 표정 */
+const COACH_MOOD: Record<Tone | 'loading', MascotMood> = { hint: 'think', loading: 'think', answer: 'happy', next: 'cheer', error: 'oops' };
 const TAG_ICON: Record<Tone, IconName> = { hint: 'bulb', answer: 'chat', next: 'right', error: 'alert' };
 
 export function CoachPanel() {
@@ -154,6 +157,7 @@ export function CoachPanel() {
     <>
       {showPanel && (
         <section className={`coach-panel tone-${hintLoading ? 'loading' : coach?.tone ?? 'hint'}`} aria-live="polite">
+          <Mascot mood={COACH_MOOD[hintLoading ? 'loading' : coach?.tone ?? 'hint']} size="2.8em" bob={hintLoading} className="coach-mascot" />
           {hintLoading ? (
             <p className="coach-text"><span className="dots" aria-hidden><i /><i /><i /></span> {L('생각하는 중이에요…', 'Thinking…')}</p>
           ) : coach ? (

@@ -7,6 +7,7 @@ import {
 import { A, SHEET_QTY_MAX, SHEET_QTY_MIN } from '../lib/kioskState';
 import { dessertsOf } from '../lib/menuExtras';
 import { Icon } from './Icon';
+import { Mascot } from './Mascot';
 import { useKiosk } from './store';
 import { L, qtyText } from '../lib/i18n';
 
@@ -184,6 +185,7 @@ function UpsellPopup({ items, onPick, onNo }: { items: MenuItem[]; onPick: (id: 
   return createPortal(
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upsell-title">
       <div className="modal-card upsell-card">
+        <Mascot mood="cheer" size="3.4em" className="upsell-mascot" />
         <h2 id="upsell-title" className="modal-title">{L('디저트도 함께 드릴까요?', 'Would you like a dessert too?')}</h2>
         <p className="modal-text">{L('필요 없으면 아래 ‘아니요’를 눌러 주세요.', "If not, press ‘No, thanks’ below.")}</p>
         <div className="upsell-items">
@@ -234,7 +236,7 @@ function CartBar() {
     <div ref={ref} className={`cart-bar ${view.cartOpen ? 'open' : ''}`}>
       {/* 실제 키오스크처럼 담은 목록을 항상 보여 준다. 휴대폰(좁은 화면)에서만 접어 두고 [🛒 n잔]으로 펼친다 */}
       {count === 0 ? (
-        <p className="cart-empty"><Icon name="cart" /> {L('아직 담은 메뉴가 없어요. 위에서 메뉴를 눌러 담아 주세요.', 'Your cart is empty. Tap an item above to add it.')}</p>
+        <p className="cart-empty"><Mascot mood="happy" size="1.9em" /> {L('아직 담은 메뉴가 없어요. 위에서 메뉴를 눌러 담아 주세요.', 'Your cart is empty. Tap an item above to add it.')}</p>
       ) : (
         <ul className="cart-lines" aria-label={L('담은 메뉴', 'Your cart')}>
           {view.cart.map((line) => {

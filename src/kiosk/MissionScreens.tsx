@@ -5,6 +5,7 @@ import { formatElapsed, groupByLevel, loadDone } from '../lib/missions';
 import { stopSpeaking } from '../lib/speech';
 import { ErrorPanel, Loading } from './common';
 import { Icon } from './Icon';
+import { Mascot } from './Mascot';
 import { useKiosk } from './store';
 import { L } from '../lib/i18n';
 
@@ -27,7 +28,8 @@ export function MissionListScreen() {
 
   return (
     <section className="screen missions-screen">
-      <header className="page-head">
+      <header className="page-head with-mascot">
+        <Mascot mood="happy" size="3.6em" className="head-mascot" />
         <p className="page-kicker">{L('오늘의 연습', "Today's practice")}</p>
         <h1 className="screen-title">{L('연습할 미션 고르기', 'Choose a mission')}</h1>
         <p className="screen-sub">{L('하나를 골라 연습해 보세요. 실제로 주문·결제되지 않아요.', 'Pick one to practice. Nothing is really ordered or paid.')}</p>
@@ -77,6 +79,7 @@ export function MissionIntroScreen() {
   return (
     <section className="screen intro-screen">
       <div className="intro-ticket">
+        <Mascot mood="wave" size="3.4em" className="intro-mascot" />
         <p className="intro-tag"><Icon name="note" /> {L(`오늘의 미션 · 단계 ${m.level}`, `Today's mission · Level ${m.level}`)}</p>
         <h1 className="intro-instruction">{m.instruction}</h1>
         <button type="button" className="btn btn-listen" onClick={() => say(L(`미션입니다. ${m.instruction}`, `Your mission: ${m.instruction}`))}><Icon name="sound" /> {L('다시 듣기', 'Listen again')}</button>
@@ -142,7 +145,7 @@ export function MissionResultScreen() {
     return (
       <section className="screen result-screen success">
         <div className="result-badge success-badge" aria-hidden>
-          <Icon name="check" />
+          <Mascot mood="cheer" size="2.5em" />
           <i /><i /><i /><i /><i /><i />
         </div>
         <h1 className="result-message">{r.message}</h1>
@@ -171,7 +174,7 @@ export function MissionResultScreen() {
   const more = r.mistakes.length - shown.length;
   return (
     <section className="screen result-screen fail">
-      <div className="result-badge fail-badge" aria-hidden><Icon name="retry" /></div>
+      <div className="result-badge fail-badge" aria-hidden><Mascot mood="oops" size="2.5em" /></div>
       <h1 className="result-message">{r.message}</h1>
       {shown.length > 0 && (
         <ul className="mistake-list">

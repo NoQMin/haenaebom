@@ -1,3 +1,4 @@
+import { Mascot } from './Mascot';
 // 선 아이콘 모음 (24×24, 둥근 선). 이모지는 기기마다 모양이 달라서 화면 틀에는 이것을 쓴다.
 import type { ReactNode } from 'react';
 
@@ -47,14 +48,7 @@ export function Icon({ name, size = '1em', className = '', fill = false }: { nam
 }
 
 /** 해내봄 로고: 꿀색 동그라미 안에 컵과 새싹 */
+/** 로고: 마스코트 '봄이' */
 export function BrandMark({ size = '1.9em' }: { size?: string }) {
-  return (
-    <svg className="brand-mark" width={size} height={size} viewBox="0 0 40 40" aria-hidden focusable="false">
-      <circle cx="20" cy="20" r="20" fill="var(--go)" />
-      <path d="M11 17h15v5.5a6.5 6.5 0 0 1-6.5 6.5h-2a6.5 6.5 0 0 1-6.5-6.5z" fill="var(--ink)" />
-      <path d="M26 19h1.2a2.8 2.8 0 0 1 0 5.6H25.6" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M18.5 16.5c0-3 1.4-5.4 4.6-6.4.2 3.2-1.6 5.6-4.6 6.4z" fill="var(--coach-leaf)" />
-      <path d="M18.5 16.5c-.3-2.2-1.6-3.6-3.7-4 .1 2.2 1.4 3.6 3.7 4z" fill="var(--coach-leaf)" />
-    </svg>
-  );
+  return <Mascot size={size} className="brand-mark" />;
 }
