@@ -182,38 +182,46 @@ namespace GigaCoffee.EditorTools
             canopy.name = "ParasolCanopy";
         }
 
-        /// <summary>이웃 건물 정면에 창문 격자 (창틀 + 어두운 반사 유리 + 창턱).</summary>
+        /// <summary>
+        /// 이웃 건물 창: 창틀(튀어나옴), 가운데 살, 창턱, 안으로 들어간 반짝이는 유리를 텍스처 한 장으로 굽고
+        /// 모든 창 자리에 평면으로 붙인다 (메쉬 대신 UV 디테일).
+        /// </summary>
         private static void BuildNeighborWindows(Transform parent, float side, CafeTheme t, CafeLayout l)
         {
             var windows = Group(side < 0 ? "NeighborLeftWindows" : "NeighborRightWindows", parent);
-            float centerX = side * (l.StoreWidth * 0.5f + l.NeighborWidth * 0.5f);
-            float frontZ = -l.FacadeDepth;
+            float frontZ = -l.FacadeDepth - SurfaceGap;
             Vector2 ws = l.NeighborWindowSize;
             float f = l.NeighborWindowFrame;
             var frame = Mat("FacadeTrim", t.FacadeTrimColor, 0.35f);
             var glass = Mat("WindowGlass", t.WindowGlassColor, 0.92f);
             var sill = Mat("Curb", t.CurbColor, 0.2f);
-            float colStep = l.NeighborWidth / l.NeighborWindowColumns;
-            for (int r = 0; r < l.NeighborWindowRows.Length; r++)
+
+            // 판: 창턱(양옆으로 더 넓음)까지 감싼다. 모양 좌표는 판 중심 기준이라 창 중심을 offsetY만큼 올린다.
+            float top = ws.y * 0.5f + f, bottom = -ws.y * 0.5f - f * 1.5f;
+            var panel = new Vector2(ws.x + f * 4f, top - bottom);
+            float offsetY = -(top + bottom) * 0.5f;
+            PanelDetailBaker.Shape Part(Vector2 c, Vector2 size, Material m, float height) =>
+                PanelDetailBaker.Shape.Box(c + Vector2.up * offsetY, size, m.GetColor("_BaseColor"), height, m.GetFloat("_Smoothness"));
+            var shapes = new[]
             {
-                for (int c = 0; c < l.NeighborWindowColumns; c++)
+                Part(Vector2.zero, new Vector2(ws.x + f * 2f, ws.y + f * 2f), frame, Raised),
+                Part(new Vector2(0f, -ws.y * 0.5f - f), new Vector2(panel.x, f), sill, Raised),
+                Part(Vector2.zero, ws, glass, Inset),
+                Part(Vector2.zero, new Vector2(f * 0.6f, ws.y), frame, Raised),
+            };
+
+            float colStep = l.NeighborWidth / l.NeighborWindowColumns;
+            for (int b = 0; b < l.NeighborBuildingsPerSide; b++)
+            {
+                float left = l.NeighborCenterX(side, b) - l.NeighborWidth * 0.5f;
+                for (int r = 0; r < l.NeighborWindowRows.Length; r++)
                 {
-                    float x = centerX - l.NeighborWidth * 0.5f + colStep * (c + 0.5f);
-                    float y = l.NeighborWindowRows[r];
-                    var w = Group($"Window_{r}_{c}", windows);
-                    w.localPosition = new Vector3(x, y, frontZ);
-                    // 유리는 벽면에 붙이고, 창틀 테두리와 가운데 살만 벽 밖으로 튀어나오게 한다.
-                    Box("Glass", w, new Vector3(0f, 0f, -SurfaceGap),
-                        new Vector3(ws.x, ws.y, SurfaceGap * 2f), glass);
-                    float d = l.NeighborWindowDepth;
-                    float outerW = ws.x + f * 2f;
-                    Box("FrameTop", w, new Vector3(0f, (ws.y + f) * 0.5f, -d * 0.5f), new Vector3(outerW, f, d), frame);
-                    Box("FrameBottom", w, new Vector3(0f, -(ws.y + f) * 0.5f, -d * 0.5f), new Vector3(outerW, f, d), frame);
-                    Box("FrameLeft", w, new Vector3(-(ws.x + f) * 0.5f, 0f, -d * 0.5f), new Vector3(f, ws.y, d), frame);
-                    Box("FrameRight", w, new Vector3((ws.x + f) * 0.5f, 0f, -d * 0.5f), new Vector3(f, ws.y, d), frame);
-                    Box("Mullion", w, new Vector3(0f, 0f, -d * 0.25f), new Vector3(f * 0.6f, ws.y, d * 0.5f), frame);
-                    Box("Sill", w, new Vector3(0f, -ws.y * 0.5f - f, -l.NeighborWindowDepth),
-                        new Vector3(ws.x + f * 4f, f, l.NeighborWindowDepth * 2f), sill);
+                    for (int c = 0; c < l.NeighborWindowColumns; c++)
+                    {
+                        float x = left + colStep * (c + 0.5f);
+                        DetailDecal($"Window_{b}_{r}_{c}", windows, new Vector3(x, l.NeighborWindowRows[r] - offsetY, frontZ), panel, shapes,
+                            l.NeighborWindowTexelsPerMeter, l.NeighborWindowBevel, l.NeighborWindowBumpScale, "NeighborWindow");
+                    }
                 }
             }
         }

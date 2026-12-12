@@ -116,6 +116,9 @@ MonoBehaviour:
     scannerSize: {x: 0.075, y: 0.02, z: 0.055}
     scannerEmission: 2
     shelfLabelHeight: 0.02
+    detailTexelsPerMeter: 2000
+    detailBevel: 0.001
+    detailBumpScale: 1
     doorInset: 0.03
     doorRange: {x: 0.06, y: 0.56}
     seamWidth: 0.004
@@ -128,10 +131,10 @@ MonoBehaviour:
     doorLogoY: 0.4
     capLogoHeight: 0.075
     capTextSize: {x: 0.3, y: 0.05}
-  sidewalkWidth: 24
   sidewalkDepth: 8
   sidewalkThickness: 0.1
   neighborWidth: 6
+  neighborBuildingsPerSide: 5
   roadDepth: 18
   curbWidth: 0.25
   curbHeight: 0.15
@@ -178,7 +181,9 @@ MonoBehaviour:
   - 7.3
   neighborWindowColumns: 3
   neighborWindowFrame: 0.07
-  neighborWindowDepth: 0.08
+  neighborWindowTexelsPerMeter: 256
+  neighborWindowBevel: 0.025
+  neighborWindowBumpScale: 1
   bannerSize: {x: 1.1, y: 2.4}
   bannerBottom: 0.25
   bannerOffsetFromStoreEdge: 0
@@ -187,6 +192,8 @@ MonoBehaviour:
   bannerBaseSize: {x: 0.9, y: 0.1, z: 0.4}
   drinkIconSize: 0.22
   drinkIconRows: 3
+  bannerDividerWidthRatio: 0.7
+  bannerDividerThickness: 0.012
   drinkCupTaper: 0.75
   drinkSleeveHeight: 0.34
   drinkSleeveCenter: -0.04
@@ -196,8 +203,6 @@ MonoBehaviour:
   drinkDomeHeight: 0.16
   bannerTextAreaRatio: 0.4
   bannerImagePadding: 0.12
-  bannerLogoCenter: {x: 0, y: -0.193}
-  bannerLogoSize: {x: 0.4, y: 0.11}
   cameraFrameCenter: {x: 0, y: 4.45, z: 0}
   cameraFrameSize: {x: 8.6, y: 9.5}
   cameraEuler: {x: 0, y: 0, z: 0}

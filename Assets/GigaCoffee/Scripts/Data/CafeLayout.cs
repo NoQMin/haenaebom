@@ -109,10 +109,12 @@ namespace GigaCoffee.Data
         [SerializeField] private KioskLayout kiosk = new KioskLayout();
 
         [Header("Street")]
-        [SerializeField] private float sidewalkWidth = 24f;
         [SerializeField] private float sidewalkDepth = 8f;
         [SerializeField] private float sidewalkThickness = 0.1f;
+        [Tooltip("이웃 건물 한 채의 폭")]
         [SerializeField] private float neighborWidth = 6f;
+        [Tooltip("매장 한쪽에 늘어선 이웃 건물 수. 인도/도로 폭은 이 건물 줄 전체 폭을 따라간다")]
+        [SerializeField, Min(1)] private int neighborBuildingsPerSide = 5;
 
         [Header("Street Dressing (참고: 서울 골목 카페 거리)")]
         [SerializeField] private float roadDepth = 18f;
@@ -164,7 +166,12 @@ namespace GigaCoffee.Data
         [SerializeField] private float[] neighborWindowRows = { 3.05f, 7.3f };
         [SerializeField] private int neighborWindowColumns = 3;
         [SerializeField] private float neighborWindowFrame = 0.07f;
-        [SerializeField] private float neighborWindowDepth = 0.08f;
+        [Tooltip("이웃 건물 창 텍스처 해상도 (미터당 픽셀). 창은 메쉬 대신 구운 텍스처 한 장을 모든 창에 같이 쓴다")]
+        [SerializeField] private float neighborWindowTexelsPerMeter = 256f;
+        [Tooltip("창틀/창턱/유리 가장자리 경사 폭 (미터)")]
+        [SerializeField] private float neighborWindowBevel = 0.025f;
+        [Tooltip("창 노멀맵 세기")]
+        [SerializeField] private float neighborWindowBumpScale = 1f;
 
         [Header("Banners")]
         [SerializeField] private Vector2 bannerSize = new Vector2(1.1f, 2.4f);
@@ -175,6 +182,10 @@ namespace GigaCoffee.Data
         [SerializeField] private Vector3 bannerBaseSize = new Vector3(0.9f, 0.1f, 0.4f);
         [SerializeField] private float drinkIconSize = 0.22f;
         [SerializeField] private int drinkIconRows = 3;
+        [Tooltip("오른쪽 배너 제목과 음료 컵 사이 구분선 길이 (배너 폭 대비 비율)")]
+        [SerializeField, Range(0.1f, 1f)] private float bannerDividerWidthRatio = 0.7f;
+        [Tooltip("구분선 두께 (미터)")]
+        [SerializeField] private float bannerDividerThickness = 0.012f;
         // 아래 값들은 음료 컵 높이(drinkIconSize) 기준 비율
         [SerializeField, Range(0.3f, 1f)] private float drinkCupTaper = 0.75f;
         [SerializeField] private float drinkSleeveHeight = 0.34f;
@@ -185,10 +196,6 @@ namespace GigaCoffee.Data
         [SerializeField] private float drinkDomeHeight = 0.16f;
         [SerializeField, Range(0.1f, 0.9f)] private float bannerTextAreaRatio = 0.4f;
         [SerializeField] private float bannerImagePadding = 0.12f;
-        [Tooltip("배너 그림 위 GC 로고 중심 (그림 크기 기준 비율, 중앙=0,0, 위=+y). 컵 홀더 위치")]
-        [SerializeField] private Vector2 bannerLogoCenter = new Vector2(0f, -0.193f);
-        [Tooltip("배너 그림 위 GC 로고 영역 크기 (그림 크기 기준 비율)")]
-        [SerializeField] private Vector2 bannerLogoSize = new Vector2(0.4f, 0.11f);
 
         [Header("Staging")]
         [SerializeField] private Vector3 cameraFrameCenter = new Vector3(0f, 4.45f, 0f);
@@ -269,7 +276,11 @@ namespace GigaCoffee.Data
         public float PendantLightRange => pendantLightRange;
         public float PendantZ => pendantZ;
         public KioskLayout Kiosk => kiosk;
-        public float SidewalkWidth => sidewalkWidth;
+        /// <summary>인도/도로 폭: 매장 + 양쪽 이웃 건물 줄 전체.</summary>
+        public float SidewalkWidth => storeWidth + 2f * neighborBuildingsPerSide * neighborWidth;
+        public int NeighborBuildingsPerSide => neighborBuildingsPerSide;
+        /// <summary>side(-1 왼쪽, +1 오른쪽) 쪽 index번째(매장에서 가까운 순) 이웃 건물 중심 x.</summary>
+        public float NeighborCenterX(float side, int index) => side * (storeWidth * 0.5f + neighborWidth * (index + 0.5f));
         public float SidewalkDepth => sidewalkDepth;
         public float SidewalkThickness => sidewalkThickness;
         public float NeighborWidth => neighborWidth;
@@ -313,7 +324,9 @@ namespace GigaCoffee.Data
         public float[] NeighborWindowRows => neighborWindowRows;
         public int NeighborWindowColumns => neighborWindowColumns;
         public float NeighborWindowFrame => neighborWindowFrame;
-        public float NeighborWindowDepth => neighborWindowDepth;
+        public float NeighborWindowTexelsPerMeter => neighborWindowTexelsPerMeter;
+        public float NeighborWindowBevel => neighborWindowBevel;
+        public float NeighborWindowBumpScale => neighborWindowBumpScale;
         public Vector2 BannerSize => bannerSize;
         public float BannerBottom => bannerBottom;
         public float BannerOffsetFromStoreEdge => bannerOffsetFromStoreEdge;
@@ -322,6 +335,8 @@ namespace GigaCoffee.Data
         public Vector3 BannerBaseSize => bannerBaseSize;
         public float DrinkIconSize => drinkIconSize;
         public int DrinkIconRows => drinkIconRows;
+        public float BannerDividerWidthRatio => bannerDividerWidthRatio;
+        public float BannerDividerThickness => bannerDividerThickness;
         public float DrinkCupTaper => drinkCupTaper;
         public float DrinkSleeveHeight => drinkSleeveHeight;
         public float DrinkSleeveCenter => drinkSleeveCenter;
@@ -331,8 +346,6 @@ namespace GigaCoffee.Data
         public float DrinkDomeHeight => drinkDomeHeight;
         public float BannerTextAreaRatio => bannerTextAreaRatio;
         public float BannerImagePadding => bannerImagePadding;
-        public Vector2 BannerLogoCenter => bannerLogoCenter;
-        public Vector2 BannerLogoSize => bannerLogoSize;
         public Vector3 CameraFrameCenter => cameraFrameCenter;
         public Vector2 CameraFrameSize => cameraFrameSize;
         public Vector3 CameraEuler => cameraEuler;

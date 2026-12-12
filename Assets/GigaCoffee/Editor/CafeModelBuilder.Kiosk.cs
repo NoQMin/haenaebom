@@ -3,6 +3,7 @@ using GigaCoffee.Data;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace GigaCoffee.EditorTools
 {
@@ -59,24 +60,24 @@ namespace GigaCoffee.EditorTools
                     new Vector3(k.SidePanelThickness, cs.y, cs.z), k.SidePanelThickness * 0.45f, k.CornerSegments, m.Trim);
             }
 
-            // 점검 문 테두리 홈
+            // 앞면 홈 텍스처: 점검 문 테두리 홈, 열쇠 구멍, 통풍구 (좌표는 캐비닛 앞면 중심 기준)
             float left = -cs.x * 0.5f + k.DoorInset, right = cs.x * 0.5f - k.DoorInset;
-            float bottom = cabBottom + k.DoorRange.x, top = cabBottom + k.DoorRange.y;
-            float w = k.SeamWidth, seamZ = front - SurfaceGap;
-            var seam = new Vector3(right - left, w, SurfaceGap * 2f);
-            Box("DoorSeamTop", kiosk, new Vector3(0f, top, seamZ), seam, m.Slot);
-            Box("DoorSeamBottom", kiosk, new Vector3(0f, bottom, seamZ), seam, m.Slot);
-            Box("DoorSeamLeft", kiosk, new Vector3(left, (top + bottom) * 0.5f, seamZ), new Vector3(w, top - bottom, SurfaceGap * 2f), m.Slot);
-            Box("DoorSeamRight", kiosk, new Vector3(right, (top + bottom) * 0.5f, seamZ), new Vector3(w, top - bottom, SurfaceGap * 2f), m.Slot);
-            FacingCylinder("Keyhole", kiosk, new Vector3(right - k.KeyholeRadius * 4f, top - k.KeyholeRadius * 4f, front - k.KeyholeRadius * 0.3f),
-                k.KeyholeRadius, k.KeyholeRadius * 0.6f, m.Metal);
-
-            // 통풍구
-            for (int i = 0; i < k.VentSlotCount; i++)
+            float bottom = k.DoorRange.x - cs.y * 0.5f, top = k.DoorRange.y - cs.y * 0.5f;
+            float w = k.SeamWidth;
+            Color slot = m.Slot.GetColor("_BaseColor"), metal = m.Metal.GetColor("_BaseColor");
+            float slotGloss = m.Slot.GetFloat("_Smoothness"), metalGloss = m.Metal.GetFloat("_Smoothness");
+            var shapes = new List<PanelDetailBaker.Shape>
             {
-                Box($"Vent_{i}", kiosk, new Vector3(0f, cabBottom + k.VentBottom + i * k.VentSlotSpacing, seamZ),
-                    new Vector3(k.VentSlotSize.x, k.VentSlotSize.y, SurfaceGap * 2f), m.Slot);
-            }
+                PanelDetailBaker.Shape.Box(new Vector2(0f, top), new Vector2(right - left + w, w), slot, Inset, slotGloss),
+                PanelDetailBaker.Shape.Box(new Vector2(0f, bottom), new Vector2(right - left + w, w), slot, Inset, slotGloss),
+                PanelDetailBaker.Shape.Box(new Vector2(left, (top + bottom) * 0.5f), new Vector2(w, top - bottom), slot, Inset, slotGloss),
+                PanelDetailBaker.Shape.Box(new Vector2(right, (top + bottom) * 0.5f), new Vector2(w, top - bottom), slot, Inset, slotGloss),
+                PanelDetailBaker.Shape.Circle(new Vector2(right - k.KeyholeRadius * 4f, top - k.KeyholeRadius * 4f), k.KeyholeRadius, metal, Inset, metalGloss),
+            };
+            for (int i = 0; i < k.VentSlotCount; i++)
+                shapes.Add(PanelDetailBaker.Shape.Box(new Vector2(0f, k.VentBottom + i * k.VentSlotSpacing - cs.y * 0.5f), k.VentSlotSize, slot, Inset, slotGloss));
+            DetailDecal("CabinetDetails", kiosk, new Vector3(0f, cy, front - SurfaceGap), new Vector2(cs.x, cs.y), shapes,
+                k.DetailTexelsPerMeter, k.DetailBevel, k.DetailBumpScale, "KioskCabinetDetails");
 
             // 문 가운데 빨간 컵 로고
             var logo = Group("DoorLogo", kiosk);
@@ -148,13 +149,13 @@ namespace GigaCoffee.EditorTools
             }
         }
 
-        /// <summary>화면 머리 (검은 유리, 화면 자리(iframe용 모서리), 카메라, 양쪽 스피커) + 빨간 상단 캡 (흰 로고, 안내 문구).</summary>
+        /// <summary>화면 머리 (흰 테두리 + 검은 유리, 화면 자리(iframe용 모서리), 카메라, 양쪽 스피커) + 빨간 상단 캡 (흰 로고, 안내 문구).</summary>
         private static void BuildKioskHead(Transform kiosk, CafeTheme t, KioskLayout k, KioskMaterials m, float cabTop)
         {
             Vector3 hs = k.HeadSize;
             float r = k.CornerRadius, hy = cabTop + hs.y * 0.5f, hz = k.HeadCenterZ;
             float front = hz - hs.z * 0.5f;
-            RoundedBox("Head", kiosk, new Vector3(0f, hy, hz), hs, r, k.CornerSegments, m.Trim);
+            RoundedBox("Head", kiosk, new Vector3(0f, hy, hz), hs, r, k.CornerSegments, m.Body); // 흰 머리 테두리 (캐비닛과 같은 색)
 
             float margin = Mathf.Max(k.GlassMargin, r);
             Vector2 glass = new Vector2(hs.x - margin * 2f, hs.y - margin * 2f);
@@ -173,20 +174,24 @@ namespace GigaCoffee.EditorTools
             FacingCylinder("Camera", kiosk, new Vector3(0f, camY, front - SurfaceGap * 3f), k.CameraRadius, SurfaceGap * 2f, m.Speaker);
             FacingCylinder("CameraLens", kiosk, new Vector3(0f, camY, front - SurfaceGap * 5f), k.CameraRadius * 0.5f, SurfaceGap * 2f, m.Glass);
 
-            // 화면 아래 양쪽 스피커 구멍
+            // 화면 아래 양쪽 스피커 구멍 (텍스처 하나를 양쪽에 같이 쓴다)
             Vector2Int g = k.SpeakerGrid;
             float sp = k.SpeakerDotSpacing;
             float gridW = (g.x - 1) * sp, gridH = (g.y - 1) * sp;
             float speakerY = (glassBottom + dy - ds.y * 0.5f) * 0.5f;
-            var dot = new Vector3(k.SpeakerDotSize, k.SpeakerDotSize, SurfaceGap * 2f);
+            var holes = new List<PanelDetailBaker.Shape>();
+            Color speakerColor = m.Speaker.GetColor("_BaseColor");
+            float speakerGloss = m.Speaker.GetFloat("_Smoothness");
+            for (int y = 0; y < g.y; y++)
+                for (int x = 0; x < g.x; x++)
+                    holes.Add(PanelDetailBaker.Shape.Circle(new Vector2(x * sp - gridW * 0.5f, y * sp - gridH * 0.5f), k.SpeakerDotSize * 0.5f,
+                        speakerColor, Inset, speakerGloss));
+            var speakerArea = new Vector2(gridW + sp, gridH + sp);
             foreach (float side in new[] { -1f, 1f })
             {
                 float cx = side * (ds.x - gridW) * 0.5f;
-                var speaker = Group(side < 0 ? "SpeakerLeft" : "SpeakerRight", kiosk);
-                speaker.localPosition = new Vector3(cx, speakerY, front - SurfaceGap * 3f);
-                for (int y = 0; y < g.y; y++)
-                    for (int x = 0; x < g.x; x++)
-                        Box($"Hole_{x}_{y}", speaker, new Vector3(x * sp - gridW * 0.5f, y * sp - gridH * 0.5f, 0f), dot, m.Speaker);
+                DetailDecal(side < 0 ? "SpeakerLeft" : "SpeakerRight", kiosk, new Vector3(cx, speakerY, front - SurfaceGap * 3f),
+                    speakerArea, holes, k.DetailTexelsPerMeter, k.DetailBevel, k.DetailBumpScale, "KioskSpeakerHoles");
             }
 
             // 빨간 상단 캡: 흰 컵 로고 + 안내 문구
@@ -204,7 +209,7 @@ namespace GigaCoffee.EditorTools
                 t.KioskCapText, t.SignTextColor, t.Font, FontStyles.Normal);
         }
 
-        /// <summary>앞(-z)을 향하는 납작한 원통 (카메라, 열쇠 구멍).</summary>
+        /// <summary>앞(-z)을 향하는 납작한 원통 (카메라).</summary>
         private static GameObject FacingCylinder(string name, Transform parent, Vector3 pos, float radius, float depth, Material mat)
         {
             var go = Cylinder(name, parent, pos, radius, depth, mat);

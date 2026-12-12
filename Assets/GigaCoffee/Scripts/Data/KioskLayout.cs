@@ -66,6 +66,14 @@ namespace GigaCoffee.Data
         [Tooltip("선반 위 안내 글자 높이")]
         [SerializeField] private float shelfLabelHeight = 0.02f;
 
+        [Header("Texture Details (홈, 구멍을 메쉬 대신 텍스처로)")]
+        [Tooltip("홈/구멍 텍스처 해상도 (키오스크 크기 1배 기준, 미터당 픽셀)")]
+        [SerializeField] private float detailTexelsPerMeter = 2000f;
+        [Tooltip("홈 가장자리 경사 폭 (미터)")]
+        [SerializeField] private float detailBevel = 0.001f;
+        [Tooltip("홈 노멀맵 세기")]
+        [SerializeField] private float detailBumpScale = 1f;
+
         [Header("Cabinet Details")]
         [Tooltip("점검 문 테두리: 캐비닛 앞면 가장자리 여백, 위/아래 높이(받침대 위 기준), 홈 폭")]
         [SerializeField] private float doorInset = 0.03f;
@@ -116,6 +124,9 @@ namespace GigaCoffee.Data
         public float ShelfLabelHeight => shelfLabelHeight;
         public float DoorInset => doorInset;
         public Vector2 DoorRange => doorRange;
+        public float DetailTexelsPerMeter => detailTexelsPerMeter;
+        public float DetailBevel => detailBevel;
+        public float DetailBumpScale => detailBumpScale;
         public float SeamWidth => seamWidth;
         public float KeyholeRadius => keyholeRadius;
         public int VentSlotCount => ventSlotCount;

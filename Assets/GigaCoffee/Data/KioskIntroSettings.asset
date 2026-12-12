@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75b3e1b6c217eac45921ae2ff3d1bde9, type: 3}
   m_Name: KioskIntroSettings
   m_EditorClassIdentifier: Assembly-CSharp::GigaCoffee.Data.KioskIntroSettings
-  startPosition: {x: -3.481, y: 5.009, z: -10.654}
-  startEuler: {x: 23.24, y: 4.06, z: 0}
+  startPosition: {x: 4.261, y: 6.615, z: -15.102}
+  startEuler: {x: 20.83, y: 347.22, z: 0}
   startFieldOfView: 60
   startDelay: 1.2
   blend:
@@ -26,8 +26,15 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   kioskShotFieldOfView: 30
-  screenMargin: 0.12
+  screenMargin: 0.8
+  screenFrameOffsetY: -0.09
   storeShotPriority: 10
+  dofStartDistance: 8
+  dofFullDistance: 3
+  dofBlurStartOffset: 0.2
+  dofBlurFalloff: 1.5
+  dofMaxRadius: 1.5
   screenUrl: https://haenaebom.vercel.app
+  screenCssWidth: 400
   screenFadeSeconds: 0.6
   screenCornerRadius: 0

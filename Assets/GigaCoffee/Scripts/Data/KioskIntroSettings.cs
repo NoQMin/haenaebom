@@ -24,10 +24,24 @@ namespace GigaCoffee.Data
         [SerializeField] private CinemachineBlendDefinition blend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 2.5f);
         [Tooltip("키오스크 샷 화각 (세로, 도). 작을수록 망원 느낌")]
         [SerializeField] private float kioskShotFieldOfView = 30f;
-        [Tooltip("키오스크 샷에서 화면 둘레 여백 (화면 크기 대비 비율)")]
-        [SerializeField] private float screenMargin = 0.12f;
+        [Tooltip("키오스크 샷에서 화면 둘레 여백 (화면 크기 대비 비율). 위 빨간 캡과 아래 결제 선반이 보이도록 넉넉히")]
+        [SerializeField] private float screenMargin = 0.8f;
+        [Tooltip("키오스크 샷 중심을 화면 중심에서 위아래로 옮김 (화면 높이 대비 비율, 음수 = 아래). 아래 결제 선반 쪽 여백을 더 준다")]
+        [SerializeField] private float screenFrameOffsetY = -0.09f;
         [Tooltip("매장 샷 우선순위 (키오스크 샷은 시작 연출 때 이보다 1 높아진다)")]
         [SerializeField] private int storeShotPriority = 10;
+
+        [Header("Depth Of Field (키오스크에 다가갈수록 배경 흐림)")]
+        [Tooltip("카메라-키오스크 화면 거리가 이보다 멀면 흐림 없음 (미터)")]
+        [SerializeField] private float dofStartDistance = 8f;
+        [Tooltip("이 거리 이하로 가까우면 흐림 최대 (미터)")]
+        [SerializeField] private float dofFullDistance = 3f;
+        [Tooltip("키오스크 화면보다 이만큼 뒤부터 흐려지기 시작 (미터)")]
+        [SerializeField] private float dofBlurStartOffset = 0.2f;
+        [Tooltip("흐림이 최대가 되기까지 거리 (미터)")]
+        [SerializeField] private float dofBlurFalloff = 1.5f;
+        [Tooltip("최대 흐림 반경 (가우시안, 0.5~1.5)")]
+        [SerializeField, Range(0.5f, 1.5f)] private float dofMaxRadius = 1.5f;
 
         [Header("Screen (iframe)")]
         [Tooltip("키오스크 화면에 띄울 페이지 주소 (웹 빌드 index.html 기준 상대 경로 가능)")]
@@ -46,7 +60,13 @@ namespace GigaCoffee.Data
         public CinemachineBlendDefinition Blend => blend;
         public float KioskShotFieldOfView => kioskShotFieldOfView;
         public float ScreenMargin => screenMargin;
+        public float ScreenFrameOffsetY => screenFrameOffsetY;
         public int StoreShotPriority => storeShotPriority;
+        public float DofStartDistance => dofStartDistance;
+        public float DofFullDistance => dofFullDistance;
+        public float DofBlurStartOffset => dofBlurStartOffset;
+        public float DofBlurFalloff => dofBlurFalloff;
+        public float DofMaxRadius => dofMaxRadius;
         public string ScreenUrl => screenUrl;
         public float ScreenCssWidth => screenCssWidth;
         public float ScreenFadeSeconds => screenFadeSeconds;

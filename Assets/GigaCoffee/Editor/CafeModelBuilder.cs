@@ -38,15 +38,18 @@ namespace GigaCoffee.EditorTools
         private const string PostProfilePath = DataFolder + "/GigaCoffeePost.asset";
         private const string SurfacesPath = DataFolder + "/CafeSurfaces.asset";
         private const string IntroPath = DataFolder + "/KioskIntroSettings.asset";
+        private const string DofProfilePath = DataFolder + "/KioskDofPost.asset";
         private const string TextureFolder = RootFolder + "/Textures";
         private const string BoxMeshContainerPath = RootFolder + "/Meshes/Boxes.asset";
         private const string PrefabPath = PrefabFolder + "/GigaCoffeeStore.prefab";
         private const string ScenePath = SceneFolder + "/Kiosk.unity";
-        private const string LeftBannerImagePath = RootFolder + "/Art/IcedAmericano.svg";
         private const string SignLogoImagePath = RootFolder + "/Art/GigaCoffeeLogo.svg";
         // 간판 로고 재질: 반광 도장 느낌, 알파 경계값
         private const float LogoSmoothness = 0.45f;
         private const float LogoAlphaCutoff = 0.5f;
+        // 디테일 텍스처 모양 높이: 파인 홈(-), 튀어나온 부분(+). 노멀맵 경사 방향만 정한다 (크기는 bumpScale).
+        private const float Inset = -1f;
+        private const float Raised = 1f;
         private const int SvgTextureSize = 512;
         private const int SvgSampleCount = 4;
         private const string LitShaderName = "Universal Render Pipeline/Lit";
@@ -149,11 +152,12 @@ namespace GigaCoffee.EditorTools
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.GetComponent<TMP_Text>() != null) continue;
-                // 외부 에셋(나무 등 프리팹 인스턴스)은 라이트맵 UV가 없으므로 실시간 조명만 받게 둔다.
-                if (PrefabUtility.IsPartOfPrefabInstance(r)) continue;
                 // 유리 같은 반투명 재질은 빛을 가리지 않도록 굽기에서 뺀다.
                 if (r.sharedMaterial != null && r.sharedMaterial.renderQueue >= (int)RenderQueue.Transparent) continue;
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, flags);
+                // 외부 에셋(나무 등 프리팹 인스턴스)은 라이트맵 UV가 없으므로: 그림자는 굽기에 넣고(움직이지 않음),
+                // 자기 조명은 라이트 프로브로 받는다. 씬 인스턴스 설정만 바꾸고 원본 프리팹은 그대로 둔다.
+                if (PrefabUtility.IsPartOfPrefabInstance(r)) r.receiveGI = ReceiveGI.LightProbes;
             }
         }
 
@@ -231,6 +235,26 @@ namespace GigaCoffee.EditorTools
             return profile;
         }
 
+        /// <summary>키오스크 피사계 심도 프로필 (가우시안: 웹/모바일에서 가벼움). 매 빌드 설정값으로 다시 맞춘다.</summary>
+        private static VolumeProfile KioskDofProfile(KioskIntroSettings intro)
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(DofProfilePath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, DofProfilePath);
+            }
+            if (!profile.TryGet(out DepthOfField dof)) dof = AddVolumeComponent<DepthOfField>(profile);
+            dof.mode.Override(DepthOfFieldMode.Gaussian);
+            dof.gaussianStart.Override(intro.DofStartDistance);
+            dof.gaussianEnd.Override(intro.DofStartDistance + intro.DofBlurFalloff);
+            dof.gaussianMaxRadius.Override(intro.DofMaxRadius);
+            dof.highQualitySampling.Override(true);
+            EditorUtility.SetDirty(dof);
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
         private static T AddVolumeComponent<T>(VolumeProfile profile) where T : VolumeComponent
         {
             var component = profile.Add<T>(true);
@@ -273,20 +297,37 @@ namespace GigaCoffee.EditorTools
             return root.gameObject;
         }
 
-        /// <summary>인도와 양옆 이웃 건물.</summary>
+        /// <summary>
+        /// 인도와 양옆 이웃 건물 줄. 플레이어는 앞쪽만 보므로 건물마다 앞면 한 장이고,
+        /// 매장 바로 옆 건물만 매장 쪽 옆면 띠(이웃 앞면과 안으로 들어간 매장 벽 사이 틈을 막음)를 더한다.
+        /// 건물은 벽돌/미장 재질을 번갈아 쓴다.
+        /// </summary>
         private static void BuildStreet(Transform root, CafeTheme t, CafeLayout l)
         {
             var street = Group("Street", root);
             float hw = l.StoreWidth * 0.5f;
-            float depth = l.InteriorDepth + l.FacadeDepth;
-            float centerZ = (l.InteriorDepth - l.FacadeDepth) * 0.5f;
+            float frontZ = -l.FacadeDepth;
 
             Box("Sidewalk", street, new Vector3(0f, -l.SidewalkThickness * 0.5f, -l.SidewalkDepth * 0.5f),
                 new Vector3(l.SidewalkWidth, l.SidewalkThickness, l.SidewalkDepth), Mat("Sidewalk", t.SidewalkColor, 0.1f));
-            Box("NeighborLeft", street, new Vector3(-hw - l.NeighborWidth * 0.5f, l.BuildingHeight * 0.5f, centerZ),
-                new Vector3(l.NeighborWidth, l.BuildingHeight, depth), Mat("NeighborLeft", t.NeighborLeftColor, 0.1f));
-            Box("NeighborRight", street, new Vector3(hw + l.NeighborWidth * 0.5f, l.BuildingHeight * 0.5f, centerZ),
-                new Vector3(l.NeighborWidth, l.BuildingHeight, depth), Mat("NeighborRight", t.NeighborRightColor, 0.1f));
+            var neighborSize = new Vector2(l.NeighborWidth, l.BuildingHeight);
+            var returnSize = new Vector2(l.FacadeDepth, l.BuildingHeight);
+            var brick = Mat("NeighborLeft", t.NeighborLeftColor, 0.1f);
+            var plaster = Mat("NeighborRight", t.NeighborRightColor, 0.1f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                string name = side < 0 ? "NeighborLeft" : "NeighborRight";
+                for (int i = 0; i < l.NeighborBuildingsPerSide; i++)
+                {
+                    // 왼쪽 줄은 벽돌부터, 오른쪽 줄은 미장부터 번갈아
+                    var mat = (side < 0) == (i % 2 == 0) ? brick : plaster;
+                    FrontPanel($"{name}_{i}", street, new Vector3(l.NeighborCenterX(side, i), l.BuildingHeight * 0.5f, frontZ), neighborSize, mat);
+                    if (i > 0) continue;
+                    // 매장 쪽 옆면: 앞면 가장자리(z = -FacadeDepth)부터 매장 앞면 선(z = 0)까지, 매장을 바라본다.
+                    var edge = FrontPanel(name + "Return", street, new Vector3(side * hw, l.BuildingHeight * 0.5f, frontZ * 0.5f), returnSize, mat);
+                    edge.transform.localRotation = Quaternion.Euler(0f, side * 90f, 0f);
+                }
+            }
         }
 
         /// <summary>기둥, 하단 단, 카운터 전면 패널(몰딩), 카운터 상판, 윗층 외벽.</summary>
@@ -546,23 +587,60 @@ namespace GigaCoffee.EditorTools
                 l.SignLogoTextureHeight, l.SignLogoBevelRatio);
 
             // 발광(HDR)으로 블룸이 생기고, 굽기 때 간판 면도 은은하게 밝힌다.
-            var mat = Mat("SignLogo", t.SignTextColor, LogoSmoothness, t.SignTextColor * g.SignLogoGlowIntensity);
-            mat.SetTexture("_BaseMap", albedo);
-            mat.SetTexture("_BumpMap", normal);
-            mat.SetFloat("_BumpScale", l.SignLogoBumpScale);
-            mat.EnableKeyword("_NORMALMAP");
-            mat.SetFloat("_AlphaClip", 1f);
-            mat.SetFloat("_Cutoff", LogoAlphaCutoff);
-            mat.EnableKeyword("_ALPHATEST_ON");
-            mat.SetOverrideTag("RenderType", "TransparentCutout");
-            mat.renderQueue = (int)RenderQueue.AlphaTest;
-            EditorUtility.SetDirty(mat);
+            var mat = CutoutReliefMaterial("SignLogo", t.SignTextColor, LogoSmoothness, albedo, normal, l.SignLogoBumpScale,
+                t.SignTextColor * g.SignLogoGlowIntensity);
 
             float aspect = (float)albedo.width / albedo.height;
             float height = Mathf.Min(l.SignLogoSize.y, l.SignLogoSize.x / aspect);
             var quad = Prepare(GameObject.CreatePrimitive(PrimitiveType.Quad), "Image", parent, Vector3.zero,
                 new Vector3(height * aspect, height, 1f), mat);
             quad.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.On;
+        }
+
+        /// <summary>
+        /// 알파 컷아웃 + 노멀맵 재질 (돋을새김 로고, 음각 홈 텍스처 공용). 색은 albedo × color.
+        /// </summary>
+        private static Material CutoutReliefMaterial(string key, Color color, float smoothness, Texture2D albedo, Texture2D normal,
+            float bumpScale, Color? emission = null, Texture2D smoothnessMask = null)
+        {
+            var mat = Mat(key, color, smoothness, emission);
+            if (smoothnessMask != null)
+            {
+                // 픽셀마다 매끈함 (메탈릭 맵 A 채널). _Smoothness는 곱해지는 값이라 1로 둔다.
+                mat.SetTexture("_MetallicGlossMap", smoothnessMask);
+                mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                mat.SetFloat("_SmoothnessTextureChannel", 0f);
+                mat.SetFloat("_Smoothness", 1f);
+            }
+            mat.SetTexture("_BaseMap", albedo);
+            mat.SetTexture("_BumpMap", normal);
+            mat.SetFloat("_BumpScale", bumpScale);
+            mat.EnableKeyword("_NORMALMAP");
+            mat.SetFloat("_AlphaClip", 1f);
+            mat.SetFloat("_Cutoff", LogoAlphaCutoff);
+            mat.EnableKeyword("_ALPHATEST_ON");
+            mat.SetOverrideTag("RenderType", "TransparentCutout");
+            mat.renderQueue = (int)RenderQueue.AlphaTest;
+            if (emission.HasValue) mat.SetTexture("_EmissionMap", albedo);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>
+        /// 작은 입체 디테일 모양들을 텍스처(알파 컷아웃 + 노멀맵 + 매끈함 맵)로 구워 앞(-z)을 향한 평면 하나에 붙인다.
+        /// key가 같으면 같은 텍스처/재질을 쓴다 (같은 모양을 여러 곳에 붙일 때).
+        /// </summary>
+        private static GameObject DetailDecal(string name, Transform parent, Vector3 center, Vector2 size,
+            IReadOnlyList<PanelDetailBaker.Shape> shapes, float texelsPerMeter, float bevel, float bumpScale, string key)
+        {
+            if (!MaterialCache.ContainsKey(key))
+            {
+                var (albedo, normal, mask) = PanelDetailBaker.Bake(TextureFolder, key, size, shapes, texelsPerMeter, bevel);
+                CutoutReliefMaterial(key, Color.white, 1f, albedo, normal, bumpScale, null, mask);
+            }
+            var quad = Prepare(GameObject.CreatePrimitive(PrimitiveType.Quad), name, parent, center, new Vector3(size.x, size.y, 1f), MaterialCache[key]);
+            quad.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            return quad;
         }
 
         /// <summary>
@@ -708,22 +786,14 @@ namespace GigaCoffee.EditorTools
             var red = Mat("AccentRed", t.AccentRed, 0.4f);
             var white = Mat("BannerLight", t.BannerLightColor, 0.3f);
 
-            // 왼쪽 배너: 위쪽은 가격 문구, 아래쪽은 커피 컵 그림
+            // 왼쪽 배너: 위쪽은 가격 문구, 아래쪽은 간판과 같은 흰 로고
             var left = Banner("BannerLeft", banners, new Vector3(-x, 0f, l.BannerOffsetZ), red, t, l);
             float textArea = l.BannerSize.y * l.BannerTextAreaRatio;
             float imageCenterY = l.BannerBottom + (l.BannerSize.y - textArea) * 0.5f;
             float pad = l.BannerImagePadding;
             var imageCenter = new Vector3(0f, imageCenterY, -l.BannerThickness * 0.5f - SurfaceGap);
-            Vector2 imageSize = FlatImage(left, t.LeftBannerImage, imageCenter,
-                new Vector2(l.BannerSize.x - pad * 2f, l.BannerSize.y - textArea - pad * 2f));
-            // 컵 홀더 위 GC 로고: 간판 로고 컵과 같은 폰트(SignFont)로 그림 위에 텍스트로 얹는다.
-            if (imageSize != Vector2.zero)
-            {
-                var logo = Label("ImageLogo", left, imageCenter + new Vector3(imageSize.x * l.BannerLogoCenter.x, imageSize.y * l.BannerLogoCenter.y, -SurfaceGap),
-                    Vector2.Scale(imageSize, l.BannerLogoSize), t.LogoText, t.AccentRed, t.SignFont, FontStyles.Normal);
-                // 둘 다 반투명 렌더러라 거리 정렬에 맡기면 그림이 글자를 덮을 수 있어, 그림보다 한 단계 위에 그린다.
-                logo.sortingOrder = left.GetComponentInChildren<SpriteRenderer>().sortingOrder + 1;
-            }
+            FlatImage(left, t.SignLogoImage, imageCenter,
+                new Vector2(l.BannerSize.x - pad * 2f, l.BannerSize.y - textArea - pad * 2f), t.SignTextColor);
             Label("Text", left, new Vector3(0f, l.BannerBottom + l.BannerSize.y - textArea * 0.5f, -l.BannerThickness * 0.5f - SurfaceGap),
                 new Vector2(l.BannerSize.x * 0.85f, textArea * 0.85f), t.LeftBannerText, t.SignTextColor, t.Font, FontStyles.Normal);
 
@@ -733,6 +803,10 @@ namespace GigaCoffee.EditorTools
             float titleH = l.BannerSize.y * 0.1f;
             Label("Title", right, new Vector3(0f, top - titleH, frontZ),
                 new Vector2(l.BannerSize.x * 0.85f, titleH), t.RightBannerTitle, t.FacadeColor, t.Font, FontStyles.Normal);
+            // 제목과 컵 사이 구분선
+            Box("Divider", right, new Vector3(0f, top - titleH * 1.75f, frontZ),
+                new Vector3(l.BannerSize.x * l.BannerDividerWidthRatio, l.BannerDividerThickness, SurfaceGap * 2f),
+                Mat("BannerDivider", t.FacadeColor, 0.3f));
 
             // 음료 컵 아이콘 격자
             var colors = t.DrinkIconColors;
@@ -958,10 +1032,23 @@ namespace GigaCoffee.EditorTools
                 sun.transform.rotation = Quaternion.Euler(g.SunEuler);
                 sun.color = g.SunColor;
                 sun.intensity = g.SunIntensity;
-                sun.lightmapBakeType = LightmapBakeType.Mixed;
+                // 완전히 굽기: 그림자/직접광 모두 라이트맵(정적)과 라이트 프로브(나무)에 들어가 실행 중 그림자 맵이 없다.
+                sun.lightmapBakeType = LightmapBakeType.Baked;
                 sun.shadows = LightShadows.Soft;
                 sun.shadowStrength = g.SunShadowStrength;
+                sun.shadowAngle = g.SunBakedShadowAngle;
             }
+
+            // 나무(라이트 프로브로 조명받음) 주변 프로브: 나무마다 상자 모양 격자
+            var probes = new GameObject("TreeLightProbes", typeof(LightProbeGroup)).GetComponent<LightProbeGroup>();
+            var positions = new List<Vector3>();
+            float pr = g.TreeProbeRadius;
+            foreach (var tp in l.TreePositions)
+                foreach (float y in g.TreeProbeHeights)
+                    for (int dx = -1; dx <= 1; dx += 2)
+                        for (int dz = -1; dz <= 1; dz += 2)
+                            positions.Add(new Vector3(tp.x + dx * pr, y, tp.y + dz * pr));
+            probes.probePositions = positions.ToArray();
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = g.AmbientSkyColor;
@@ -1002,13 +1089,20 @@ namespace GigaCoffee.EditorTools
             var storeShot = Shot("StoreShot", shots, intro.StartFieldOfView, intro.StoreShotPriority);
             storeShot.transform.SetPositionAndRotation(intro.StartPosition, Quaternion.Euler(intro.StartEuler));
             var kioskShot = Shot("KioskShot", shots, intro.KioskShotFieldOfView, intro.StoreShotPriority - 1);
-            kioskShot.gameObject.AddComponent<ShotFramer>().ConfigureTarget(cam, screen, intro.ScreenMargin);
+            kioskShot.gameObject.AddComponent<ShotFramer>().ConfigureTarget(cam, screen, intro.ScreenMargin, intro.ScreenFrameOffsetY);
 
             var director = new GameObject("KioskIntro");
             var iframe = director.AddComponent<ScreenIframe>();
             iframe.Configure(screen, cam);
-            var introDirector = director.AddComponent<KioskIntroDirector>();
-            introDirector.Configure(intro, brain, storeShot, kioskShot, iframe);
+            director.AddComponent<KioskIntroDirector>().Configure(intro, brain, storeShot, kioskShot, iframe);
+
+            // 키오스크에 다가갈수록 배경 흐림: 전용 전역 볼륨 (기본 후처리 위에 덧씌움, 가중치는 실행 중 거리로 조절)
+            var dofVolume = new GameObject("KioskDof", typeof(Volume)).GetComponent<Volume>();
+            dofVolume.isGlobal = true;
+            dofVolume.priority = 1f;
+            dofVolume.weight = 0f;
+            dofVolume.sharedProfile = KioskDofProfile(intro);
+            dofVolume.gameObject.AddComponent<KioskFocusDof>().Configure(intro, cam, screen);
         }
 
         private static CinemachineCamera Shot(string name, Transform parent, float fieldOfView, int priority)
@@ -1039,6 +1133,21 @@ namespace GigaCoffee.EditorTools
         private static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material mat)
         {
             return MeshPart(name, parent, pos, Vector3.one, BoxMesh(size), mat);
+        }
+
+        /// <summary>앞(-z)을 향한 판 한 장. 상자처럼 UV가 미터 단위라 벽 텍스처가 같은 크기로 반복된다.</summary>
+        private static GameObject FrontPanel(string name, Transform parent, Vector3 center, Vector2 size, Material mat)
+        {
+            string key = $"Front_{size.x:F3}x{size.y:F3}";
+            if (!BoxCache.TryGetValue(key, out var mesh))
+            {
+                float hx = size.x * 0.5f, hy = size.y * 0.5f;
+                var verts = new List<Vector3> { new(-hx, -hy, 0f), new(-hx, hy, 0f), new(hx, hy, 0f), new(hx, -hy, 0f) };
+                var normals = new List<Vector3> { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+                var uvs = new List<Vector2> { new(-hx, -hy), new(-hx, hy), new(hx, hy), new(hx, -hy) };
+                mesh = SaveContainerMesh(key, verts, normals, uvs, new List<int> { 0, 1, 2, 0, 2, 3 });
+            }
+            return MeshPart(name, parent, center, Vector3.one, mesh, mat);
         }
 
         /// <summary>이전 빌드의 상자 메쉬 묶음을 지우고 새 컨테이너 에셋을 만든다. (프리팹/씬도 매번 새로 만들어짐)</summary>
@@ -1233,7 +1342,7 @@ namespace GigaCoffee.EditorTools
         private static void AssignDefaultImages(CafeTheme theme)
         {
             var so = new SerializedObject(theme);
-            foreach (var (field, path) in new[] { ("leftBannerImage", LeftBannerImagePath), ("signLogoImage", SignLogoImagePath) })
+            foreach (var (field, path) in new[] { ("signLogoImage", SignLogoImagePath) })
             {
                 var prop = so.FindProperty(field);
                 if (prop.objectReferenceValue == null) prop.objectReferenceValue = LoadSvgSprite(path);

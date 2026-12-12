@@ -20,6 +20,8 @@ namespace GigaCoffee
         [SerializeField] private ScreenSurface target;
         [Tooltip("화면 모드: 화면 둘레 여백 (화면 크기 대비 비율)")]
         [SerializeField] private float targetMargin = 0.12f;
+        [Tooltip("화면 모드: 담는 영역 중심을 위아래로 옮김 (화면 높이 대비 비율, 음수 = 아래). 카메라는 계속 화면 정면을 본다")]
+        [SerializeField] private float targetOffsetY;
         [Tooltip("영역 모드: 담을 영역 중심")]
         [SerializeField] private Vector3 frameCenter = new Vector3(0f, 4.3f, 0f);
         [Tooltip("영역 모드: 담을 영역 가로/세로")]
@@ -38,11 +40,12 @@ namespace GigaCoffee
         }
 
         /// <summary>화면 모드로 설정 (빌더에서 사용).</summary>
-        public void ConfigureTarget(Camera output, ScreenSurface surface, float margin)
+        public void ConfigureTarget(Camera output, ScreenSurface surface, float margin, float offsetY)
         {
             outputCamera = output;
             target = surface;
             targetMargin = margin;
+            targetOffsetY = offsetY;
             Frame();
         }
 
@@ -60,8 +63,9 @@ namespace GigaCoffee
             {
                 // 화면은 로컬 -z를 바라보므로, 카메라는 화면의 +z 방향을 보며 앞쪽에 선다.
                 transform.rotation = target.transform.rotation;
-                center = target.transform.position;
-                size = Vector2.Scale(target.Size, target.transform.lossyScale) * (1f + targetMargin);
+                Vector2 screenSize = Vector2.Scale(target.Size, target.transform.lossyScale);
+                center = target.transform.position + target.transform.up * (screenSize.y * targetOffsetY);
+                size = screenSize * (1f + targetMargin);
             }
             else
             {

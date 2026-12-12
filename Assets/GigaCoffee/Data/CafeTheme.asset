@@ -69,10 +69,9 @@ MonoBehaviour:
   logoText: GC
   taglineLeft: BIG SIZE
   taglineRight: DOUBLE SHOT
-  leftBannerImage: {fileID: 3286163911610860551, guid: d1c09255b73abc1419497553932287ab, type: 3}
   signLogoImage: {fileID: 3286163911610860551, guid: 00f5162ece9071f468598c28edb3716a, type: 3}
   leftBannerText: "<size=170%>\uBE45\uC0AC\uC774\uC988</size>\n\uC544\uBA54\uB9AC\uCE74\uB178\n<size=150%>2,000\uC6D0</size>"
-  rightBannerTitle: "\uC74C\uB8CC"
+  rightBannerTitle: MENU
   menuBoardTitles:
   - "\uCEE4\uD53C"
   - "\uB77C\uB5BC"

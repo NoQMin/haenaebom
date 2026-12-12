@@ -96,12 +96,10 @@ namespace GigaCoffee.Data
         [SerializeField] private string logoText = "GC";
         [SerializeField] private string taglineLeft = "BIG SIZE";
         [SerializeField] private string taglineRight = "DOUBLE SHOT";
-        [Tooltip("왼쪽 배너 위쪽에 들어가는 평면 그림 (SVG 스프라이트)")]
-        [SerializeField] private Sprite leftBannerImage;
-        [Tooltip("간판 가운데 컵 모양 로고 (SVG)")]
+        [Tooltip("간판 가운데 컵 모양 로고 (SVG). 왼쪽 배너, 키오스크, 벽 글자 옆에도 같이 쓴다")]
         [SerializeField] private Sprite signLogoImage;
         [SerializeField, TextArea] private string leftBannerText = "<size=170%>빅사이즈</size>\n아메리카노\n<size=150%>2,000원</size>";
-        [SerializeField] private string rightBannerTitle = "음료";
+        [SerializeField] private string rightBannerTitle = "MENU";
         [SerializeField] private string[] menuBoardTitles = { "커피", "라떼", "차", "에이드" };
 
         public Color FacadeColor => facadeColor;
@@ -158,7 +156,6 @@ namespace GigaCoffee.Data
         public string LogoText => logoText;
         public string TaglineLeft => taglineLeft;
         public string TaglineRight => taglineRight;
-        public Sprite LeftBannerImage => leftBannerImage;
         public Sprite SignLogoImage => signLogoImage;
         public string LeftBannerText => leftBannerText;
         public string RightBannerTitle => rightBannerTitle;

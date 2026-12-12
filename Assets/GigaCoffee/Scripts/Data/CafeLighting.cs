@@ -21,6 +21,12 @@ namespace GigaCoffee.Data
         [SerializeField] private float sunIntensity = 1.6f;
         [SerializeField] private Vector3 sunEuler = new Vector3(38f, 22f, 0f);
         [SerializeField, Range(0f, 1f)] private float sunShadowStrength = 0.85f;
+        [Tooltip("구운 그림자 가장자리 부드러움 (태양 겉보기 각도, 도)")]
+        [SerializeField, Range(0f, 10f)] private float sunBakedShadowAngle = 1.5f;
+        [Tooltip("나무 주변 라이트 프로브 간격 (나무 중심에서 x/z로 ±, 미터)")]
+        [SerializeField] private float treeProbeRadius = 2.5f;
+        [Tooltip("나무 주변 라이트 프로브 높이들 (미터)")]
+        [SerializeField] private float[] treeProbeHeights = { 0.3f, 3f, 6.5f };
 
         [Header("Interior (Baked)")]
         [SerializeField] private Color interiorLightColor = new Color32(0xFF, 0xD9, 0xA0, 0xFF);
@@ -55,6 +61,9 @@ namespace GigaCoffee.Data
         public float SunIntensity => sunIntensity;
         public Vector3 SunEuler => sunEuler;
         public float SunShadowStrength => sunShadowStrength;
+        public float SunBakedShadowAngle => sunBakedShadowAngle;
+        public float TreeProbeRadius => treeProbeRadius;
+        public float[] TreeProbeHeights => treeProbeHeights;
         public Color InteriorLightColor => interiorLightColor;
         public float InteriorLightIntensity => interiorLightIntensity;
         public float InteriorLightAreaRatio => interiorLightAreaRatio;

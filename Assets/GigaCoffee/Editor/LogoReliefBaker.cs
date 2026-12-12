@@ -102,7 +102,7 @@ namespace GigaCoffee.EditorTools
         }
 
         /// <summary>높이맵 → 탄젠트 공간 노멀맵 (가장자리는 반복하지 않고 끝 픽셀을 씀).</summary>
-        private static Color32[] HeightToNormal(float[] hgt, int w, int h, float slope)
+        internal static Color32[] HeightToNormal(float[] hgt, int w, int h, float slope)
         {
             var result = new Color32[w * h];
             for (int y = 0; y < h; y++)
