@@ -1088,8 +1088,8 @@ namespace GigaCoffee.EditorTools
             // 시작 샷: 설정에 저장된 고정 위치 (에디터 씬 뷰에서 잡은 구도)
             var storeShot = Shot("StoreShot", shots, intro.StartFieldOfView, intro.StoreShotPriority);
             storeShot.transform.SetPositionAndRotation(intro.StartPosition, Quaternion.Euler(intro.StartEuler));
-            var kioskShot = Shot("KioskShot", shots, intro.KioskShotFieldOfView, intro.StoreShotPriority - 1);
-            kioskShot.gameObject.AddComponent<ShotFramer>().ConfigureTarget(cam, screen, intro.ScreenMargin, intro.ScreenFrameOffsetY);
+            var kioskShot = Shot("KioskShot", shots, intro.StartFieldOfView, intro.StoreShotPriority - 1); // 화각은 ShotFramer가 맞춘다
+            kioskShot.gameObject.AddComponent<ShotFramer>().ConfigureTarget(cam, screen, intro.ScreenMargin, intro.ScreenFrameOffsetY, intro.KioskShotDistance);
 
             var director = new GameObject("KioskIntro");
             var iframe = director.AddComponent<ScreenIframe>();
@@ -1114,8 +1114,8 @@ namespace GigaCoffee.EditorTools
             for (int i = 0; i < deviceNames.Length; i++)
             {
                 devices[i] = allColliders.First(c => c.name == deviceNames[i]);
-                deviceShots[i] = Shot($"{deviceNames[i]}Shot", shots, intro.DeviceFocusFieldOfView, intro.StoreShotPriority - 1);
-                deviceShots[i].gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, devices[i], intro.DeviceFocusFrameSize, intro.DeviceFocusOffsetY, intro.DeviceFocusPitch);
+                deviceShots[i] = Shot($"{deviceNames[i]}Shot", shots, intro.StartFieldOfView, intro.StoreShotPriority - 1);
+                deviceShots[i].gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, devices[i], kioskShot.transform, intro.DeviceFocusRise, intro.DeviceFocusFrameSize, intro.DeviceFocusOffsetY);
             }
             director.AddComponent<KioskDeviceFocus>().Configure(intro, introDirector, brain, cam, focusDof, devices, deviceShots);
         }

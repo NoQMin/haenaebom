@@ -16,6 +16,7 @@ MonoBehaviour:
   startEuler: {x: 20.83, y: 347.22, z: 0}
   startFieldOfView: 60
   startDelay: 1.2
+  screenLoadTimeout: 15
   blend:
     Style: 1
     Time: 2.5
@@ -25,16 +26,28 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  kioskShotFieldOfView: 30
+  kioskShotDistance: 1.86
   screenMargin: 0.8
   screenFrameOffsetY: -0.09
   storeShotPriority: 10
+  deviceFocusRise: 0.8
+  deviceFocusFrameSize: {x: 1.1, y: 0.8}
+  deviceFocusOffsetY: -0.05
+  deviceFocusBlend:
+    Style: 1
+    Time: 1
+    CustomCurve:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
   dofStartDistance: 8
   dofFullDistance: 3
   dofBlurStartOffset: 0.2
   dofBlurFalloff: 1.5
   dofMaxRadius: 1.5
   screenUrl: https://haenaebom.vercel.app
-  screenCssWidth: 400
+  screenCssWidth: 1080
   screenFadeSeconds: 0.6
   screenCornerRadius: 0
