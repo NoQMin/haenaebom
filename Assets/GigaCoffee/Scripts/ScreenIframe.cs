@@ -32,20 +32,41 @@ namespace GigaCoffee
         }
 
         /// <summary>
-        /// iframe을 만들어 url을 띄우고 서서히 나타나게 한다.
+        /// iframe을 만들어 url을 안 보이게 미리 로드한다. 화면 위치는 이때부터 계속 따라간다.
         /// cssWidth: 페이지가 배치될 iframe 가로 크기(CSS px). 세로는 화면 비율로 정한다.
         /// </summary>
-        public void Show(string url, float cssWidth, float fadeSeconds, float cornerRadius)
+        public void Load(string url, float cssWidth, float cornerRadius)
         {
             float cssHeight = cssWidth * surface.Size.y / surface.Size.x;
             shown = true;
             visible = true;
 #if UNITY_WEBGL && !UNITY_EDITOR
-            GigaIframe_Show(url, cssWidth, cssHeight, fadeSeconds, cornerRadius);
+            GigaIframe_Load(url, cssWidth, cssHeight, cornerRadius);
 #else
-            Debug.Log($"[ScreenIframe] 웹 빌드에서 '{url}' 을(를) 키오스크 화면에 띄웁니다. ({cssWidth}x{cssHeight}px, 에디터에서는 표시 안 함)");
+            Debug.Log($"[ScreenIframe] 웹 빌드에서 '{url}' 을(를) 키오스크 화면에 미리 로드합니다. ({cssWidth}x{cssHeight}px, 에디터에서는 표시 안 함)");
 #endif
             UpdateQuad();
+        }
+
+        /// <summary>Load 한 페이지가 다 로드되었는지. (에디터에서는 바로 true)</summary>
+        public bool IsLoaded
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return GigaIframe_IsLoaded() != 0;
+#else
+                return shown;
+#endif
+            }
+        }
+
+        /// <summary>미리 로드한 iframe을 서서히 나타나게 하고 터치를 받게 한다.</summary>
+        public void Reveal(float fadeSeconds)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            GigaIframe_Reveal(fadeSeconds);
+#endif
         }
 
         /// <summary>iframe을 없앤다.</summary>
@@ -97,7 +118,9 @@ namespace GigaCoffee
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         // Plugins/WebGL/ScreenIframe.jslib
-        [DllImport("__Internal")] private static extern void GigaIframe_Show(string url, float cssWidth, float cssHeight, float fadeSeconds, float cornerRadius);
+        [DllImport("__Internal")] private static extern void GigaIframe_Load(string url, float cssWidth, float cssHeight, float cornerRadius);
+        [DllImport("__Internal")] private static extern int GigaIframe_IsLoaded();
+        [DllImport("__Internal")] private static extern void GigaIframe_Reveal(float fadeSeconds);
         [DllImport("__Internal")] private static extern void GigaIframe_SetQuad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3);
         [DllImport("__Internal")] private static extern void GigaIframe_SetVisible(int visible);
         [DllImport("__Internal")] private static extern void GigaIframe_Hide();

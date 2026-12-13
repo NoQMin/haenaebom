@@ -7,7 +7,7 @@ namespace GigaCoffee
 {
     /// <summary>
     /// 카메라가 키오스크 화면에 가까워질수록 배경을 흐리게 하는 피사계 심도(DOF).
-    /// 초점은 언제나 키오스크 화면이고, 화면보다 조금 뒤부터 흐려진다 (가우시안: 웹/모바일에서 가벼움).
+    /// 초점은 키오스크 화면(결제 부품을 보고 있을 땐 그 부품)이고, 그보다 조금 뒤부터 흐려진다 (가우시안: 웹/모바일에서 가벼움).
     /// 카메라와 화면 거리가 멀면 효과 0, 가까우면 1로 볼륨 가중치를 부드럽게 바꾼다.
     /// 시네머신이 카메라를 옮긴 뒤(렌더 직전)에 계산해 한 프레임 늦지 않는다.
     /// </summary>
@@ -20,6 +20,15 @@ namespace GigaCoffee
 
         private Volume volume;
         private DepthOfField dof;
+        private Transform focusOverride;
+        private float focusDistance = -1f;
+        private float focusVelocity;
+
+        /// <summary>
+        /// 초점을 다른 물체로 옮긴다 (null이면 다시 키오스크 화면).
+        /// 초점 거리는 부품 샷 블렌드 시간 동안 부드럽게 따라가 갑자기 흐려지지 않는다.
+        /// </summary>
+        public void SetFocus(Transform target) => focusOverride = target;
 
         /// <summary>빌더에서 참조를 연결할 때 사용.</summary>
         public void Configure(KioskIntroSettings introSettings, Camera output, ScreenSurface target)
@@ -45,12 +54,17 @@ namespace GigaCoffee
         {
             if (cam != outputCamera || dof == null) return;
 
-            float distance = Vector3.Distance(cam.transform.position, focusTarget.transform.position);
+            Transform focus = focusOverride != null ? focusOverride : focusTarget.transform;
+            float target = Vector3.Distance(cam.transform.position, focus.position);
+            focusDistance = focusDistance < 0f
+                ? target
+                : Mathf.SmoothDamp(focusDistance, target, ref focusVelocity, settings.DeviceFocusBlend.BlendTime * 0.5f);
+
             // 멀리(효과 시작 거리) 0 → 가까이(최대 효과 거리) 1, 부드럽게
-            float t = Mathf.InverseLerp(settings.DofStartDistance, settings.DofFullDistance, distance);
+            float t = Mathf.InverseLerp(settings.DofStartDistance, settings.DofFullDistance, focusDistance);
             volume.weight = Mathf.SmoothStep(0f, 1f, t);
 
-            float start = distance + settings.DofBlurStartOffset;
+            float start = focusDistance + settings.DofBlurStartOffset;
             dof.gaussianStart.value = start;
             dof.gaussianEnd.value = start + settings.DofBlurFalloff;
         }

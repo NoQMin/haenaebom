@@ -1,7 +1,8 @@
 // 키오스크 화면 iframe (ScreenIframe.cs 에서 호출).
 // iframe은 고정 CSS 크기로 만들고, 매 프레임 화면 네 모서리에 맞춰 원근 변환(matrix3d)으로 붙인다.
+// 순서: Load(안 보이게 미리 로드) → IsLoaded 확인 → Reveal(서서히 나타남).
 mergeInto(LibraryManager.library, {
-  GigaIframe_Show: function (urlPtr, cssWidth, cssHeight, fadeSeconds, cornerRadius) {
+  GigaIframe_Load: function (urlPtr, cssWidth, cssHeight, cornerRadius) {
     var url = UTF8ToString(urlPtr);
     var frame = document.getElementById('giga-kiosk-screen');
     if (!frame) {
@@ -17,19 +18,34 @@ mergeInto(LibraryManager.library, {
       s.padding = '0';
       s.zIndex = '10';
       s.background = 'transparent';
-      s.opacity = '0';
       s.transformOrigin = '0 0';
       s.willChange = 'transform';
       s.backfaceVisibility = 'hidden';
       document.body.appendChild(frame);
     }
+    // 로드되는 동안은 보이지도, 클릭되지도 않게 둔다.
+    frame.style.opacity = '0';
+    frame.style.pointerEvents = 'none';
     frame.style.width = cssWidth + 'px';
     frame.style.height = cssHeight + 'px';
     frame.style.borderRadius = cornerRadius + 'px';
-    frame.style.transition = 'opacity ' + fadeSeconds + 's ease';
     frame.dataset.w = cssWidth;
     frame.dataset.h = cssHeight;
+    frame.dataset.loaded = '0';
+    frame.onload = function () { frame.dataset.loaded = '1'; };
     frame.src = url;
+  },
+
+  GigaIframe_IsLoaded: function () {
+    var frame = document.getElementById('giga-kiosk-screen');
+    return frame && frame.dataset.loaded === '1' ? 1 : 0;
+  },
+
+  GigaIframe_Reveal: function (fadeSeconds) {
+    var frame = document.getElementById('giga-kiosk-screen');
+    if (!frame) return;
+    frame.style.transition = 'opacity ' + fadeSeconds + 's ease';
+    frame.style.pointerEvents = 'auto';
     requestAnimationFrame(function () { frame.style.opacity = '1'; });
   },
 

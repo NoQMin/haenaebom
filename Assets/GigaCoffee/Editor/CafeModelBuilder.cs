@@ -1094,7 +1094,8 @@ namespace GigaCoffee.EditorTools
             var director = new GameObject("KioskIntro");
             var iframe = director.AddComponent<ScreenIframe>();
             iframe.Configure(screen, cam);
-            director.AddComponent<KioskIntroDirector>().Configure(intro, brain, storeShot, kioskShot, iframe);
+            var introDirector = director.AddComponent<KioskIntroDirector>();
+            introDirector.Configure(intro, brain, storeShot, kioskShot, iframe);
 
             // 키오스크에 다가갈수록 배경 흐림: 전용 전역 볼륨 (기본 후처리 위에 덧씌움, 가중치는 실행 중 거리로 조절)
             var dofVolume = new GameObject("KioskDof", typeof(Volume)).GetComponent<Volume>();
@@ -1102,7 +1103,21 @@ namespace GigaCoffee.EditorTools
             dofVolume.priority = 1f;
             dofVolume.weight = 0f;
             dofVolume.sharedProfile = KioskDofProfile(intro);
-            dofVolume.gameObject.AddComponent<KioskFocusDof>().Configure(intro, cam, screen);
+            var focusDof = dofVolume.gameObject.AddComponent<KioskFocusDof>();
+            focusDof.Configure(intro, cam, screen);
+
+            // 결제 부품을 누르면 다가가는 샷 (부품마다 하나)
+            string[] deviceNames = { CardTerminalName, ReceiptPrinterName, ScannerName };
+            var devices = new Collider[deviceNames.Length];
+            var deviceShots = new CinemachineCamera[deviceNames.Length];
+            var allColliders = store.GetComponentsInChildren<BoxCollider>();
+            for (int i = 0; i < deviceNames.Length; i++)
+            {
+                devices[i] = allColliders.First(c => c.name == deviceNames[i]);
+                deviceShots[i] = Shot($"{deviceNames[i]}Shot", shots, intro.DeviceFocusFieldOfView, intro.StoreShotPriority - 1);
+                deviceShots[i].gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, devices[i], intro.DeviceFocusFrameSize, intro.DeviceFocusOffsetY, intro.DeviceFocusPitch);
+            }
+            director.AddComponent<KioskDeviceFocus>().Configure(intro, introDirector, brain, cam, focusDof, devices, deviceShots);
         }
 
         private static CinemachineCamera Shot(string name, Transform parent, float fieldOfView, int priority)

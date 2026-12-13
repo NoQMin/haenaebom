@@ -8,8 +8,8 @@ using UnityEngine.Events;
 namespace GigaCoffee
 {
     /// <summary>
-    /// 시작 연출: 매장 전체 샷을 잠시 보여 준 뒤 키오스크 화면 샷으로 시네머신 블렌드하고,
-    /// 카메라가 다 도착하면 키오스크 화면 위에 iframe을 띄운다.
+    /// 시작 연출: 시작하자마자 키오스크 화면 iframe을 안 보이게 로드하고, 로드가 끝나면
+    /// 매장 샷에서 키오스크 화면 샷으로 시네머신 블렌드한 뒤, 도착하면 iframe을 나타나게 한다.
     /// </summary>
     public class KioskIntroDirector : MonoBehaviour
     {
@@ -41,14 +41,20 @@ namespace GigaCoffee
             storeShot.Priority = settings.StoreShotPriority;
             kioskShot.Priority = settings.StoreShotPriority - 1;
 
-            yield return new WaitForSeconds(settings.StartDelay);
+            // 화면 페이지를 처음부터 안 보이게 로드해 두고, 로드가 끝나야 카메라를 옮긴다.
+            // (시작 샷은 최소 StartDelay 동안 보여 주고, 로드가 너무 늦으면 ScreenLoadTimeout 뒤에 그냥 옮긴다)
+            screen.Load(settings.ScreenUrl, settings.ScreenCssWidth, settings.ScreenCornerRadius);
+            float started = Time.unscaledTime;
+            while (Time.unscaledTime - started < settings.StartDelay
+                   || (!screen.IsLoaded && Time.unscaledTime - started < settings.ScreenLoadTimeout))
+                yield return null;
 
             // 키오스크 샷 우선순위를 올리면 브레인이 설정된 블렌드로 카메라를 옮긴다.
             kioskShot.Priority = settings.StoreShotPriority + 1;
             yield return null;
             while (brain.IsBlending || !ReferenceEquals(brain.ActiveVirtualCamera, kioskShot)) yield return null;
 
-            screen.Show(settings.ScreenUrl, settings.ScreenCssWidth, settings.ScreenFadeSeconds, settings.ScreenCornerRadius);
+            screen.Reveal(settings.ScreenFadeSeconds);
             onArrived?.Invoke();
             Arrived?.Invoke();
         }

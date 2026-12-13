@@ -18,8 +18,10 @@ namespace GigaCoffee.Data
         [SerializeField] private float startFieldOfView = 60f;
 
         [Header("Camera Move")]
-        [Tooltip("시작 샷을 보여 주는 시간 (초)")]
+        [Tooltip("시작 샷을 최소한 보여 주는 시간 (초). 화면 페이지가 이보다 늦게 로드되면 로드될 때까지 기다린다")]
         [SerializeField] private float startDelay = 1.2f;
+        [Tooltip("화면 페이지 로드를 기다리는 최대 시간 (초). 넘으면 로드와 상관없이 카메라를 옮긴다")]
+        [SerializeField] private float screenLoadTimeout = 15f;
         [Tooltip("시작 샷에서 키오스크 화면 샷으로 넘어가는 시네머신 블렌드 (방식, 시간)")]
         [SerializeField] private CinemachineBlendDefinition blend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 2.5f);
         [Tooltip("키오스크 샷 화각 (세로, 도). 작을수록 망원 느낌")]
@@ -30,6 +32,18 @@ namespace GigaCoffee.Data
         [SerializeField] private float screenFrameOffsetY = -0.09f;
         [Tooltip("매장 샷 우선순위 (키오스크 샷은 시작 연출 때 이보다 1 높아진다)")]
         [SerializeField] private int storeShotPriority = 10;
+
+        [Header("Device Focus (카드 결제기/영수증 출력기/스캐너를 누르면 가까이 보기)")]
+        [Tooltip("부품 샷 화각 (세로, 도)")]
+        [SerializeField] private float deviceFocusFieldOfView = 30f;
+        [Tooltip("부품 샷에 담을 영역 크기 (가로, 세로 미터). 부품 크기와 상관없이 같은 크기로 담아 세 샷이 고르게 보인다")]
+        [SerializeField] private Vector2 deviceFocusFrameSize = new Vector2(0.34f, 0.3f);
+        [Tooltip("부품 샷 중심을 부품에서 화면 위아래로 옮김 (담는 영역 세로 대비 비율, 음수 = 아래). 아래 안내 글자가 보이게 한다")]
+        [SerializeField] private float deviceFocusOffsetY = -0.15f;
+        [Tooltip("부품을 내려다보는 각도 (도, 0 = 정면)")]
+        [SerializeField] private float deviceFocusPitch = 35f;
+        [Tooltip("부품 샷으로 오가는 블렌드 (방식, 시간)")]
+        [SerializeField] private CinemachineBlendDefinition deviceFocusBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 1f);
 
         [Header("Depth Of Field (키오스크에 다가갈수록 배경 흐림)")]
         [Tooltip("카메라-키오스크 화면 거리가 이보다 멀면 흐림 없음 (미터)")]
@@ -57,11 +71,17 @@ namespace GigaCoffee.Data
         public Vector3 StartEuler => startEuler;
         public float StartFieldOfView => startFieldOfView;
         public float StartDelay => startDelay;
+        public float ScreenLoadTimeout => screenLoadTimeout;
         public CinemachineBlendDefinition Blend => blend;
         public float KioskShotFieldOfView => kioskShotFieldOfView;
         public float ScreenMargin => screenMargin;
         public float ScreenFrameOffsetY => screenFrameOffsetY;
         public int StoreShotPriority => storeShotPriority;
+        public float DeviceFocusFieldOfView => deviceFocusFieldOfView;
+        public Vector2 DeviceFocusFrameSize => deviceFocusFrameSize;
+        public float DeviceFocusOffsetY => deviceFocusOffsetY;
+        public float DeviceFocusPitch => deviceFocusPitch;
+        public CinemachineBlendDefinition DeviceFocusBlend => deviceFocusBlend;
         public float DofStartDistance => dofStartDistance;
         public float DofFullDistance => dofFullDistance;
         public float DofBlurStartOffset => dofBlurStartOffset;

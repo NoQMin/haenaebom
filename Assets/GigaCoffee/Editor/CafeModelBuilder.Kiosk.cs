@@ -13,6 +13,11 @@ namespace GigaCoffee.EditorTools
     /// </summary>
     public static partial class CafeModelBuilder
     {
+        // 누를 수 있는 결제 부품 이름 (선반을 만들 때와 시작 연출에서 찾을 때 같이 쓴다)
+        private const string CardTerminalName = "CardTerminal";
+        private const string ReceiptPrinterName = "ReceiptPrinter";
+        private const string ScannerName = "Scanner";
+
         private static void BuildKiosk(Transform root, CafeTheme t, CafeLayout l)
         {
             var k = l.Kiosk;
@@ -109,7 +114,7 @@ namespace GigaCoffee.EditorTools
 
             // 카드 결제기 (한 덩어리): 검은 유리 윗면에 카드를 대고(빨간 불빛 줄), 앞면 틈에 카드를 꽂는다(금속 테).
             Vector3 ct = k.CardTerminalSize;
-            var card = Group("CardTerminal", shelf);
+            var card = Group(CardTerminalName, shelf);
             card.localPosition = new Vector3(xs[0], 0f, itemZ);
             RoundedBox("Body", card, new Vector3(0f, ct.y * 0.5f, 0f), ct, ct.y * 0.3f, k.CornerSegments, m.Glass);
             Box("TapLight", card, new Vector3(0f, ct.y + SurfaceGap, ct.z * 0.35f), new Vector3(ct.x * 0.6f, SurfaceGap * 2f, ct.z * 0.06f), m.Led);
@@ -121,7 +126,7 @@ namespace GigaCoffee.EditorTools
 
             // 영수증 출력기: 흰 몸체, 윗면 검은 틈에서 종이가 앞으로 기울어 나와 있다.
             Vector3 rp = k.ReceiptPrinterSize;
-            var printer = Group("ReceiptPrinter", shelf);
+            var printer = Group(ReceiptPrinterName, shelf);
             printer.localPosition = new Vector3(xs[1], 0f, itemZ);
             RoundedBox("Body", printer, new Vector3(0f, rp.y * 0.5f, 0f), rp, rp.y * 0.3f, k.CornerSegments, m.Body);
             float paperZ = rp.z * 0.1f;
@@ -135,9 +140,14 @@ namespace GigaCoffee.EditorTools
 
             // 바코드 스캐너: 검은 유리 창 + 빨간 스캔 빛
             Vector3 sc = k.ScannerSize;
-            RoundedBox("Scanner", shelf, new Vector3(xs[2], sc.y * 0.5f, itemZ), sc, sc.y * 0.4f, k.CornerSegments, m.Glass);
+            var scanner = RoundedBox(ScannerName, shelf, new Vector3(xs[2], sc.y * 0.5f, itemZ), sc, sc.y * 0.4f, k.CornerSegments, m.Glass);
             Box("ScannerLight", shelf, new Vector3(xs[2], sc.y + SurfaceGap, itemZ),
                 new Vector3(sc.x * 0.7f, SurfaceGap * 2f, sc.z * 0.12f), m.Led);
+
+            // 누르면 카메라가 다가가도록 부품마다 상자 콜라이더 (KioskDeviceFocus가 찾는다)
+            FitBoxCollider(card);
+            FitBoxCollider(printer);
+            FitBoxCollider(scanner.transform);
 
             // 선반 위에 눕힌 안내 글자 (사용자 쪽에서 읽힘)
             string[] labels = { t.KioskCardLabel, t.KioskReceiptLabel, t.KioskScannerLabel };
@@ -147,6 +157,31 @@ namespace GigaCoffee.EditorTools
                     new Vector2(k.ShelfItemSpacing * 0.95f, k.ShelfLabelHeight), labels[i], t.KioskLabelColor, t.Font, FontStyles.Normal);
                 label.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             }
+        }
+
+        /// <summary>물체와 자식들의 메쉬를 모두 감싸는 상자 콜라이더를 물체에 붙인다 (물체 기준 좌표).</summary>
+        private static BoxCollider FitBoxCollider(Transform root)
+        {
+            var bounds = new Bounds();
+            bool any = false;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
+            {
+                Bounds mb = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = new Vector3(
+                        (i & 1) == 0 ? mb.min.x : mb.max.x,
+                        (i & 2) == 0 ? mb.min.y : mb.max.y,
+                        (i & 4) == 0 ? mb.min.z : mb.max.z);
+                    Vector3 local = root.InverseTransformPoint(mf.transform.TransformPoint(corner));
+                    if (any) bounds.Encapsulate(local);
+                    else { bounds = new Bounds(local, Vector3.zero); any = true; }
+                }
+            }
+            var box = root.gameObject.AddComponent<BoxCollider>();
+            box.center = bounds.center;
+            box.size = bounds.size;
+            return box;
         }
 
         /// <summary>화면 머리 (흰 테두리 + 검은 유리, 화면 자리(iframe용 모서리), 카메라, 양쪽 스피커) + 빨간 상단 캡 (흰 로고, 안내 문구).</summary>
