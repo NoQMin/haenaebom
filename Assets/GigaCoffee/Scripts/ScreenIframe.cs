@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -9,6 +10,7 @@ namespace GigaCoffee
     /// 카메라가 그리기 직전마다 화면 네 모서리를 투영해 iframe을 원근 변환으로 맞추므로,
     /// 카메라가 움직이거나 창 크기가 바뀌어도 한 프레임 늦지 않고 화면에 딱 붙어 있다.
     /// 화면이 카메라 뒤로 가면 숨긴다. 에디터나 다른 플랫폼에서는 아무것도 띄우지 않는다.
+    /// iframe 페이지가 보낸 'haenaebom:' 메시지는 MessageReceived(종류, 내용)로 알린다.
     /// </summary>
     public class ScreenIframe : MonoBehaviour
     {
@@ -23,6 +25,17 @@ namespace GigaCoffee
         private readonly Vector2[] quad = new Vector2[4];
         private bool shown;
         private bool visible = true;
+
+        // iframe 페이지가 보낸 메시지 (jslib가 JSON으로 넘긴다)
+        [Serializable]
+        private struct IframeMessage
+        {
+            public string type;
+            public string payload;
+        }
+
+        /// <summary>iframe 페이지가 보낸 메시지. (종류 예: "haenaebom:orderComplete", 내용: JSON 문자열)</summary>
+        public event Action<string, string> MessageReceived;
 
         /// <summary>빌더에서 참조를 연결할 때 사용.</summary>
         public void Configure(ScreenSurface screenSurface, Camera output)
@@ -42,10 +55,48 @@ namespace GigaCoffee
             visible = true;
 #if UNITY_WEBGL && !UNITY_EDITOR
             GigaIframe_Load(url, cssWidth, cssHeight, cornerRadius);
+            GigaIframe_Listen(gameObject.name, nameof(OnIframeMessage));
 #else
             Debug.Log($"[ScreenIframe] 웹 빌드에서 '{url}' 을(를) 키오스크 화면에 미리 로드합니다. ({cssWidth}x{cssHeight}px, 에디터에서는 표시 안 함)");
 #endif
             UpdateQuad();
+        }
+
+        /// <summary>jslib가 SendMessage로 부른다. json: { "type": "...", "payload": "..." }</summary>
+        private void OnIframeMessage(string json)
+        {
+            IframeMessage message;
+            try
+            {
+                message = JsonUtility.FromJson<IframeMessage>(json);
+            }
+            catch (ArgumentException)
+            {
+                Debug.LogWarning($"[ScreenIframe] 읽을 수 없는 iframe 메시지: {json}");
+                return;
+            }
+            MessageReceived?.Invoke(message.type, message.payload);
+        }
+
+        /// <summary>iframe 페이지에 메시지를 보낸다. payloadJson: JSON 문자열. (에디터에서는 로그만)</summary>
+        public void Post(string type, string payloadJson)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            GigaIframe_Post(type, payloadJson);
+#else
+            Debug.Log($"[ScreenIframe] iframe에 보낼 메시지: {type} {payloadJson} (에디터에서는 보내지 않음)");
+#endif
+        }
+
+        /// <summary>
+        /// 키보드/마우스 초점을 iframe에서 Unity 캔버스로 가져온다.
+        /// iframe 안을 누른 직후 3D 장면을 눌러야 할 때, 첫 클릭이 사라지지 않게 한다.
+        /// </summary>
+        public void FocusCanvas()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            GigaIframe_FocusCanvas();
+#endif
         }
 
         /// <summary>Load 한 페이지가 다 로드되었는지. (에디터에서는 바로 true)</summary>
@@ -119,6 +170,9 @@ namespace GigaCoffee
 #if UNITY_WEBGL && !UNITY_EDITOR
         // Plugins/WebGL/ScreenIframe.jslib
         [DllImport("__Internal")] private static extern void GigaIframe_Load(string url, float cssWidth, float cssHeight, float cornerRadius);
+        [DllImport("__Internal")] private static extern void GigaIframe_Listen(string gameObjectName, string methodName);
+        [DllImport("__Internal")] private static extern void GigaIframe_Post(string type, string payloadJson);
+        [DllImport("__Internal")] private static extern void GigaIframe_FocusCanvas();
         [DllImport("__Internal")] private static extern int GigaIframe_IsLoaded();
         [DllImport("__Internal")] private static extern void GigaIframe_Reveal(float fadeSeconds);
         [DllImport("__Internal")] private static extern void GigaIframe_SetQuad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3);

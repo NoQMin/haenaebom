@@ -1117,7 +1117,13 @@ namespace GigaCoffee.EditorTools
                 deviceShots[i] = Shot($"{deviceNames[i]}Shot", shots, intro.StartFieldOfView, intro.StoreShotPriority - 1);
                 deviceShots[i].gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, devices[i], kioskShot.transform, intro.DeviceFocusRise, intro.DeviceFocusFrameSize, intro.DeviceFocusOffsetY);
             }
-            director.AddComponent<KioskDeviceFocus>().Configure(intro, introDirector, brain, cam, focusDof, devices, deviceShots);
+            // 웹 앱이 부품을 가리킬 때 쓰는 이름 (KioskBridge "haenaebom:focusDevice"의 device 값)
+            string[] deviceKeys = { "card", "receipt", "scanner" };
+            var deviceFocus = director.AddComponent<KioskDeviceFocus>();
+            deviceFocus.Configure(intro, introDirector, brain, cam, focusDof, devices, deviceShots, deviceKeys);
+
+            // 키오스크 화면 웹 앱이 보내는 메시지를 받는 다리
+            director.AddComponent<KioskBridge>().Configure(iframe, deviceFocus);
         }
 
         private static CinemachineCamera Shot(string name, Transform parent, float fieldOfView, int priority)

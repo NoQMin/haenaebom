@@ -22,13 +22,18 @@ namespace GigaCoffee
         [Tooltip("누를 수 있는 부품 (devices[i]를 누르면 deviceShots[i]로 간다)")]
         [SerializeField] private Collider[] devices;
         [SerializeField] private CinemachineCamera[] deviceShots;
+        [Tooltip("웹 페이지가 부품을 가리킬 때 쓰는 이름 (devices[i]의 이름이 deviceKeys[i])")]
+        [SerializeField] private string[] deviceKeys;
+
+        /// <summary>사용자가 부품을 눌렀을 때 (부품 이름, 카메라를 옮긴 뒤에 알린다).</summary>
+        public event System.Action<string> DevicePressed;
 
         private bool ready;
         private int focused = -1;
 
         /// <summary>빌더에서 참조를 연결할 때 사용.</summary>
         public void Configure(KioskIntroSettings introSettings, KioskIntroDirector introDirector, CinemachineBrain cameraBrain,
-            Camera output, KioskFocusDof dof, Collider[] deviceColliders, CinemachineCamera[] shots)
+            Camera output, KioskFocusDof dof, Collider[] deviceColliders, CinemachineCamera[] shots, string[] keys)
         {
             settings = introSettings;
             director = introDirector;
@@ -37,6 +42,7 @@ namespace GigaCoffee
             focusDof = dof;
             devices = deviceColliders;
             deviceShots = shots;
+            deviceKeys = keys;
         }
 
         private void OnEnable() => director.Arrived += OnArrived;
@@ -62,6 +68,7 @@ namespace GigaCoffee
 
             int hit = HitDevice(pointer.position.ReadValue());
             Focus(hit == focused ? -1 : hit);
+            if (hit >= 0) DevicePressed?.Invoke(deviceKeys[hit]);
         }
 
         /// <summary>누른 곳에 있는 부품 번호. 부품이 아니면 -1.</summary>
@@ -70,6 +77,24 @@ namespace GigaCoffee
             Ray ray = outputCamera.ScreenPointToRay(screenPosition);
             if (!Physics.Raycast(ray, out RaycastHit hit)) return -1;
             return System.Array.IndexOf(devices, hit.collider);
+        }
+
+        /// <summary>
+        /// 이름으로 부품 샷으로 간다 (웹 페이지 안내용). 빈 문자열이나 "none"이면 키오스크 화면 샷으로 돌아간다.
+        /// 카메라가 아직 키오스크 화면에 도착하지 않았거나 모르는 이름이면 false.
+        /// </summary>
+        public bool FocusDevice(string key)
+        {
+            if (!ready) return false;
+            if (string.IsNullOrEmpty(key) || key == "none")
+            {
+                Focus(-1);
+                return true;
+            }
+            int index = System.Array.IndexOf(deviceKeys, key);
+            if (index < 0) return false;
+            Focus(index);
+            return true;
         }
 
         /// <summary>index 부품 샷으로 간다. -1이면 키오스크 화면 샷으로 돌아간다.</summary>

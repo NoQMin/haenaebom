@@ -33,7 +33,52 @@ mergeInto(LibraryManager.library, {
     frame.dataset.h = cssHeight;
     frame.dataset.loaded = '0';
     frame.onload = function () { frame.dataset.loaded = '1'; };
+    // 마우스가 iframe 밖(3D 장면)으로 나오면 초점을 캔버스로 돌려, 장면을 누른 첫 클릭이 Unity에 바로 들어가게 한다.
+    var canvas = Module['canvas'] || document.querySelector('canvas');
+    if (canvas && !canvas.dataset.gigaFocus) {
+      canvas.dataset.gigaFocus = '1';
+      canvas.addEventListener('pointermove', function () {
+        if (document.activeElement === document.getElementById('giga-kiosk-screen')) canvas.focus();
+      });
+    }
     frame.src = url;
+  },
+
+  // iframe 페이지가 window.parent.postMessage로 보낸 메시지를 Unity의 gameObject.method(json)로 넘긴다.
+  // 우리 iframe에서, iframe 주소와 같은 출처에서 온 'haenaebom:' 메시지만 받는다.
+  // 넘기는 json: { "type": "haenaebom:...", "payload": "<문자열>" }
+  GigaIframe_Listen: function (gameObjectPtr, methodPtr) {
+    var target = UTF8ToString(gameObjectPtr);
+    var method = UTF8ToString(methodPtr);
+    if (window.gigaIframeListener) window.removeEventListener('message', window.gigaIframeListener);
+    window.gigaIframeListener = function (e) {
+      var frame = document.getElementById('giga-kiosk-screen');
+      if (!frame || e.source !== frame.contentWindow) return;
+      var origin;
+      try { origin = new URL(frame.src).origin; } catch (err) { return; }
+      if (e.origin !== origin) return;
+      var d = e.data;
+      if (!d || typeof d.type !== 'string' || d.type.indexOf('haenaebom:') !== 0) return;
+      var payload = typeof d.payload === 'string' ? d.payload : (d.payload == null ? '' : JSON.stringify(d.payload));
+      SendMessage(target, method, JSON.stringify({ type: d.type, payload: payload }));
+    };
+    window.addEventListener('message', window.gigaIframeListener);
+  },
+
+  // Unity가 iframe 페이지에 메시지를 보낸다: { type, payload(JSON 문자열) }. 받는 쪽은 iframe 주소의 출처로만 정한다.
+  GigaIframe_Post: function (typePtr, payloadPtr) {
+    var frame = document.getElementById('giga-kiosk-screen');
+    if (!frame || !frame.contentWindow) return;
+    var origin;
+    try { origin = new URL(frame.src).origin; } catch (err) { return; }
+    frame.contentWindow.postMessage({ type: UTF8ToString(typePtr), payload: UTF8ToString(payloadPtr) }, origin);
+  },
+
+  // Unity 캔버스로 키보드/마우스 초점을 가져온다. iframe 안을 누른 뒤에는 초점이 iframe에 있어서
+  // Unity가 다음 클릭 한 번을 놓친다. (3D 부품을 눌러야 할 때 부른다)
+  GigaIframe_FocusCanvas: function () {
+    var canvas = Module['canvas'] || document.querySelector('canvas');
+    if (canvas) canvas.focus();
   },
 
   GigaIframe_IsLoaded: function () {
@@ -91,5 +136,9 @@ mergeInto(LibraryManager.library, {
   GigaIframe_Hide: function () {
     var frame = document.getElementById('giga-kiosk-screen');
     if (frame) frame.parentNode.removeChild(frame);
+    if (window.gigaIframeListener) {
+      window.removeEventListener('message', window.gigaIframeListener);
+      window.gigaIframeListener = null;
+    }
   }
 });
