@@ -46,12 +46,60 @@ namespace GigaCoffee.Data
         [Header("Receipt (미션 성공 후 영수증 인쇄)")]
         [Tooltip("영수증이 출력기에서 끝까지 나오는 시간 (초)")]
         [SerializeField] private float receiptPrintSeconds = 2.5f;
-        [Tooltip("다 나온 영수증을 보여 준 뒤 키오스크 화면으로 돌아가기까지 (초)")]
-        [SerializeField] private float receiptHoldSeconds = 3f;
+        [Tooltip("영수증을 종이 길이의 이 비율만큼 끌어 올리면 뽑은 것으로 본다")]
+        [SerializeField, Range(0.05f, 1f)] private float receiptTakeFraction = 0.35f;
+        [Tooltip("다 뽑은 영수증이 출력기 틈에서 완전히 빠져나와 공중에 멈추기까지 (초)")]
+        [SerializeField] private float receiptTakeSeconds = 0.3f;
+        [Tooltip("공중에 잠깐 멈춰 있는 시간 (초)")]
+        [SerializeField] private float receiptHangSeconds = 0.3f;
+        [Tooltip("공중에서 사용자 쪽으로 당겨져 화면 밖으로 사라지는 시간 (초). 그다음 카메라가 키오스크 화면으로 돌아간다")]
+        [SerializeField] private float receiptToPlayerSeconds = 0.45f;
+        [Tooltip("사용자 쪽으로 당길 때 카메라보다 이만큼(미터) 아래를 겨눈다. 손으로 받아 내리는 느낌")]
+        [SerializeField] private float receiptToPlayerDrop = 0.35f;
+        [Tooltip("덜 뽑고 손을 떼면 종이가 출력기 쪽으로 돌아가는 시간 (초)")]
+        [SerializeField] private float receiptReturnSeconds = 0.2f;
         [Tooltip("영수증 샷에 담을 영역 크기 (가로, 세로 미터)")]
         [SerializeField] private Vector2 receiptShotFrameSize = new Vector2(0.4f, 0.3f);
         [Tooltip("영수증 샷 중심을 위아래로 옮김 (담는 영역 세로 대비 비율, 음수 = 아래)")]
         [SerializeField] private float receiptShotOffsetY = 0.1f;
+
+        [Header("Payment Minigame (카드 꽂기 / 바코드 대기 연습)")]
+        [Tooltip("끌고 있는 카드/휴대폰이 투입구·스캐너에서 이 거리(미터) 안에 들어오면 알아서 맞춰 넣는다. 넉넉할수록 쉽다")]
+        [SerializeField] private float paymentSnapDistance = 0.07f;
+        [Tooltip("카드가 처음 놓이는 자리: 투입구 앞 맞춤 자리에서 얼마나 떨어져 있는지 (카드 결제기 로컬, 오른쪽/위/앞(-))")]
+        [SerializeField] private Vector3 paymentCardHomeOffset = new Vector3(0f, 0.05f, -0.09f);
+        [Tooltip("휴대폰이 처음 놓이는 자리: 스캐너 위 맞춤 자리에서 얼마나 떨어져 있는지 (스캐너 로컬)")]
+        [SerializeField] private Vector3 paymentPhoneHomeOffset = new Vector3(0f, 0.02f, -0.17f);
+        [Tooltip("휴대폰이 처음 놓일 때 화면이 위를 보도록 뒤로 젖히는 각도 (도, 선반 기준). 위에서 보는 카메라가 바코드를 잘 보게")]
+        [SerializeField] private float paymentPhoneHomeTilt = 65f;
+        [Tooltip("카드가 처음에 맞는 방향(칩이 투입구 쪽)에서 90도씩 몇 칸 돌아가 나오는지. 1 = 옆으로 누운 채")]
+        [SerializeField] private int paymentCardStartTurns = 1;
+        [Tooltip("휴대폰이 처음에 맞는 방향(화면이 스캐너 쪽)에서 180도씩 몇 칸 돌아가 나오는지. 1 = 화면이 사용자 쪽")]
+        [SerializeField] private int paymentPhoneStartTurns = 1;
+        [Tooltip("카드 돌리기: 카드 가운데에서 이 거리(화면 높이 비율) 안쪽 손가락 움직임은 무시 (각도가 튀지 않게)")]
+        [SerializeField] private float paymentTwistDeadZone = 0.03f;
+        [Tooltip("휴대폰 뒤집기: 화면 높이만큼 쓸었을 때 도는 각도 (도). 클수록 조금만 쓸어도 뒤집힌다")]
+        [SerializeField] private float paymentFlipDegreesPerScreen = 600f;
+        [Tooltip("돌리다 손을 떼면 가까운 칸으로 맞춰지는 시간 (초)")]
+        [SerializeField] private float paymentTurnSettleSeconds = 0.2f;
+        [Tooltip("맞춤 자리로 붙는 시간 (초)")]
+        [SerializeField] private float paymentSnapSeconds = 0.25f;
+        [Tooltip("카드가 투입구로 들어가거나 휴대폰이 스캐너 위로 내려가는 시간 (초)")]
+        [SerializeField] private float paymentFinishSeconds = 0.6f;
+        [Tooltip("다 넣은 뒤 결제 중으로 기다리는 시간 (초). 이동안 스캐너 불빛이 깜빡인다")]
+        [SerializeField] private float paymentHoldSeconds = 1f;
+        [Tooltip("놓쳤을 때 처음 자리로 돌아가는 시간 (초)")]
+        [SerializeField] private float paymentReturnSeconds = 0.3f;
+        [Tooltip("스캐너 불빛 깜빡임 간격 (초)")]
+        [SerializeField] private float paymentFlashInterval = 0.12f;
+
+        [Header("Action Hint (할 동작 안내: 반투명 유령 물건)")]
+        [Tooltip("유령이 스르르 나타나고 사라지는 시간 (초)")]
+        [SerializeField] private float hintFadeSeconds = 0.3f;
+        [Tooltip("유령 물건이 시작 자세에서 끝 자세로 움직이는 시간 (초)")]
+        [SerializeField] private float hintMoveSeconds = 1.2f;
+        [Tooltip("사라진 뒤 다시 나타나기까지 쉬는 시간 (초)")]
+        [SerializeField] private float hintPauseSeconds = 0.4f;
 
         [Header("Depth Of Field (키오스크에 다가갈수록 배경 흐림)")]
         [Tooltip("카메라-키오스크 화면 거리가 이보다 멀면 흐림 없음 (미터)")]
@@ -90,9 +138,31 @@ namespace GigaCoffee.Data
         public float DeviceFocusRise => deviceFocusRise;
         public CinemachineBlendDefinition DeviceFocusBlend => deviceFocusBlend;
         public float ReceiptPrintSeconds => receiptPrintSeconds;
-        public float ReceiptHoldSeconds => receiptHoldSeconds;
+        public float ReceiptTakeFraction => receiptTakeFraction;
+        public float ReceiptTakeSeconds => receiptTakeSeconds;
+        public float ReceiptHangSeconds => receiptHangSeconds;
+        public float ReceiptToPlayerSeconds => receiptToPlayerSeconds;
+        public float ReceiptToPlayerDrop => receiptToPlayerDrop;
+        public float ReceiptReturnSeconds => receiptReturnSeconds;
         public Vector2 ReceiptShotFrameSize => receiptShotFrameSize;
         public float ReceiptShotOffsetY => receiptShotOffsetY;
+        public float PaymentSnapDistance => paymentSnapDistance;
+        public Vector3 PaymentCardHomeOffset => paymentCardHomeOffset;
+        public Vector3 PaymentPhoneHomeOffset => paymentPhoneHomeOffset;
+        public float PaymentPhoneHomeTilt => paymentPhoneHomeTilt;
+        public int PaymentCardStartTurns => paymentCardStartTurns;
+        public int PaymentPhoneStartTurns => paymentPhoneStartTurns;
+        public float PaymentTwistDeadZone => paymentTwistDeadZone;
+        public float PaymentFlipDegreesPerScreen => paymentFlipDegreesPerScreen;
+        public float PaymentTurnSettleSeconds => paymentTurnSettleSeconds;
+        public float PaymentSnapSeconds => paymentSnapSeconds;
+        public float PaymentFinishSeconds => paymentFinishSeconds;
+        public float PaymentHoldSeconds => paymentHoldSeconds;
+        public float PaymentReturnSeconds => paymentReturnSeconds;
+        public float PaymentFlashInterval => paymentFlashInterval;
+        public float HintFadeSeconds => hintFadeSeconds;
+        public float HintMoveSeconds => hintMoveSeconds;
+        public float HintPauseSeconds => hintPauseSeconds;
         public float DofStartDistance => dofStartDistance;
         public float DofFullDistance => dofFullDistance;
         public float DofBlurStartOffset => dofBlurStartOffset;

@@ -40,10 +40,16 @@ MonoBehaviour:
   kioskSpeakerColor: {r: 0.22745098, g: 0.23137255, b: 0.24705882, a: 1}
   kioskLabelColor: {r: 1, g: 1, b: 1, a: 1}
   receiptPaperColor: {r: 0.96862745, g: 0.9607843, b: 0.93333334, a: 1}
+  paymentCardColor: {r: 0.1764706, g: 0.42352942, b: 0.7882353, a: 1}
+  paymentCardChipColor: {r: 0.8509804, g: 0.70980394, b: 0.35686275, a: 1}
+  phoneBodyColor: {r: 0.10980392, g: 0.11372549, b: 0.12941177, a: 1}
+  phoneScreenColor: {r: 1, g: 1, b: 1, a: 1}
+  receiptTextColor: {r: 0.16862746, g: 0.12941177, b: 0.09803922, a: 1}
   kioskCapText: "\uC5EC\uAE30\uC11C \uC8FC\uBB38"
   kioskCardLabel: "\uCE74\uB4DC"
   kioskScannerLabel: "\uBC14\uCF54\uB4DC"
   kioskReceiptLabel: "\uC601\uC218\uC99D"
+  receiptNumberFormat: "<size=75%><align=left><b>\uD574\uB0B4\uBD04 \uCE74\uD398</b></align><line-height=0>\n</line-height><align=right><color=#6B5D52>\uC5F0\uC2B5 \uC601\uC218\uC99D</color></align></size>\n<size=75%><color=#C9BBA8>- - - - - - - - - - - - - - - - - -</color></size>\n<size=90%><b><color=#6B5D52>\uC8FC\uBB38\uBC88\uD638</color></b></size>\n<size=420%><b><cspace=-0.05em>{0}\uBC88</cspace></b></size>\n<size=82%><color=#6B5D52>\uC2E4\uC81C \uCE74\uD398\uC5D0\uC11C\uB294 \uC774 \uBC88\uD638\uAC00 \uBD88\uB9AC\uBA74\n\uC74C\uB8CC\uB97C \uBC1B\uC73C\uB7EC \uAC00\uC694.</color></size>"
   sidewalkColor: {r: 0.7254902, g: 0.7058824, b: 0.6745098, a: 1}
   neighborLeftColor: {r: 0.5411765, g: 0.29411766, b: 0.22745098, a: 1}
   neighborRightColor: {r: 0.8117647, g: 0.7921569, b: 0.7607843, a: 1}

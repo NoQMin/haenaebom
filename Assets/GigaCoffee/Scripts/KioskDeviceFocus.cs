@@ -25,8 +25,8 @@ namespace GigaCoffee
         [Tooltip("웹 페이지가 부품을 가리킬 때 쓰는 이름 (devices[i]의 이름이 deviceKeys[i])")]
         [SerializeField] private string[] deviceKeys;
 
-        /// <summary>사용자가 부품을 눌렀을 때 (부품 이름, 카메라를 옮긴 뒤에 알린다).</summary>
-        public event System.Action<string> DevicePressed;
+        /// <summary>부품을 눌러 카메라를 옮기는 기능을 켜고 끈다. (결제 미니게임 중에는 끈다)</summary>
+        public bool ClicksEnabled { get; set; } = true;
 
         private bool ready;
         private int focused = -1;
@@ -62,13 +62,12 @@ namespace GigaCoffee
 
         private void Update()
         {
-            if (!ready) return;
+            if (!ready || !ClicksEnabled) return;
             var pointer = Pointer.current;
             if (pointer == null || !pointer.press.wasPressedThisFrame) return;
 
             int hit = HitDevice(pointer.position.ReadValue());
             Focus(hit == focused ? -1 : hit);
-            if (hit >= 0) DevicePressed?.Invoke(deviceKeys[hit]);
         }
 
         /// <summary>누른 곳에 있는 부품 번호. 부품이 아니면 -1.</summary>

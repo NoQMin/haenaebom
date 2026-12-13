@@ -631,12 +631,13 @@ namespace GigaCoffee.EditorTools
         /// key가 같으면 같은 텍스처/재질을 쓴다 (같은 모양을 여러 곳에 붙일 때).
         /// </summary>
         private static GameObject DetailDecal(string name, Transform parent, Vector3 center, Vector2 size,
-            IReadOnlyList<PanelDetailBaker.Shape> shapes, float texelsPerMeter, float bevel, float bumpScale, string key)
+            IReadOnlyList<PanelDetailBaker.Shape> shapes, float texelsPerMeter, float bevel, float bumpScale, string key,
+            Color? emission = null)
         {
             if (!MaterialCache.ContainsKey(key))
             {
                 var (albedo, normal, mask) = PanelDetailBaker.Bake(TextureFolder, key, size, shapes, texelsPerMeter, bevel);
-                CutoutReliefMaterial(key, Color.white, 1f, albedo, normal, bumpScale, null, mask);
+                CutoutReliefMaterial(key, Color.white, 1f, albedo, normal, bumpScale, emission, mask);
             }
             var quad = Prepare(GameObject.CreatePrimitive(PrimitiveType.Quad), name, parent, center, new Vector3(size.x, size.y, 1f), MaterialCache[key]);
             quad.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
@@ -1128,12 +1129,66 @@ namespace GigaCoffee.EditorTools
             var receiptShot = Shot("ReceiptShot", shots, intro.StartFieldOfView, intro.StoreShotPriority - 1);
             receiptShot.gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, printerCollider, kioskShot.transform,
                 intro.DeviceFocusRise, intro.ReceiptShotFrameSize, intro.ReceiptShotOffsetY);
+            var theme = LoadOrCreate<CafeTheme>(ThemePath);
+            var kiosk = l.Kiosk;
             var printer = director.AddComponent<ReceiptPrinter>();
-            printer.Configure(intro, LoadOrCreate<CafeTheme>(ThemePath), paper, paper.Find(ReceiptTextName).GetComponent<TMP_Text>(),
-                l.Kiosk.ReceiptPaperSize.y, receiptShot, focusDof);
+            float paperLength = kiosk.ReceiptPaperSize.y;
+            var receiptHint = Hint(director, intro, paper);
+            printer.Configure(intro, theme, cam, paper, paper.GetComponent<Collider>(),
+                paper.Find(ReceiptTextName).GetComponent<TMP_Text>(), paperLength, receiptShot, focusDof, deviceFocus,
+                receiptHint);
+
+            // 결제 연습 미니게임: 체크카드를 끌어 투입구에 꽂기 / 휴대폰 바코드를 스캐너에 대기
+            var terminal = devices[System.Array.IndexOf(deviceNames, CardTerminalName)].transform;
+            var scanner = devices[System.Array.IndexOf(deviceNames, ScannerName)].transform;
+            var shelf = terminal.parent;
+
+            Vector3 cardSize = kiosk.PaymentCardSize;
+            var cardModel = terminal.Find(PaymentCardName);
+            Vector3 cardSnap = terminal.Find("Slot").localPosition + Vector3.back * (cardSize.z * 0.5f + SurfaceGap);
+            var cardHome = new Pose(cardSnap + intro.PaymentCardHomeOffset, Quaternion.identity);
+            var cardHint = Hint(director, intro, cardModel);
+            var cardItem = director.AddComponent<PaymentItem>();
+            cardItem.Configure(intro, cam, cardModel, cardModel.GetComponent<Collider>(),
+                cardHome,
+                new Pose(cardSnap, Quaternion.identity),
+                new Pose(cardSnap + Vector3.forward * cardSize.z * 0.6f, Quaternion.identity), // 길이의 60%가 들어간다
+                terminal.Find("TapLight").GetComponent<Renderer>(),
+                PaymentItem.TurnMode.Twist, Vector3.up, 90f, intro.PaymentCardStartTurns, // 카드 면 위에서 돌려 칩을 투입구 쪽(+z)으로
+                cardHint);
+
+            Vector3 phoneSize = kiosk.PhoneSize;
+            var phoneModel = scanner.Find(PaymentPhoneName);
+            float scannerTop = scanner.GetComponent<MeshFilter>().sharedMesh.bounds.max.y;
+            // 긴 축(y)으로 뒤집은 자세가 맞는 방향: 화면(-z)이 아래(스캐너 창)를, 윗끝이 키오스크 쪽(+z)을 본다
+            var flip = Quaternion.AngleAxis(180f, Vector3.up);
+            var phoneDown = Quaternion.Euler(90f, 0f, 0f) * flip;
+            Vector3 phoneFinish = new Vector3(0f, scannerTop + phoneSize.z * 0.5f + SurfaceGap * 2f, 0f);
+            Vector3 phoneSnap = phoneFinish + Vector3.up * phoneSize.y * 0.3f;
+            var phoneHome = new Pose(phoneSnap + intro.PaymentPhoneHomeOffset, Quaternion.Euler(intro.PaymentPhoneHomeTilt, 0f, 0f) * flip);
+            var phoneHint = Hint(director, intro, phoneModel);
+            var phoneItem = director.AddComponent<PaymentItem>();
+            phoneItem.Configure(intro, cam, phoneModel, phoneModel.GetComponent<Collider>(),
+                phoneHome,
+                new Pose(phoneSnap, phoneDown),
+                new Pose(phoneFinish, phoneDown),
+                shelf.Find("ScannerLight").GetComponent<Renderer>(),
+                PaymentItem.TurnMode.Flip, Vector3.up, 180f, intro.PaymentPhoneStartTurns, // 처음엔 화면이 사용자 쪽: 뒤집어야 한다
+                phoneHint);
+
+            var minigame = director.AddComponent<PaymentMinigame>();
+            minigame.Configure(deviceFocus, cardItem, phoneItem);
 
             // 키오스크 화면 웹 앱이 보내는 메시지를 받는 다리
-            director.AddComponent<KioskBridge>().Configure(iframe, deviceFocus, printer);
+            director.AddComponent<KioskBridge>().Configure(iframe, deviceFocus, minigame, printer);
+        }
+
+        /// <summary>물건(model)의 유령 복제(키오스크 빌더가 만든 "{이름}Ghost", 같은 부모)를 ActionHint로 묶는다.</summary>
+        private static ActionHint Hint(GameObject director, KioskIntroSettings intro, Transform model)
+        {
+            var hint = director.AddComponent<ActionHint>();
+            hint.Configure(intro, model.parent.Find(model.name + GhostSuffix));
+            return hint;
         }
 
         private static CinemachineCamera Shot(string name, Transform parent, float fieldOfView, int priority)

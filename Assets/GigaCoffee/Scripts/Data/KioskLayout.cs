@@ -62,6 +62,20 @@ namespace GigaCoffee.Data
         [Tooltip("영수증 종이가 선반 면에서 앞(+)/뒤(-)로 기운 각도 (도). 선반이 앞으로 기울어 있으므로 음수면 종이가 세워져 위에서 글자가 잘 보인다")]
         [SerializeField] private float receiptPaperLean = -38f;
         [SerializeField] private Vector3 scannerSize = new Vector3(0.075f, 0.02f, 0.055f);
+
+        [Header("Payment Items (결제 연습용 체크카드, 휴대폰)")]
+        [Tooltip("체크카드 (짧은 변 폭, 두께, 긴 변). 짧은 변부터 투입구에 꽂는다")]
+        [SerializeField] private Vector3 paymentCardSize = new Vector3(0.054f, 0.0012f, 0.0856f);
+        [Tooltip("카드 IC 칩 (폭, 길이)")]
+        [SerializeField] private Vector2 paymentCardChipSize = new Vector2(0.011f, 0.009f);
+        [Tooltip("휴대폰 (폭, 높이, 두께)")]
+        [SerializeField] private Vector3 phoneSize = new Vector3(0.072f, 0.15f, 0.008f);
+        [Tooltip("휴대폰 화면 테두리 폭")]
+        [SerializeField] private float phoneBezel = 0.004f;
+        [Tooltip("휴대폰 화면 속 결제 바코드 영역 (폭, 높이)")]
+        [SerializeField] private Vector2 phoneBarcodeSize = new Vector2(0.056f, 0.03f);
+        [Tooltip("바코드 막대 수")]
+        [SerializeField, Min(4)] private int phoneBarcodeBars = 30;
         [SerializeField] private float scannerEmission = 2f;
         [Tooltip("선반 위 안내 글자 높이")]
         [SerializeField] private float shelfLabelHeight = 0.02f;
@@ -120,6 +134,12 @@ namespace GigaCoffee.Data
         public Vector2 ReceiptPaperSize => receiptPaperSize;
         public float ReceiptPaperLean => receiptPaperLean;
         public Vector3 ScannerSize => scannerSize;
+        public Vector3 PaymentCardSize => paymentCardSize;
+        public Vector2 PaymentCardChipSize => paymentCardChipSize;
+        public Vector3 PhoneSize => phoneSize;
+        public float PhoneBezel => phoneBezel;
+        public Vector2 PhoneBarcodeSize => phoneBarcodeSize;
+        public int PhoneBarcodeBars => phoneBarcodeBars;
         public float ScannerEmission => scannerEmission;
         public float ShelfLabelHeight => shelfLabelHeight;
         public float DoorInset => doorInset;

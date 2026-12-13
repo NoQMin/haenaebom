@@ -54,8 +54,18 @@ namespace GigaCoffee.Data
         [SerializeField] private Color kioskLabelColor = Color.white;
         [Tooltip("영수증 종이")]
         [SerializeField] private Color receiptPaperColor = new Color32(0xF7, 0xF5, 0xEE, 0xFF);
+        [Tooltip("결제 연습용 체크카드 색")]
+        [SerializeField] private Color paymentCardColor = new Color32(0x2D, 0x6C, 0xC9, 0xFF);
+        [Tooltip("카드 IC 칩 색")]
+        [SerializeField] private Color paymentCardChipColor = new Color32(0xD9, 0xB5, 0x5B, 0xFF);
+        [Tooltip("휴대폰 몸체 색")]
+        [SerializeField] private Color phoneBodyColor = new Color32(0x1C, 0x1D, 0x21, 0xFF);
+        [Tooltip("휴대폰 화면(바코드 바탕) 색")]
+        [SerializeField] private Color phoneScreenColor = Color.white;
+        [Tooltip("할 동작을 보여 주는 반투명 유령 물건 색 (알파 = 비침 정도)")]
+        [SerializeField] private Color hintGhostColor = new Color(0.88f, 0.95f, 1f, 0.35f);
         [Tooltip("영수증에 찍히는 글자 색")]
-        [SerializeField] private Color receiptTextColor = new Color32(0x2A, 0x26, 0x24, 0xFF);
+        [SerializeField] private Color receiptTextColor = new Color32(0x2B, 0x21, 0x19, 0xFF);
 
         [Header("Kiosk Text (쉬운 한국어)")]
         [SerializeField] private string kioskCapText = "여기서 주문";
@@ -64,8 +74,15 @@ namespace GigaCoffee.Data
         [SerializeField] private string kioskCardLabel = "카드";
         [SerializeField] private string kioskScannerLabel = "바코드";
         [SerializeField] private string kioskReceiptLabel = "영수증";
-        [Tooltip("인쇄된 영수증 글자. {0} 자리에 연습 주문번호가 들어간다 (TextMeshPro 서식 가능)")]
-        [SerializeField, TextArea] private string receiptNumberFormat = "해내봄 카페\n주문번호\n<size=220%><b>{0}</b></size>";
+        [Tooltip("인쇄된 영수증 글자. {0} 자리에 연습 주문번호가 들어간다 (TextMeshPro 서식 가능).\n" +
+                 "웹 앱 결과 화면의 영수증(receipt-slip)과 같은 짜임: 가게 이름 | 연습 영수증, 점선, 주문번호, 큰 번호, 안내 문구. " +
+                 "한 줄에 왼쪽/오른쪽 글자를 같이 두려고 <line-height=0>을 쓴다")]
+        [SerializeField, TextArea(4, 10)] private string receiptNumberFormat =
+            "<size=75%><align=left><b>해내봄 카페</b></align><line-height=0>\n</line-height><align=right><color=#6B5D52>연습 영수증</color></align></size>\n" +
+            "<size=75%><color=#C9BBA8>- - - - - - - - - - - - - - - - - -</color></size>\n" +
+            "<size=90%><b><color=#6B5D52>주문번호</color></b></size>\n" +
+            "<size=420%><b><cspace=-0.05em>{0}번</cspace></b></size>\n" +
+            "<size=82%><color=#6B5D52>실제 카페에서는 이 번호가 불리면\n음료를 받으러 가요.</color></size>";
 
         [Header("Street")]
         [SerializeField] private Color sidewalkColor = new Color32(0xB9, 0xB4, 0xAC, 0xFF);
@@ -135,6 +152,11 @@ namespace GigaCoffee.Data
         public Color KioskLabelColor => kioskLabelColor;
         public Color ReceiptPaperColor => receiptPaperColor;
         public Color ReceiptTextColor => receiptTextColor;
+        public Color HintGhostColor => hintGhostColor;
+        public Color PaymentCardColor => paymentCardColor;
+        public Color PaymentCardChipColor => paymentCardChipColor;
+        public Color PhoneBodyColor => phoneBodyColor;
+        public Color PhoneScreenColor => phoneScreenColor;
         public string ReceiptNumberFormat => receiptNumberFormat;
         public string KioskCapText => kioskCapText;
         public string KioskCardLabel => kioskCardLabel;

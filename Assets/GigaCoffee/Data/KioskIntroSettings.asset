@@ -42,6 +42,19 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
+  receiptPrintSeconds: 2.5
+  receiptHoldSeconds: 3
+  receiptShotFrameSize: {x: 0.4, y: 0.3}
+  receiptShotOffsetY: 0.1
+  paymentSnapDistance: 0.07
+  paymentCardHomeOffset: {x: 0, y: 0.05, z: -0.09}
+  paymentPhoneHomeOffset: {x: 0, y: 0.02, z: -0.17}
+  paymentPhoneHomeTilt: 65
+  paymentSnapSeconds: 0.25
+  paymentFinishSeconds: 0.6
+  paymentHoldSeconds: 1
+  paymentReturnSeconds: 0.3
+  paymentFlashInterval: 0.12
   dofStartDistance: 8
   dofFullDistance: 3
   dofBlurStartOffset: 0.2

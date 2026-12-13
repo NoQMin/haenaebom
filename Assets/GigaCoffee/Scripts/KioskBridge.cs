@@ -9,9 +9,10 @@ namespace GigaCoffee
     /// 웹 앱이 window.parent.postMessage({ type, payload }, ...)로 보낸 메시지를 받아 Unity 쪽 동작으로 바꾼다.
     /// - "haenaebom:orderComplete" payload { mission_id, practice_order_number }: 미션 성공 알림 (주문번호 영수증을 인쇄한다)
     /// - "haenaebom:focusDevice"   payload { device: "card" | "receipt" | "scanner" | "none" }: 카메라가 그 부품을 보게 한다
-    /// - "haenaebom:awaitPayment"  payload { method: "card" | "qr" }: 결제 부품(카드 결제기/스캐너)을 보여 주고,
-    ///   사용자가 그 3D 부품을 누르면 웹 앱에 "haenaebom:paymentDone" { method }를 보낸다
-    /// - "haenaebom:cancelPayment" : 결제 기다리기를 그만두고 키오스크 화면으로 돌아간다
+    /// - "haenaebom:awaitPayment"  payload { method: "card" | "qr" }: 결제 부품(카드 결제기/스캐너)을 보여 주고
+    ///   결제 미니게임을 시작한다 (체크카드를 끌어 투입구에 꽂기 / 휴대폰 바코드를 끌어 스캐너에 대기).
+    ///   다 하면 웹 앱에 "haenaebom:paymentDone" { method }를 보낸다
+    /// - "haenaebom:cancelPayment" : 미니게임을 그만두고 키오스크 화면으로 돌아간다
     /// 받는 쪽 출처 검사(우리 iframe, iframe 주소와 같은 출처)는 ScreenIframe.jslib가 한다.
     /// </summary>
     public class KioskBridge : MonoBehaviour
@@ -46,6 +47,8 @@ namespace GigaCoffee
 
         [SerializeField] private ScreenIframe screen;
         [SerializeField] private KioskDeviceFocus deviceFocus;
+        [Tooltip("카드 꽂기 / 바코드 대기 연습")]
+        [SerializeField] private PaymentMinigame paymentMinigame;
         [Tooltip("미션 성공 뒤 주문번호가 찍힌 영수증을 인쇄한다")]
         [SerializeField] private ReceiptPrinter receiptPrinter;
         [Tooltip("웹 앱에서 미션을 성공했을 때 (인스펙터 연결용)")]
@@ -54,27 +57,17 @@ namespace GigaCoffee
         /// <summary>웹 앱에서 미션을 성공했을 때 (코드 연결용).</summary>
         public event Action<OrderComplete> OrderCompleted;
 
-        private string pendingPayment; // 기다리는 결제 방법 (없으면 null)
-
         /// <summary>빌더에서 참조를 연결할 때 사용.</summary>
-        public void Configure(ScreenIframe kioskScreen, KioskDeviceFocus focus, ReceiptPrinter printer)
+        public void Configure(ScreenIframe kioskScreen, KioskDeviceFocus focus, PaymentMinigame minigame, ReceiptPrinter printer)
         {
             screen = kioskScreen;
             deviceFocus = focus;
+            paymentMinigame = minigame;
             receiptPrinter = printer;
         }
 
-        private void OnEnable()
-        {
-            screen.MessageReceived += OnMessage;
-            deviceFocus.DevicePressed += OnDevicePressed;
-        }
-
-        private void OnDisable()
-        {
-            screen.MessageReceived -= OnMessage;
-            deviceFocus.DevicePressed -= OnDevicePressed;
-        }
+        private void OnEnable() => screen.MessageReceived += OnMessage;
+        private void OnDisable() => screen.MessageReceived -= OnMessage;
 
         /// <summary>결제 방법에 맞는 부품 이름. 카드 = 카드 결제기, 간편결제(qr) = 바코드 스캐너. 모르는 방법이면 null.</summary>
         private static string PaymentDevice(string method) => method switch
@@ -84,12 +77,9 @@ namespace GigaCoffee
             _ => null,
         };
 
-        // 결제를 기다리는 중에 그 결제 부품을 누르면 결제가 끝났다고 웹 앱에 알리고 화면으로 돌아간다.
-        private void OnDevicePressed(string device)
+        // 미니게임을 다 하면 결제가 끝났다고 웹 앱에 알리고 화면으로 돌아간다.
+        private void OnPaymentDone(string method)
         {
-            if (pendingPayment == null || device != PaymentDevice(pendingPayment)) return;
-            string method = pendingPayment;
-            pendingPayment = null;
             screen.Post(PaymentDoneType, JsonUtility.ToJson(new PaymentRequest { method = method }));
             deviceFocus.FocusDevice("none");
         }
@@ -118,13 +108,13 @@ namespace GigaCoffee
                         Debug.LogWarning($"[KioskBridge] 모르는 결제 방법: {payment.method}");
                         return;
                     }
-                    pendingPayment = payment.method;
+                    string method = payment.method;
                     deviceFocus.FocusDevice(device);
-                    screen.FocusCanvas(); // 웹 앱 버튼을 누른 직후라 초점이 iframe에 있다: 3D 부품 첫 클릭이 바로 들어가게
+                    paymentMinigame.Begin(method, () => OnPaymentDone(method));
+                    screen.FocusCanvas(); // 웹 앱 버튼을 누른 직후라 초점이 iframe에 있다: 첫 끌기가 바로 들어가게
                     break;
                 case CancelPaymentType:
-                    if (pendingPayment == null) return;
-                    pendingPayment = null;
+                    paymentMinigame.Cancel();
                     deviceFocus.FocusDevice("none");
                     break;
                 default:

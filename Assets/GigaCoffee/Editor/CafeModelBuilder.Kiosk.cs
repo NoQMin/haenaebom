@@ -20,6 +20,11 @@ namespace GigaCoffee.EditorTools
         // 영수증 종이와 그 위 글자 (시작 연출에서 ReceiptPrinter에 연결할 때 찾는다)
         private const string ReceiptPaperName = "ReceiptPaper";
         private const string ReceiptTextName = "ReceiptText";
+        // 결제 연습 물건 (시작 연출에서 PaymentItem에 연결할 때 찾는다)
+        private const string PaymentCardName = "PaymentCard";
+        private const string PaymentPhoneName = "PaymentPhone";
+        // 할 동작 안내 유령 (물건 이름 뒤에 붙인다: PaymentCardGhost ...)
+        private const string GhostSuffix = "Ghost";
 
         private static void BuildKiosk(Transform root, CafeTheme t, CafeLayout l)
         {
@@ -120,12 +125,17 @@ namespace GigaCoffee.EditorTools
             var card = Group(CardTerminalName, shelf);
             card.localPosition = new Vector3(xs[0], 0f, itemZ);
             RoundedBox("Body", card, new Vector3(0f, ct.y * 0.5f, 0f), ct, ct.y * 0.3f, k.CornerSegments, m.Glass);
-            Box("TapLight", card, new Vector3(0f, ct.y + SurfaceGap, ct.z * 0.35f), new Vector3(ct.x * 0.6f, SurfaceGap * 2f, ct.z * 0.06f), m.Led);
+            LightDecal("TapLight", card, new Vector3(0f, ct.y, ct.z * 0.35f), new Vector2(ct.x * 0.6f, ct.z * 0.06f), m, k);
+            // 카드 투입구: 금속 테 + 검은 틈 (앞면 데칼. 가운데가 투입구 자리라 PaymentItem 맞춤 자리 기준으로 쓴다)
             float slotY = ct.y * 0.45f, faceZ = -ct.z * 0.5f;
-            Box("SlotTrim", card, new Vector3(0f, slotY, faceZ - SurfaceGap),
-                new Vector3(k.CardSlotSize.x * 1.15f, k.CardSlotSize.y * 2.6f, SurfaceGap * 2f), m.Metal);
-            Box("Slot", card, new Vector3(0f, slotY, faceZ - SurfaceGap * 3f),
-                new Vector3(k.CardSlotSize.x, k.CardSlotSize.y, SurfaceGap * 2f), m.Slot);
+            Vector2 trim = new Vector2(k.CardSlotSize.x * 1.15f, k.CardSlotSize.y * 2.6f);
+            var slotShapes = new List<PanelDetailBaker.Shape>
+            {
+                PanelDetailBaker.Shape.Box(Vector2.zero, trim, m.Metal.GetColor("_BaseColor"), -Inset * 0.5f, m.Metal.GetFloat("_Smoothness")),
+                PanelDetailBaker.Shape.Box(Vector2.zero, k.CardSlotSize, m.Slot.GetColor("_BaseColor"), Inset, m.Slot.GetFloat("_Smoothness")),
+            };
+            DetailDecal("Slot", card, new Vector3(0f, slotY, faceZ - SurfaceGap * 0.2f), trim + Vector2.one * k.DetailBevel * 4f, slotShapes,
+                k.DetailTexelsPerMeter, k.DetailBevel, k.DetailBumpScale, "CardTerminalSlot");
 
             // 영수증 출력기: 흰 몸체, 윗면 검은 틈에서 종이가 앞으로 기울어 나온다.
             // 종이 앞면에 주문번호 글자 (실행 중에는 숨겨 두었다가 ReceiptPrinter가 인쇄할 때 밀어 낸다)
@@ -134,28 +144,47 @@ namespace GigaCoffee.EditorTools
             printer.localPosition = new Vector3(xs[1], 0f, itemZ);
             RoundedBox("Body", printer, new Vector3(0f, rp.y * 0.5f, 0f), rp, rp.y * 0.3f, k.CornerSegments, m.Body);
             float paperZ = rp.z * 0.1f;
-            Box("Slot", printer, new Vector3(0f, rp.y + SurfaceGap, paperZ),
-                new Vector3(k.ReceiptPaperSize.x * 1.15f, SurfaceGap * 2f, k.CardSlotSize.y), m.Slot);
+            // 종이 나오는 틈 (윗면 데칼)
+            Vector2 paperSlot = new Vector2(k.ReceiptPaperSize.x * 1.15f, k.CardSlotSize.y);
+            var paperSlotShapes = new List<PanelDetailBaker.Shape>
+            {
+                PanelDetailBaker.Shape.Box(Vector2.zero, paperSlot, m.Slot.GetColor("_BaseColor"), Inset, m.Slot.GetFloat("_Smoothness")),
+            };
+            var paperSlotDecal = DetailDecal("Slot", printer, new Vector3(0f, rp.y + SurfaceGap * 0.2f, paperZ), paperSlot + Vector2.one * k.DetailBevel * 4f,
+                paperSlotShapes, k.DetailTexelsPerMeter, k.DetailBevel, k.DetailBumpScale, "ReceiptPrinterSlot");
+            paperSlotDecal.transform.localRotation = FaceUp;
             var paper = Group(ReceiptPaperName, printer);
             paper.localPosition = new Vector3(0f, rp.y, paperZ);
             paper.localRotation = Quaternion.Euler(-k.ReceiptPaperLean, 0f, 0f); // 음수: 윗끝이 앞으로 기운다
             Box("Sheet", paper, new Vector3(0f, k.ReceiptPaperSize.y * 0.5f, 0f),
                 new Vector3(k.ReceiptPaperSize.x, k.ReceiptPaperSize.y, SurfaceGap), Mat("ReceiptPaper", t.ReceiptPaperColor, 0.2f));
-            var receiptText = Label(ReceiptTextName, paper, new Vector3(0f, k.ReceiptPaperSize.y * 0.55f, -SurfaceGap),
-                new Vector2(k.ReceiptPaperSize.x * 0.8f, k.ReceiptPaperSize.y * 0.7f),
+            var receiptText = Label(ReceiptTextName, paper, new Vector3(0f, k.ReceiptPaperSize.y * 0.5f, -SurfaceGap),
+                new Vector2(k.ReceiptPaperSize.x * 0.85f, k.ReceiptPaperSize.y * 0.85f),
                 string.Format(t.ReceiptNumberFormat, "000"), t.ReceiptTextColor, t.Font, FontStyles.Normal);
             receiptText.textWrappingMode = TextWrappingModes.Normal;
 
             // 바코드 스캐너: 검은 유리 창 + 빨간 스캔 빛
             Vector3 sc = k.ScannerSize;
             var scanner = RoundedBox(ScannerName, shelf, new Vector3(xs[2], sc.y * 0.5f, itemZ), sc, sc.y * 0.4f, k.CornerSegments, m.Glass);
-            Box("ScannerLight", shelf, new Vector3(xs[2], sc.y + SurfaceGap, itemZ),
-                new Vector3(sc.x * 0.7f, SurfaceGap * 2f, sc.z * 0.12f), m.Led);
+            LightDecal("ScannerLight", shelf, new Vector3(xs[2], sc.y, itemZ), new Vector2(sc.x * 0.7f, sc.z * 0.12f), m, k);
 
             // 누르면 카메라가 다가가도록 부품마다 상자 콜라이더 (KioskDeviceFocus가 찾는다)
             FitBoxCollider(card);
             FitBoxCollider(printer);
             FitBoxCollider(scanner.transform);
+
+            // 영수증을 잡아 뽑는 영역 (실제 종이보다 넉넉하게. 출력기 콜라이더를 맞춘 뒤에 붙인다)
+            var paperGrab = paper.gameObject.AddComponent<BoxCollider>();
+            paperGrab.center = new Vector3(0f, k.ReceiptPaperSize.y * 0.5f, 0f);
+            paperGrab.size = new Vector3(k.ReceiptPaperSize.x * 1.6f, k.ReceiptPaperSize.y * 1.1f, k.ReceiptPaperSize.x * 0.5f);
+
+            // 결제 연습 물건 (부품 콜라이더를 만든 뒤에 붙여야 부품 클릭 영역에 섞이지 않는다)
+            BuildPaymentCard(card, t, k);
+            BuildPaymentPhone(scanner.transform, t, k);
+
+            // 할 동작 안내: 물건마다 반투명 유령 복제 (움직임은 시작 연출에서 정한다)
+            foreach (var model in new[] { card.Find(PaymentCardName), scanner.transform.Find(PaymentPhoneName), paper })
+                BuildGhost(model, t);
 
             // 선반 위에 눕힌 안내 글자 (사용자 쪽에서 읽힘)
             string[] labels = { t.KioskCardLabel, t.KioskReceiptLabel, t.KioskScannerLabel };
@@ -165,6 +194,122 @@ namespace GigaCoffee.EditorTools
                     new Vector2(k.ShelfItemSpacing * 0.95f, k.ShelfLabelHeight), labels[i], t.KioskLabelColor, t.Font, FontStyles.Normal);
                 label.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             }
+        }
+
+        /// <summary>
+        /// 할 동작을 보여 줄 반투명 유령 복제 ("{이름}Ghost", 같은 부모). 콜라이더와 글자는 빼고 모든 렌더러를 유령 머티리얼 하나로 칠한다.
+        /// </summary>
+        private static Transform BuildGhost(Transform model, CafeTheme t)
+        {
+            var ghost = Object.Instantiate(model.gameObject, model.parent);
+            ghost.name = model.name + GhostSuffix;
+            foreach (var c in ghost.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            foreach (var text in ghost.GetComponentsInChildren<TMP_Text>(true)) Object.DestroyImmediate(text.gameObject);
+            var mat = GhostMaterial(t);
+            foreach (var r in ghost.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = new Material[r.sharedMaterials.Length];
+                for (int i = 0; i < mats.Length; i++) mats[i] = mat;
+                r.sharedMaterials = mats;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            return ghost.transform;
+        }
+
+        /// <summary>반투명(알파 블렌딩) 유령 머티리얼: 매끈한 유리 느낌, 조명과 상관없이 잘 보이도록 같은 색으로 은은하게 빛난다.</summary>
+        private static Material GhostMaterial(CafeTheme t)
+        {
+            Color c = t.HintGhostColor;
+            var mat = Mat("HintGhost", c, 0.9f, new Color(c.r, c.g, c.b) * 1.1f);
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            mat.SetFloat("_Surface", 1f); // Transparent
+            mat.SetFloat("_Blend", 0f);   // Alpha
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>윗면 데칼용 회전: 쿼드(앞 -z)를 x축으로 90도 눕혀 위(+y)를 보게 한다. 데칼 y = 부모 z.</summary>
+        private static readonly Quaternion FaceUp = Quaternion.Euler(90f, 0f, 0f);
+
+        /// <summary>
+        /// 윗면에 붙는 빨간 불빛 줄 데칼 (빛남). 불빛마다 따로 만들어 결제 중 깜빡일 때 렌더러를 하나씩 끌 수 있다.
+        /// topCenter는 붙을 윗면 위의 가운데 점, size는 (폭, 깊이).
+        /// </summary>
+        private static GameObject LightDecal(string name, Transform parent, Vector3 topCenter, Vector2 size, KioskMaterials m, KioskLayout k)
+        {
+            var shapes = new List<PanelDetailBaker.Shape>
+            {
+                PanelDetailBaker.Shape.Box(Vector2.zero, size, m.Led.GetColor("_BaseColor"), 0f, m.Led.GetFloat("_Smoothness")),
+            };
+            var decal = DetailDecal(name, parent, topCenter + Vector3.up * SurfaceGap * 0.2f, size + Vector2.one * k.DetailBevel * 4f, shapes,
+                k.DetailTexelsPerMeter, k.DetailBevel, k.DetailBumpScale, "KioskLight", Color.white * k.ScannerEmission);
+            decal.transform.localRotation = FaceUp;
+            return decal;
+        }
+
+        /// <summary>
+        /// 결제 연습용 체크카드: 파란 카드 + 금색 IC 칩(윗면 데칼 텍스처). 카드 결제기 아래에 납작하게(XZ 면) 만들고,
+        /// 짧은 변(칩 쪽, +z)부터 투입구에 꽂힌다. 자세는 시작 연출에서 PaymentItem이 정한다.
+        /// </summary>
+        private static void BuildPaymentCard(Transform terminal, CafeTheme t, KioskLayout k)
+        {
+            Vector3 cs = k.PaymentCardSize;
+            var cardRoot = Group(PaymentCardName, terminal);
+            RoundedBox("Body", cardRoot, Vector3.zero, cs, cs.y * 0.45f, k.CornerSegments, Mat("PaymentCard", t.PaymentCardColor, 0.6f));
+            // 윗면 데칼: 칩만 그리고 나머지는 투명. 쿼드(앞 -z)를 x축으로 90도 눕혀 위(+y)를 보게 한다 → 데칼 y = 카드 z
+            var chipShapes = new List<PanelDetailBaker.Shape>
+            {
+                PanelDetailBaker.Shape.Box(new Vector2(0f, cs.z * 0.25f), k.PaymentCardChipSize, t.PaymentCardChipColor, -Inset * 0.5f, 0.85f),
+            };
+            var face = DetailDecal("Face", cardRoot, new Vector3(0f, cs.y * 0.5f + SurfaceGap * 0.25f, 0f), new Vector2(cs.x, cs.z), chipShapes,
+                k.DetailTexelsPerMeter, k.DetailBevel, k.DetailBumpScale, "PaymentCardFace");
+            face.transform.localRotation = FaceUp;
+
+            // 잡기 쉽게 실제 카드보다 넉넉한 잡기 영역
+            var grab = cardRoot.gameObject.AddComponent<BoxCollider>();
+            grab.size = new Vector3(cs.x * 1.6f, cs.x * 0.5f, cs.z * 1.3f);
+        }
+
+        /// <summary>
+        /// 결제 연습용 휴대폰: 검은 몸체 + 흰 화면과 결제 바코드(앞면 데칼 텍스처 하나). 스캐너 아래에 세워(XY 면, 화면 -z) 만든다.
+        /// 스캔할 때는 화면이 아래(스캐너 창)를 보도록 눕는다. 자세는 시작 연출에서 PaymentItem이 정한다.
+        /// </summary>
+        private static void BuildPaymentPhone(Transform scanner, CafeTheme t, KioskLayout k)
+        {
+            Vector3 ps = k.PhoneSize;
+            float b = k.PhoneBezel, front = -ps.z * 0.5f;
+            var phoneRoot = Group(PaymentPhoneName, scanner);
+            RoundedBox("Body", phoneRoot, Vector3.zero, ps, ps.z * 0.45f, k.CornerSegments, Mat("PhoneBody", t.PhoneBodyColor, 0.7f));
+            // 화면 데칼: 흰 화면 위에 결제 바코드 = 굵기가 다른 검은 막대 (늘 같은 무늬가 나오게 씨앗 고정)
+            var screen = new Vector2(ps.x - b * 2f, ps.y - b * 2f);
+            float barcodeY = ps.y * 0.08f;
+            Vector2 bs = k.PhoneBarcodeSize;
+            var rng = new System.Random(7);
+            var widths = new float[k.PhoneBarcodeBars];
+            float total = 0f;
+            for (int i = 0; i < widths.Length; i++) total += widths[i] = 1 + rng.Next(3);
+            float unit = bs.x / (total * 2f); // 막대와 같은 폭의 빈칸을 번갈아 둔다
+            var shapes = new List<PanelDetailBaker.Shape>
+            {
+                PanelDetailBaker.Shape.Box(Vector2.zero, screen, t.PhoneScreenColor, 0f, 0.9f),
+            };
+            float x = -bs.x * 0.5f;
+            foreach (float w in widths)
+            {
+                shapes.Add(PanelDetailBaker.Shape.Box(new Vector2(x + w * unit * 0.5f, barcodeY), new Vector2(w * unit, bs.y * 0.85f), t.PhoneBodyColor, 0f, 0.9f));
+                x += w * unit * 2f;
+            }
+            DetailDecal("Screen", phoneRoot, new Vector3(0f, 0f, front - SurfaceGap * 0.25f), screen, shapes,
+                k.DetailTexelsPerMeter, k.DetailBevel, k.DetailBumpScale, "PhoneScreen");
+
+            var grab = phoneRoot.gameObject.AddComponent<BoxCollider>();
+            grab.size = new Vector3(ps.x * 1.4f, ps.y * 1.2f, ps.x * 0.6f);
         }
 
         /// <summary>물체와 자식들의 메쉬를 모두 감싸는 상자 콜라이더를 물체에 붙인다 (물체 기준 좌표).</summary>
