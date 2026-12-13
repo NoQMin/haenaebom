@@ -111,8 +111,8 @@ MonoBehaviour:
     cardTerminalSize: {x: 0.12, y: 0.04, z: 0.075}
     cardSlotSize: {x: 0.085, y: 0.006}
     receiptPrinterSize: {x: 0.12, y: 0.035, z: 0.07}
-    receiptPaperSize: {x: 0.075, y: 0.06}
-    receiptPaperLean: 18
+    receiptPaperSize: {x: 0.075, y: 0.11}
+    receiptPaperLean: -38
     scannerSize: {x: 0.075, y: 0.02, z: 0.055}
     scannerEmission: 2
     shelfLabelHeight: 0.02

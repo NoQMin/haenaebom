@@ -1122,8 +1122,18 @@ namespace GigaCoffee.EditorTools
             var deviceFocus = director.AddComponent<KioskDeviceFocus>();
             deviceFocus.Configure(intro, introDirector, brain, cam, focusDof, devices, deviceShots, deviceKeys);
 
+            // 미션 성공 뒤 영수증 인쇄: 종이가 나오는 동안 영수증을 가까이 보여 주는 샷
+            var printerCollider = devices[System.Array.IndexOf(deviceNames, ReceiptPrinterName)];
+            var paper = printerCollider.transform.Find(ReceiptPaperName);
+            var receiptShot = Shot("ReceiptShot", shots, intro.StartFieldOfView, intro.StoreShotPriority - 1);
+            receiptShot.gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, printerCollider, kioskShot.transform,
+                intro.DeviceFocusRise, intro.ReceiptShotFrameSize, intro.ReceiptShotOffsetY);
+            var printer = director.AddComponent<ReceiptPrinter>();
+            printer.Configure(intro, LoadOrCreate<CafeTheme>(ThemePath), paper, paper.Find(ReceiptTextName).GetComponent<TMP_Text>(),
+                l.Kiosk.ReceiptPaperSize.y, receiptShot, focusDof);
+
             // 키오스크 화면 웹 앱이 보내는 메시지를 받는 다리
-            director.AddComponent<KioskBridge>().Configure(iframe, deviceFocus);
+            director.AddComponent<KioskBridge>().Configure(iframe, deviceFocus, printer);
         }
 
         private static CinemachineCamera Shot(string name, Transform parent, float fieldOfView, int priority)

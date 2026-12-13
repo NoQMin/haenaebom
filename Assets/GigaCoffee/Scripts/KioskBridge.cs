@@ -7,7 +7,7 @@ namespace GigaCoffee
     /// <summary>
     /// 키오스크 화면 웹 앱(haenaebom, iframe)과 Unity 사이의 다리.
     /// 웹 앱이 window.parent.postMessage({ type, payload }, ...)로 보낸 메시지를 받아 Unity 쪽 동작으로 바꾼다.
-    /// - "haenaebom:orderComplete" payload { mission_id, practice_order_number }: 미션 성공 알림
+    /// - "haenaebom:orderComplete" payload { mission_id, practice_order_number }: 미션 성공 알림 (주문번호 영수증을 인쇄한다)
     /// - "haenaebom:focusDevice"   payload { device: "card" | "receipt" | "scanner" | "none" }: 카메라가 그 부품을 보게 한다
     /// - "haenaebom:awaitPayment"  payload { method: "card" | "qr" }: 결제 부품(카드 결제기/스캐너)을 보여 주고,
     ///   사용자가 그 3D 부품을 누르면 웹 앱에 "haenaebom:paymentDone" { method }를 보낸다
@@ -46,6 +46,8 @@ namespace GigaCoffee
 
         [SerializeField] private ScreenIframe screen;
         [SerializeField] private KioskDeviceFocus deviceFocus;
+        [Tooltip("미션 성공 뒤 주문번호가 찍힌 영수증을 인쇄한다")]
+        [SerializeField] private ReceiptPrinter receiptPrinter;
         [Tooltip("웹 앱에서 미션을 성공했을 때 (인스펙터 연결용)")]
         [SerializeField] private UnityEvent onOrderComplete;
 
@@ -55,10 +57,11 @@ namespace GigaCoffee
         private string pendingPayment; // 기다리는 결제 방법 (없으면 null)
 
         /// <summary>빌더에서 참조를 연결할 때 사용.</summary>
-        public void Configure(ScreenIframe kioskScreen, KioskDeviceFocus focus)
+        public void Configure(ScreenIframe kioskScreen, KioskDeviceFocus focus, ReceiptPrinter printer)
         {
             screen = kioskScreen;
             deviceFocus = focus;
+            receiptPrinter = printer;
         }
 
         private void OnEnable()
@@ -98,6 +101,7 @@ namespace GigaCoffee
                 case OrderCompleteType:
                     if (!TryParse(payload, out OrderComplete order)) return;
                     Debug.Log($"[KioskBridge] 미션 성공: {order.mission_id} (연습 주문번호 {order.practice_order_number})");
+                    receiptPrinter.Print(order.practice_order_number);
                     onOrderComplete?.Invoke();
                     OrderCompleted?.Invoke(order);
                     break;

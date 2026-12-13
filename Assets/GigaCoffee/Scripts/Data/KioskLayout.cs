@@ -57,10 +57,10 @@ namespace GigaCoffee.Data
         [SerializeField] private Vector2 cardSlotSize = new Vector2(0.085f, 0.006f);
         [Tooltip("영수증 출력기 몸체")]
         [SerializeField] private Vector3 receiptPrinterSize = new Vector3(0.12f, 0.035f, 0.07f);
-        [Tooltip("나와 있는 영수증 종이 (폭, 길이)")]
-        [SerializeField] private Vector2 receiptPaperSize = new Vector2(0.075f, 0.06f);
-        [Tooltip("영수증 종이가 앞으로 기운 각도 (도)")]
-        [SerializeField] private float receiptPaperLean = 18f;
+        [Tooltip("인쇄되어 나오는 영수증 종이 (폭, 길이)")]
+        [SerializeField] private Vector2 receiptPaperSize = new Vector2(0.075f, 0.11f);
+        [Tooltip("영수증 종이가 선반 면에서 앞(+)/뒤(-)로 기운 각도 (도). 선반이 앞으로 기울어 있으므로 음수면 종이가 세워져 위에서 글자가 잘 보인다")]
+        [SerializeField] private float receiptPaperLean = -38f;
         [SerializeField] private Vector3 scannerSize = new Vector3(0.075f, 0.02f, 0.055f);
         [SerializeField] private float scannerEmission = 2f;
         [Tooltip("선반 위 안내 글자 높이")]

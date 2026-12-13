@@ -43,6 +43,16 @@ namespace GigaCoffee.Data
         [Tooltip("부품 샷으로 오가는 블렌드 (방식, 시간)")]
         [SerializeField] private CinemachineBlendDefinition deviceFocusBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 1f);
 
+        [Header("Receipt (미션 성공 후 영수증 인쇄)")]
+        [Tooltip("영수증이 출력기에서 끝까지 나오는 시간 (초)")]
+        [SerializeField] private float receiptPrintSeconds = 2.5f;
+        [Tooltip("다 나온 영수증을 보여 준 뒤 키오스크 화면으로 돌아가기까지 (초)")]
+        [SerializeField] private float receiptHoldSeconds = 3f;
+        [Tooltip("영수증 샷에 담을 영역 크기 (가로, 세로 미터)")]
+        [SerializeField] private Vector2 receiptShotFrameSize = new Vector2(0.4f, 0.3f);
+        [Tooltip("영수증 샷 중심을 위아래로 옮김 (담는 영역 세로 대비 비율, 음수 = 아래)")]
+        [SerializeField] private float receiptShotOffsetY = 0.1f;
+
         [Header("Depth Of Field (키오스크에 다가갈수록 배경 흐림)")]
         [Tooltip("카메라-키오스크 화면 거리가 이보다 멀면 흐림 없음 (미터)")]
         [SerializeField] private float dofStartDistance = 8f;
@@ -79,6 +89,10 @@ namespace GigaCoffee.Data
         public float DeviceFocusOffsetY => deviceFocusOffsetY;
         public float DeviceFocusRise => deviceFocusRise;
         public CinemachineBlendDefinition DeviceFocusBlend => deviceFocusBlend;
+        public float ReceiptPrintSeconds => receiptPrintSeconds;
+        public float ReceiptHoldSeconds => receiptHoldSeconds;
+        public Vector2 ReceiptShotFrameSize => receiptShotFrameSize;
+        public float ReceiptShotOffsetY => receiptShotOffsetY;
         public float DofStartDistance => dofStartDistance;
         public float DofFullDistance => dofFullDistance;
         public float DofBlurStartOffset => dofBlurStartOffset;

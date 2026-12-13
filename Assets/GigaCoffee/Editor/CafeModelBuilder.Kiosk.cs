@@ -17,6 +17,9 @@ namespace GigaCoffee.EditorTools
         private const string CardTerminalName = "CardTerminal";
         private const string ReceiptPrinterName = "ReceiptPrinter";
         private const string ScannerName = "Scanner";
+        // 영수증 종이와 그 위 글자 (시작 연출에서 ReceiptPrinter에 연결할 때 찾는다)
+        private const string ReceiptPaperName = "ReceiptPaper";
+        private const string ReceiptTextName = "ReceiptText";
 
         private static void BuildKiosk(Transform root, CafeTheme t, CafeLayout l)
         {
@@ -124,7 +127,8 @@ namespace GigaCoffee.EditorTools
             Box("Slot", card, new Vector3(0f, slotY, faceZ - SurfaceGap * 3f),
                 new Vector3(k.CardSlotSize.x, k.CardSlotSize.y, SurfaceGap * 2f), m.Slot);
 
-            // 영수증 출력기: 흰 몸체, 윗면 검은 틈에서 종이가 앞으로 기울어 나와 있다.
+            // 영수증 출력기: 흰 몸체, 윗면 검은 틈에서 종이가 앞으로 기울어 나온다.
+            // 종이 앞면에 주문번호 글자 (실행 중에는 숨겨 두었다가 ReceiptPrinter가 인쇄할 때 밀어 낸다)
             Vector3 rp = k.ReceiptPrinterSize;
             var printer = Group(ReceiptPrinterName, shelf);
             printer.localPosition = new Vector3(xs[1], 0f, itemZ);
@@ -132,11 +136,15 @@ namespace GigaCoffee.EditorTools
             float paperZ = rp.z * 0.1f;
             Box("Slot", printer, new Vector3(0f, rp.y + SurfaceGap, paperZ),
                 new Vector3(k.ReceiptPaperSize.x * 1.15f, SurfaceGap * 2f, k.CardSlotSize.y), m.Slot);
-            var paper = Group("Paper", printer);
+            var paper = Group(ReceiptPaperName, printer);
             paper.localPosition = new Vector3(0f, rp.y, paperZ);
             paper.localRotation = Quaternion.Euler(-k.ReceiptPaperLean, 0f, 0f); // 음수: 윗끝이 앞으로 기운다
             Box("Sheet", paper, new Vector3(0f, k.ReceiptPaperSize.y * 0.5f, 0f),
                 new Vector3(k.ReceiptPaperSize.x, k.ReceiptPaperSize.y, SurfaceGap), Mat("ReceiptPaper", t.ReceiptPaperColor, 0.2f));
+            var receiptText = Label(ReceiptTextName, paper, new Vector3(0f, k.ReceiptPaperSize.y * 0.55f, -SurfaceGap),
+                new Vector2(k.ReceiptPaperSize.x * 0.8f, k.ReceiptPaperSize.y * 0.7f),
+                string.Format(t.ReceiptNumberFormat, "000"), t.ReceiptTextColor, t.Font, FontStyles.Normal);
+            receiptText.textWrappingMode = TextWrappingModes.Normal;
 
             // 바코드 스캐너: 검은 유리 창 + 빨간 스캔 빛
             Vector3 sc = k.ScannerSize;
