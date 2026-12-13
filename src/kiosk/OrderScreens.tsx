@@ -6,6 +6,7 @@ import { A } from '../lib/kioskState';
 import { Icon, type IconName } from './Icon';
 import { useKiosk } from './store';
 import { L } from '../lib/i18n';
+import { inUnity, onUnityMessage, postToUnity } from '../lib/unityBridge';
 
 // 버튼 글자는 서버 안내 문장(i18n.py)의 버튼 이름과 같아야 한다
 const dineChoices = (): { d: 'dine_in' | 'takeout'; ico: IconName; label: string; sub: string }[] => [
@@ -145,15 +146,35 @@ export function PointsScreen() {
   );
 }
 
-const payMethods = (): { id: PaymentMethod; ico: IconName; label: string; how: string; act: string }[] => [
-  { id: 'card', ico: 'card', label: L('신용·체크카드', 'Credit/Debit card'), how: L('카드를 아래 투입구에 끝까지 꽂아 주세요.', 'Insert your card all the way into the slot below.'), act: L('카드 꽂기', 'Insert card') },
-  { id: 'qr', ico: 'phone', label: L('간편결제', 'Mobile pay'), how: L('휴대폰의 결제 바코드를 아래 스캐너에 보여 주세요.', 'Show the payment barcode on your phone to the scanner below.'), act: L('바코드 보여 주기', 'Show barcode') },
+const payMethods = (): { id: PaymentMethod; ico: IconName; label: string; how: string; act: string; wait: string }[] => [
+  { id: 'card', ico: 'card', label: L('신용·체크카드', 'Credit/Debit card'), how: L('카드를 아래 투입구에 끝까지 꽂아 주세요.', 'Insert your card all the way into the slot below.'), act: L('카드 꽂기', 'Insert card'),
+    wait: L('아래 카드 결제기를 눌러 카드를 꽂아 주세요.', 'Tap the card reader below to insert your card.') },
+  { id: 'qr', ico: 'phone', label: L('간편결제', 'Mobile pay'), how: L('휴대폰의 결제 바코드를 아래 스캐너에 보여 주세요.', 'Show the payment barcode on your phone to the scanner below.'), act: L('바코드 보여 주기', 'Show barcode'),
+    wait: L('아래 바코드 스캐너를 눌러 바코드를 보여 주세요.', 'Tap the barcode scanner below to show your barcode.') },
 ];
 
 export function PayScreen() {
   const { menu, view, act, submit, submitting } = useKiosk();
   const method = view.payment;
   const stepRef = useRef<HTMLDivElement>(null);
+  // Unity 키오스크 안에서는 결제 버튼을 누르면 3D 결제 부품(카드 결제기/스캐너)을 누를 때까지 기다린다.
+  const [waiting, setWaiting] = useState<PaymentMethod | null>(null);
+  useEffect(() => {
+    if (!waiting) return;
+    postToUnity('haenaebom:awaitPayment', { method: waiting });
+    const stop = onUnityMessage<{ method?: string }>('haenaebom:paymentDone', (p) => {
+      if (p.method !== waiting) return;
+      setWaiting(null);
+      submit();
+    });
+    return () => stop();
+  }, [waiting, submit]);
+  // 결제 방법을 바꾸거나 이 화면을 떠나면 기다리기를 그만두고 Unity에도 알린다.
+  useEffect(() => { if (waiting && waiting !== method) setWaiting(null); }, [method, waiting]);
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
+  useEffect(() => () => { if (waitingRef.current) postToUnity('haenaebom:cancelPayment'); }, []);
+  const cancelWaiting = () => { if (waiting) { setWaiting(null); postToUnity('haenaebom:cancelPayment'); } };
   // 결제 방법을 고르면 나타나는 결제 버튼이 낮은 화면(유니티 키오스크)에서 아래로 잘리지 않게
   useEffect(() => { if (method) stepRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [method]);
   if (!menu) return null;
@@ -167,7 +188,7 @@ export function PayScreen() {
       <div className="choice-grid" role="radiogroup" aria-label={L('결제 방법', 'Payment method')}>
         {METHODS.map(({ id, ico, label }) => (
           <button key={id} type="button" role="radio" aria-checked={method === id} data-demo={`pay:${id}`}
-            className={`big-choice compact ${method === id ? 'on' : ''}`} disabled={submitting} onClick={() => act(`pay:${id}`, A.setPayment(id))}>
+            className={`big-choice compact ${method === id ? 'on' : ''}`} disabled={submitting} onClick={() => { cancelWaiting(); act(`pay:${id}`, A.setPayment(id)); }}>
             <span className="bc-ico"><Icon name={ico} /></span>
             <span className="bc-label">{label}</span>
             {method === id && <span className="bc-check"><Icon name="check" /> {L('선택됨', 'Selected')}</span>}
@@ -177,9 +198,9 @@ export function PayScreen() {
 
       {m && (
         <div ref={stepRef} className="panel pay-step" aria-live="polite">
-          <p className="pay-how">{submitting ? L('결제하는 중이에요… 잠시만 기다려 주세요.', 'Processing… please wait.') : m.how}</p>
+          <p className="pay-how">{submitting ? L('결제하는 중이에요… 잠시만 기다려 주세요.', 'Processing… please wait.') : waiting ? m.wait : m.how}</p>
           <button type="button" className="btn btn-accent btn-xl btn-submit" data-demo="pay:submit"
-            disabled={submitting} onClick={() => submit()}>
+            disabled={submitting || waiting !== null} onClick={() => (inUnity() ? setWaiting(m.id) : submit())}>
             {submitting ? L('결제 중…', 'Paying…') : <><Icon name={m.ico} /> {m.act}</>}
           </button>
           <p className="pay-note">{L('연습이라 실제로 결제되지 않아요.', "It's practice, so nothing is really charged.")}</p>
@@ -187,7 +208,7 @@ export function PayScreen() {
       )}
 
       <div className="order-actions single">
-        <button type="button" className="btn btn-lg" disabled={submitting} onClick={() => act(null, A.setPoints(null), A.go('points'))}><Icon name="left" /> {L('이전', 'Back')}</button>
+        <button type="button" className="btn btn-lg" disabled={submitting} onClick={() => { cancelWaiting(); act(null, A.setPoints(null), A.go('points')); }}><Icon name="left" /> {L('이전', 'Back')}</button>
       </div>
     </section>
   );

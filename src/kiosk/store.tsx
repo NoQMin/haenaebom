@@ -12,6 +12,7 @@ import { loadPrefs, savePrefs, type Prefs } from '../lib/prefs';
 import { prefetchSpeech, setMuted, speak, stopSpeaking } from '../lib/speech';
 import { importantPrefix } from '../lib/demo';
 import { getLang, L, onLangChange, setLang as setAppLang, type Lang } from '../lib/i18n';
+import { postToUnity } from '../lib/unityBridge';
 
 export const aiNote = () => L('AI 연결이 원활하지 않아 기본 안내를 보여 드려요.', "The AI is slow right now, so here's the basic guide.");
 export const tryNow = () => L('이제 직접 해 보세요.', 'Now you try.');
@@ -346,12 +347,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
         markDone(p.mission.id);
         beep(3, prefs.sound);
         speak(L(`${r.message} 주문번호는 ${r.practice_order_number ?? ''}번입니다.`, `${r.message} Your order number is ${r.practice_order_number ?? ''}.`));
-        // Unity 페이지가 이 앱을 iframe으로 띄우므로 바깥 페이지에 알린다. 바깥 페이지가 KioskBridge.OnOrderComplete로 넘긴다.
-        // 미션 id·연습 주문번호뿐이라 받는 주소를 '*'로 둔다
-        if (window.parent !== window) {
-          window.parent.postMessage({ type: 'haenaebom:orderComplete',
-            payload: JSON.stringify({ mission_id: p.mission.id, practice_order_number: r.practice_order_number }) }, '*');
-        }
+        // Unity 페이지가 이 앱을 iframe으로 띄우므로 바깥 페이지에 알린다. Unity KioskBridge가 받는다.
+        postToUnity('haenaebom:orderComplete', { mission_id: p.mission.id, practice_order_number: r.practice_order_number });
       } else {
         prefetchDemo(r.demo);
         beep(1, prefs.sound);
