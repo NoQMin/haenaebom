@@ -9,8 +9,8 @@ namespace GigaCoffee
 {
     /// <summary>
     /// 키오스크 영수증 출력기: 주문번호가 찍힌 영수증 종이가 출력기 틈에서 천천히 밀려 나온다.
-    /// 출력하는 동안 카메라가 영수증 샷으로 다가가 보여 주고, 사용자가 종이를 위로 끌어 뽑을 때까지 기다린다.
-    /// 충분히 끌어 올리면 종이가 틈에서 완전히 빠져나와 공중에 잠깐 멈췄다가, 사용자 쪽(카메라보다 조금 아래)으로
+    /// 출력하는 동안 카메라가 영수증 출력기 샷(출력기를 눌렀을 때와 같은 샷)으로 옮겨 보여 주고, 사용자가 종이를 위로 끌어 뽑을 때까지 기다린다.
+    /// 충분히 끌어 올리면 종이가 유령 안내가 보여 준 높이까지 올라가 잠깐 멈췄다가, 사용자 쪽(카메라보다 조금 아래)으로
     /// 당겨져 화면 밖으로 사라지고 카메라가 키오스크 화면으로 돌아간다.
     /// 덜 끌고 손을 떼면 종이가 제자리로 돌아간다. 기다리는 동안에는 부품 클릭(카메라 옮기기)을 끈다.
     /// 종이는 처음에는 숨겨 두고, 인쇄할 때마다 출력기 안쪽에서 다시 나온다.
@@ -47,8 +47,7 @@ namespace GigaCoffee
             {
                 current = value;
                 if (value != State.Waiting) { hint.Hide(); return; }
-                float reach = paperLength * settings.ReceiptTakeFraction * 1.5f;
-                hint.Show(k => new Pose(outPosition + paper.localRotation * Vector3.up * reach * k, paper.localRotation));
+                hint.Show(k => new Pose(Vector3.Lerp(outPosition, PulledPosition, k), paper.localRotation));
             }
         }
         private Vector3 outPosition;   // 다 나온 자리 (로컬)
@@ -139,17 +138,20 @@ namespace GigaCoffee
                 StartCoroutine(ReturnRoutine());
         }
 
+        /// <summary>뽑은 종이가 공중에 멈추는 자리 (로컬). 유령 안내가 끝나는 자리와 같다.</summary>
+        private Vector3 PulledPosition => outPosition + paper.localRotation * Vector3.up * (paperLength * settings.ReceiptPulledFraction);
+
         /// <summary>종이가 나오는 방향 (월드).</summary>
         private Vector3 PaperUp => paper.parent.TransformDirection(paper.localRotation * Vector3.up);
 
         /// <summary>
-        /// 뽑았다: 틈에서 완전히 빠져나와(종이 아래 끝이 틈 위로) 공중에 잠깐 멈춘 뒤,
+        /// 뽑았다: 유령 안내가 끝나는 높이(PulledPosition)까지 올라가 잠깐 멈춘 뒤,
         /// 카메라보다 조금 아래를 향해 점점 빨라지며 당겨져 화면 밖으로 사라진다. 그다음 카메라가 키오스크 화면으로 돌아간다.
         /// </summary>
         private IEnumerator TakeRoutine()
         {
             state = State.Leaving;
-            yield return Slide(paper.localPosition, outPosition + paper.localRotation * Vector3.up * paperLength, settings.ReceiptTakeSeconds);
+            yield return Slide(paper.localPosition, PulledPosition, settings.ReceiptTakeSeconds);
             yield return new WaitForSeconds(settings.ReceiptHangSeconds);
 
             Vector3 from = paper.position;
@@ -163,6 +165,7 @@ namespace GigaCoffee
             }
             paper.gameObject.SetActive(false);
             receiptShot.Priority = settings.StoreShotPriority - 1;
+            deviceFocus.FocusDevice("none"); // 결제 뒤 출력기를 보고 있었다면 그 부품 샷도 내린다
             focusDof.SetFocus(null);
             deviceFocus.ClicksEnabled = true;
             state = State.Idle;

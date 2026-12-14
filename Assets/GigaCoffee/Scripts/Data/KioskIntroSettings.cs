@@ -44,11 +44,15 @@ namespace GigaCoffee.Data
         [SerializeField] private CinemachineBlendDefinition deviceFocusBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 1f);
 
         [Header("Receipt (미션 성공 후 영수증 인쇄)")]
+        [Tooltip("결제를 마치면 카메라가 곧장 영수증 출력기로 간다. 이 시간(초) 안에 영수증 소식이 없으면 (미션 실패 등) 화면으로 돌아간다")]
+        [SerializeField] private float receiptWaitSeconds = 4f;
         [Tooltip("영수증이 출력기에서 끝까지 나오는 시간 (초)")]
         [SerializeField] private float receiptPrintSeconds = 2.5f;
         [Tooltip("영수증을 종이 길이의 이 비율만큼 끌어 올리면 뽑은 것으로 본다")]
         [SerializeField, Range(0.05f, 1f)] private float receiptTakeFraction = 0.35f;
-        [Tooltip("다 뽑은 영수증이 출력기 틈에서 완전히 빠져나와 공중에 멈추기까지 (초)")]
+        [Tooltip("뽑은 영수증이 멈추는 높이 = 다 나온 자리에서 종이 길이의 이 비율만큼 위. 유령 안내도 여기까지 당겨 보인다")]
+        [SerializeField, Range(0.05f, 1f)] private float receiptPulledFraction = 0.5f;
+        [Tooltip("뽑은 영수증이 위 높이까지 올라가 공중에 멈추기까지 (초)")]
         [SerializeField] private float receiptTakeSeconds = 0.3f;
         [Tooltip("공중에 잠깐 멈춰 있는 시간 (초)")]
         [SerializeField] private float receiptHangSeconds = 0.3f;
@@ -58,10 +62,6 @@ namespace GigaCoffee.Data
         [SerializeField] private float receiptToPlayerDrop = 0.35f;
         [Tooltip("덜 뽑고 손을 떼면 종이가 출력기 쪽으로 돌아가는 시간 (초)")]
         [SerializeField] private float receiptReturnSeconds = 0.2f;
-        [Tooltip("영수증 샷에 담을 영역 크기 (가로, 세로 미터)")]
-        [SerializeField] private Vector2 receiptShotFrameSize = new Vector2(0.4f, 0.3f);
-        [Tooltip("영수증 샷 중심을 위아래로 옮김 (담는 영역 세로 대비 비율, 음수 = 아래)")]
-        [SerializeField] private float receiptShotOffsetY = 0.1f;
 
         [Header("Payment Minigame (카드 꽂기 / 바코드 대기 연습)")]
         [Tooltip("끌고 있는 카드/휴대폰이 투입구·스캐너에서 이 거리(미터) 안에 들어오면 알아서 맞춰 넣는다. 넉넉할수록 쉽다")]
@@ -137,15 +137,15 @@ namespace GigaCoffee.Data
         public float DeviceFocusOffsetY => deviceFocusOffsetY;
         public float DeviceFocusRise => deviceFocusRise;
         public CinemachineBlendDefinition DeviceFocusBlend => deviceFocusBlend;
+        public float ReceiptWaitSeconds => receiptWaitSeconds;
         public float ReceiptPrintSeconds => receiptPrintSeconds;
         public float ReceiptTakeFraction => receiptTakeFraction;
+        public float ReceiptPulledFraction => receiptPulledFraction;
         public float ReceiptTakeSeconds => receiptTakeSeconds;
         public float ReceiptHangSeconds => receiptHangSeconds;
         public float ReceiptToPlayerSeconds => receiptToPlayerSeconds;
         public float ReceiptToPlayerDrop => receiptToPlayerDrop;
         public float ReceiptReturnSeconds => receiptReturnSeconds;
-        public Vector2 ReceiptShotFrameSize => receiptShotFrameSize;
-        public float ReceiptShotOffsetY => receiptShotOffsetY;
         public float PaymentSnapDistance => paymentSnapDistance;
         public Vector3 PaymentCardHomeOffset => paymentCardHomeOffset;
         public Vector3 PaymentPhoneHomeOffset => paymentPhoneHomeOffset;

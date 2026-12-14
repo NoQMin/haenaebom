@@ -1123,12 +1123,10 @@ namespace GigaCoffee.EditorTools
             var deviceFocus = director.AddComponent<KioskDeviceFocus>();
             deviceFocus.Configure(intro, introDirector, brain, cam, focusDof, devices, deviceShots, deviceKeys);
 
-            // 미션 성공 뒤 영수증 인쇄: 종이가 나오는 동안 영수증을 가까이 보여 주는 샷
-            var printerCollider = devices[System.Array.IndexOf(deviceNames, ReceiptPrinterName)];
-            var paper = printerCollider.transform.Find(ReceiptPaperName);
-            var receiptShot = Shot("ReceiptShot", shots, intro.StartFieldOfView, intro.StoreShotPriority - 1);
-            receiptShot.gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, printerCollider, kioskShot.transform,
-                intro.DeviceFocusRise, intro.ReceiptShotFrameSize, intro.ReceiptShotOffsetY);
+            // 미션 성공 뒤 영수증 인쇄: 영수증 출력기를 눌렀을 때와 같은 샷으로 종이가 나오는 모습을 보여 준다
+            int printerIndex = System.Array.IndexOf(deviceNames, ReceiptPrinterName);
+            var paper = devices[printerIndex].transform.Find(ReceiptPaperName);
+            var receiptShot = deviceShots[printerIndex];
             var theme = LoadOrCreate<CafeTheme>(ThemePath);
             var kiosk = l.Kiosk;
             var printer = director.AddComponent<ReceiptPrinter>();
@@ -1180,7 +1178,7 @@ namespace GigaCoffee.EditorTools
             minigame.Configure(deviceFocus, cardItem, phoneItem);
 
             // 키오스크 화면 웹 앱이 보내는 메시지를 받는 다리
-            director.AddComponent<KioskBridge>().Configure(iframe, deviceFocus, minigame, printer);
+            director.AddComponent<KioskBridge>().Configure(intro, iframe, deviceFocus, minigame, printer);
         }
 
         /// <summary>물건(model)의 유령 복제(키오스크 빌더가 만든 "{이름}Ghost", 같은 부모)를 ActionHint로 묶는다.</summary>

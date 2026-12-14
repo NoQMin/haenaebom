@@ -25,6 +25,8 @@ namespace GigaCoffee.EditorTools
         private const string PaymentPhoneName = "PaymentPhone";
         // 할 동작 안내 유령 (물건 이름 뒤에 붙인다: PaymentCardGhost ...)
         private const string GhostSuffix = "Ghost";
+        // 유령을 진짜 물건보다 사방으로 이만큼(미터) 부풀려 면이 겹치지 않게 한다 (SurfaceGap의 1/5 = 1 mm)
+        private const float GhostInflate = SurfaceGap * 0.2f;
 
         private static void BuildKiosk(Transform root, CafeTheme t, CafeLayout l)
         {
@@ -198,6 +200,9 @@ namespace GigaCoffee.EditorTools
 
         /// <summary>
         /// 할 동작을 보여 줄 반투명 유령 복제 ("{이름}Ghost", 같은 부모). 콜라이더와 글자는 빼고 모든 렌더러를 유령 머티리얼 하나로 칠한다.
+        /// 깜빡임 막기:
+        /// - 데칼(알파 컷아웃 쿼드: 카드 칩, 휴대폰 화면)은 뺀다. 몸체 바로 위에 붙은 반투명 면이 둘이면 그리는 순서가 프레임마다 바뀌어 깜빡인다.
+        /// - 몸체를 사방으로 GhostInflate만큼 부풀린다. 진짜 물건과 겹쳐 있을 때 면이 같은 자리에 있으면 깊이 싸움(z-fighting)으로 깜빡인다.
         /// </summary>
         private static Transform BuildGhost(Transform model, CafeTheme t)
         {
@@ -205,6 +210,33 @@ namespace GigaCoffee.EditorTools
             ghost.name = model.name + GhostSuffix;
             foreach (var c in ghost.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
             foreach (var text in ghost.GetComponentsInChildren<TMP_Text>(true)) Object.DestroyImmediate(text.gameObject);
+            foreach (var r in ghost.GetComponentsInChildren<Renderer>(true))
+                if (r.sharedMaterial != null && r.sharedMaterial.renderQueue == (int)RenderQueue.AlphaTest) Object.DestroyImmediate(r.gameObject);
+
+            // 남은 메쉬를 감싸는 상자(유령 로컬)를 구해 축마다 GhostInflate씩 더 크게
+            var root = ghost.transform;
+            var bounds = new Bounds();
+            bool any = false;
+            foreach (var mf in ghost.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Matrix4x4 toRoot = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                Bounds mb = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    Vector3 p = toRoot.MultiplyPoint3x4(corner);
+                    if (!any) { bounds = new Bounds(p, Vector3.zero); any = true; } else bounds.Encapsulate(p);
+                }
+            }
+            if (any)
+            {
+                Vector3 size = bounds.size;
+                root.localScale = Vector3.Scale(root.localScale, new Vector3(
+                    (size.x + GhostInflate * 2f) / Mathf.Max(size.x, 1e-5f),
+                    (size.y + GhostInflate * 2f) / Mathf.Max(size.y, 1e-5f),
+                    (size.z + GhostInflate * 2f) / Mathf.Max(size.z, 1e-5f)));
+            }
+
             var mat = GhostMaterial(t);
             foreach (var r in ghost.GetComponentsInChildren<Renderer>(true))
             {
@@ -229,7 +261,9 @@ namespace GigaCoffee.EditorTools
             mat.SetFloat("_ZWrite", 0f);
             mat.SetOverrideTag("RenderType", "Transparent");
             mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.renderQueue = (int)RenderQueue.Transparent;
+            // 다른 반투명(영수증 글자 TextMeshPro 등, 3000)보다 늘 먼저 그린다. 같은 큐면 거리순 정렬이 프레임마다 바뀌어 깜빡인다.
+            mat.SetFloat("_QueueOffset", -1f); // URP Lit은 큐를 Transparent + _QueueOffset으로 다시 맞춘다
+            mat.renderQueue = (int)RenderQueue.Transparent - 1;
             EditorUtility.SetDirty(mat);
             return mat;
         }
