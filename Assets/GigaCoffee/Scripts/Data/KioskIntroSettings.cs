@@ -26,10 +26,8 @@ namespace GigaCoffee.Data
         [SerializeField] private CinemachineBlendDefinition blend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 2.5f);
         [Tooltip("키오스크 샷이 화면에서 떨어진 거리 (미터). 사람이 키오스크 앞에 선 자리. 화각은 화면과 여백이 꽉 차게 자동으로 맞춘다")]
         [SerializeField] private float kioskShotDistance = 1.86f;
-        [Tooltip("키오스크 샷에서 화면 둘레 여백 (화면 크기 대비 비율). 위 빨간 캡과 아래 결제 선반이 보이도록 넉넉히")]
-        [SerializeField] private float screenMargin = 0.8f;
-        [Tooltip("키오스크 샷 중심을 화면 중심에서 위아래로 옮김 (화면 높이 대비 비율, 음수 = 아래). 아래 결제 선반 쪽 여백을 더 준다")]
-        [SerializeField] private float screenFrameOffsetY = -0.09f;
+        [Tooltip("키오스크 샷 여백 (미터). 화면을 둘러싼 키오스크 머리(흰 테두리)만 담고, 그 둘레에 이만큼 더 둔다")]
+        [SerializeField] private float kioskShotPadding = 0.01f;
         [Tooltip("매장 샷 우선순위 (키오스크 샷은 시작 연출 때 이보다 1 높아진다)")]
         [SerializeField] private int storeShotPriority = 10;
 
@@ -130,8 +128,7 @@ namespace GigaCoffee.Data
         public float ScreenLoadTimeout => screenLoadTimeout;
         public CinemachineBlendDefinition Blend => blend;
         public float KioskShotDistance => kioskShotDistance;
-        public float ScreenMargin => screenMargin;
-        public float ScreenFrameOffsetY => screenFrameOffsetY;
+        public float KioskShotPadding => kioskShotPadding;
         public int StoreShotPriority => storeShotPriority;
         public Vector2 DeviceFocusFrameSize => deviceFocusFrameSize;
         public float DeviceFocusOffsetY => deviceFocusOffsetY;

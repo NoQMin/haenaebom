@@ -30,10 +30,10 @@ namespace GigaCoffee
         [SerializeField] private Vector2 objectFrameSize = new Vector2(0.34f, 0.3f);
         [Tooltip("물체 모드: 담는 중심을 화면 위아래로 옮김 (영역 세로 대비 비율, 음수 = 아래)")]
         [SerializeField] private float objectOffsetY;
-        [Tooltip("화면 모드: 화면 둘레 여백 (화면 크기 대비 비율)")]
-        [SerializeField] private float targetMargin = 0.12f;
-        [Tooltip("화면 모드: 담는 영역 중심을 위아래로 옮김 (화면 높이 대비 비율, 음수 = 아래). 카메라는 계속 화면 정면을 본다")]
-        [SerializeField] private float targetOffsetY;
+        [Tooltip("화면 모드: 담을 영역 크기 (가로, 세로 미터). 빌더가 키오스크 머리 위 캡부터 결제 선반까지 재서 넣는다")]
+        [SerializeField] private Vector2 targetFrameSize = new Vector2(0.6f, 1.3f);
+        [Tooltip("화면 모드: 담는 영역 중심이 화면 중심에서 위아래로 떨어진 거리 (미터, 음수 = 아래). 카메라는 계속 화면 정면을 본다")]
+        [SerializeField] private float targetFrameOffsetY;
         [Tooltip("화면 모드: 화면에서 떨어진 거리 (미터)")]
         [SerializeField] private float targetDistance = 1.86f;
         [Tooltip("영역 모드: 담을 영역 중심")]
@@ -54,15 +54,15 @@ namespace GigaCoffee
             Frame();
         }
 
-        /// <summary>화면 모드로 설정 (빌더에서 사용).</summary>
-        public void ConfigureTarget(Camera output, ScreenSurface surface, float margin, float offsetY, float distance)
+        /// <summary>화면 모드로 설정 (빌더에서 사용). frameSize/offsetY는 미터 단위 영역.</summary>
+        public void ConfigureTarget(Camera output, ScreenSurface surface, Vector2 frameSize, float offsetY, float distance)
         {
             targetDistance = distance;
             outputCamera = output;
             target = surface;
             objectTarget = null;
-            targetMargin = margin;
-            targetOffsetY = offsetY;
+            targetFrameSize = frameSize;
+            targetFrameOffsetY = offsetY;
             Frame();
         }
 
@@ -120,10 +120,9 @@ namespace GigaCoffee
             {
                 // 화면은 로컬 -z를 바라보므로, 카메라는 화면의 +z 방향을 보며 앞쪽에 선다.
                 transform.rotation = target.transform.rotation;
-                Vector2 screenSize = Vector2.Scale(target.Size, target.transform.lossyScale);
-                center = target.transform.position + target.transform.up * (screenSize.y * targetOffsetY);
+                center = target.transform.position + target.transform.up * targetFrameOffsetY;
                 transform.position = center - transform.forward * targetDistance;
-                FitFieldOfView(targetDistance, screenSize * (1f + targetMargin));
+                FitFieldOfView(targetDistance, targetFrameSize);
                 return;
             }
             else if (objectTarget != null && objectEye != null)

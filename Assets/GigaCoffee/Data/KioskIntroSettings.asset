@@ -61,6 +61,6 @@ MonoBehaviour:
   dofBlurFalloff: 1.5
   dofMaxRadius: 1.5
   screenUrl: https://haenaebom.vercel.app
-  screenCssWidth: 1080
+  screenCssWidth: 588
   screenFadeSeconds: 0.6
   screenCornerRadius: 0

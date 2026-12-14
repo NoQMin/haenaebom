@@ -1070,6 +1070,26 @@ namespace GigaCoffee.EditorTools
         }
 
         /// <summary>
+        /// 키오스크 샷에 담을 영역을 모델에서 잰다: 화면을 둘러싼 키오스크 머리(흰 테두리)만. 위 빨간 캡과 아래 결제 선반은 담지 않는다.
+        /// 둘레에 padding(미터)을 더하고, 영역 중심이 화면 중심에서 위아래로 떨어진 거리를 돌려준다.
+        /// </summary>
+        private static void KioskShotFrame(ScreenSurface screen, float padding, out Vector2 size, out float offsetY)
+        {
+            Transform head = screen.transform.parent.Find("Head");
+            Renderer headRenderer = head != null ? head.GetComponent<Renderer>() : null;
+            if (headRenderer == null)
+            {
+                Debug.LogWarning("키오스크 샷: Head를 찾지 못해 화면 크기로 담습니다.");
+                size = Vector2.Scale(screen.Size, screen.transform.lossyScale) + Vector2.one * (padding * 2f);
+                offsetY = 0f;
+                return;
+            }
+            Bounds b = headRenderer.bounds;
+            size = new Vector2(b.size.x, b.size.y) + Vector2.one * (padding * 2f);
+            offsetY = b.center.y - screen.transform.position.y;
+        }
+
+        /// <summary>
         /// 시작 연출을 씬에 배치한다: 메인 카메라에 시네머신 브레인, 매장 전체 샷 / 키오스크 화면 샷(시네머신 카메라),
         /// 연출 감독(KioskIntroDirector)과 화면 iframe(ScreenIframe).
         /// </summary>
@@ -1090,7 +1110,8 @@ namespace GigaCoffee.EditorTools
             var storeShot = Shot("StoreShot", shots, intro.StartFieldOfView, intro.StoreShotPriority);
             storeShot.transform.SetPositionAndRotation(intro.StartPosition, Quaternion.Euler(intro.StartEuler));
             var kioskShot = Shot("KioskShot", shots, intro.StartFieldOfView, intro.StoreShotPriority - 1); // 화각은 ShotFramer가 맞춘다
-            kioskShot.gameObject.AddComponent<ShotFramer>().ConfigureTarget(cam, screen, intro.ScreenMargin, intro.ScreenFrameOffsetY, intro.KioskShotDistance);
+            KioskShotFrame(screen, intro.KioskShotPadding, out Vector2 kioskFrame, out float kioskFrameOffsetY);
+            kioskShot.gameObject.AddComponent<ShotFramer>().ConfigureTarget(cam, screen, kioskFrame, kioskFrameOffsetY, intro.KioskShotDistance);
 
             var director = new GameObject("KioskIntro");
             var iframe = director.AddComponent<ScreenIframe>();

@@ -95,11 +95,11 @@ MonoBehaviour:
     baseSize: {x: 0.52, y: 0.05, z: 0.42}
     cabinetSize: {x: 0.46, y: 0.75, z: 0.3}
     sidePanelThickness: 0.012
-    headSize: {x: 0.5, y: 0.82, z: 0.1}
+    headSize: {x: 0.5, y: 0.93, z: 0.1}
     headCenterZ: -0.06
     capHeight: 0.1
     glassMargin: 0.012
-    displaySize: {x: 0.4, y: 0.64}
+    displaySize: {x: 0.4, y: 0.75}
     displayOffsetY: 0.04
     cameraRadius: 0.006
     speakerGrid: {x: 8, y: 3}
