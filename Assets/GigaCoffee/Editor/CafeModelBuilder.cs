@@ -1137,7 +1137,7 @@ namespace GigaCoffee.EditorTools
             {
                 devices[i] = allColliders.First(c => c.name == deviceNames[i]);
                 deviceShots[i] = Shot($"{deviceNames[i]}Shot", shots, intro.StartFieldOfView, intro.StoreShotPriority - 1);
-                deviceShots[i].gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, devices[i], kioskShot.transform, intro.DeviceFocusRise, intro.DeviceFocusFrameSize, intro.DeviceFocusOffsetY);
+                deviceShots[i].gameObject.AddComponent<ShotFramer>().ConfigureObject(cam, devices[i], kioskShot.transform, intro.DeviceFocusFrameSize, intro.DeviceFocusOffsetY);
             }
             // 웹 앱이 부품을 가리킬 때 쓰는 이름 (KioskBridge "haenaebom:focusDevice"의 device 값)
             string[] deviceKeys = { "card", "receipt", "scanner" };

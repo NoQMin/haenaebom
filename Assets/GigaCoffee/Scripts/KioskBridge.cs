@@ -51,7 +51,7 @@ namespace GigaCoffee
         [SerializeField] private KioskDeviceFocus deviceFocus;
         [Tooltip("카드 꽂기 / 바코드 대기 연습")]
         [SerializeField] private PaymentMinigame paymentMinigame;
-        [Tooltip("결제 뒤 영수증을 기다리는 시간 등")]
+        [Tooltip("결제 뒤 채점 결과를 기다리는 시간")]
         [SerializeField] private KioskIntroSettings settings;
         [Tooltip("미션 성공 뒤 주문번호가 찍힌 영수증을 인쇄한다")]
         [SerializeField] private ReceiptPrinter receiptPrinter;
@@ -82,12 +82,12 @@ namespace GigaCoffee
             _ => null,
         };
 
-        // 미니게임을 다 하면 결제가 끝났다고 웹 앱에 알리고, 카메라는 화면을 거치지 않고 곧장 영수증 출력기로 간다
-        // (미션을 통과하면 곧 영수증이 나온다). 잠시 기다려도 영수증 소식(orderComplete)이 없으면 (미션 실패 등) 화면으로 돌아간다.
+        // 미니게임을 다 하면 결제가 끝났다고 웹 앱에 알리고, 카메라는 결제 부품을 본 채로 채점 결과를 기다린다.
+        // 미션을 통과하면 웹 앱이 orderComplete를 보내고, 영수증 출력기가 곧장 영수증 샷으로 옮긴다 (화면을 거치지 않는다).
+        // 실패하면 웹 앱이 아무것도 보내지 않으므로, 잠시 기다려도 소식이 없으면 키오스크 화면(채점 결과)으로 돌아간다.
         private void OnPaymentDone(string method)
         {
             screen.Post(PaymentDoneType, JsonUtility.ToJson(new PaymentRequest { method = method }));
-            deviceFocus.FocusDevice("receipt");
             StopAllCoroutines();
             StartCoroutine(ReturnIfNoReceipt());
         }

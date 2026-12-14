@@ -7,7 +7,7 @@ namespace GigaCoffee
     /// 시네머신 카메라(샷)를 화면 비율과 상관없이 지정한 영역이 꽉 차게 보이는 거리에 둔다.
     /// - 영역 모드: frameCenter/frameSize 영역을 현재 회전 방향에서 담는다. (매장 전체 샷)
     /// - 화면 모드: target 화면(ScreenSurface) 정면 targetDistance 거리에 서서, 화각을 좁히거나 넓혀 여백과 함께 담는다. (키오스크 화면 샷)
-    /// - 물체 모드: 사람이 고개를 숙여 보듯, 서 있던 머리 위치(objectEye)에서 조금 올라가
+    /// - 물체 모드: 사람이 고개를 숙여 보듯, 서 있던 머리 위치(objectEye) 그대로에서 회전만 해
     ///   물체를 내려다보며 화각을 좁혀 정해진 크기 영역을 담는다. (결제 부품 샷)
     /// 브라우저 창 크기가 바뀌어도 매 프레임 다시 맞춘다. 에디터에서도 동작해 씬 뷰에서 확인할 수 있다.
     /// </summary>
@@ -24,8 +24,6 @@ namespace GigaCoffee
         [SerializeField] private Collider objectTarget;
         [Tooltip("물체 모드: 서 있던 머리 위치 (보통 키오스크 화면 샷)")]
         [SerializeField] private Transform objectEye;
-        [Tooltip("물체 모드: 머리가 올라가는 높이 (미터)")]
-        [SerializeField] private float objectRise = 0.8f;
         [Tooltip("물체 모드: 담을 영역 크기 (가로, 세로 미터)")]
         [SerializeField] private Vector2 objectFrameSize = new Vector2(0.34f, 0.3f);
         [Tooltip("물체 모드: 담는 중심을 화면 위아래로 옮김 (영역 세로 대비 비율, 음수 = 아래)")]
@@ -67,13 +65,12 @@ namespace GigaCoffee
         }
 
         /// <summary>물체 모드로 설정 (빌더에서 사용).</summary>
-        public void ConfigureObject(Camera output, Collider subject, Transform eye, float rise, Vector2 frameSize, float offsetY)
+        public void ConfigureObject(Camera output, Collider subject, Transform eye, Vector2 frameSize, float offsetY)
         {
             outputCamera = output;
             target = null;
             objectTarget = subject;
             objectEye = eye;
-            objectRise = rise;
             objectFrameSize = frameSize;
             objectOffsetY = offsetY;
             Frame();
@@ -82,14 +79,13 @@ namespace GigaCoffee
         private void Update() => Frame();
 
         /// <summary>
-        /// 물체 모드: 머리를 올린 위치(앞뒤는 서 있던 자리 그대로)에서 물체를 내려다본다.
+        /// 물체 모드: 서 있던 머리 위치(키오스크 샷 자리) 그대로에서 고개만 돌려 물체를 내려다본다.
         /// 거리는 그대로 두고 화각을 좁혀(눈길을 모으듯) 정해진 크기 영역이 꽉 차게 한다.
         /// </summary>
         private void FrameFromHead()
         {
             Vector3 subject = objectTarget.bounds.center;
-            Vector3 eye = objectEye.position;
-            transform.position = eye + Vector3.up * objectRise;
+            transform.position = objectEye.position;
 
             // 먼저 물체 중심을 보고, 안내 글자가 보이도록 화면 아래쪽으로 시선을 조금 옮긴다.
             transform.rotation = Quaternion.LookRotation(subject - transform.position, Vector3.up);

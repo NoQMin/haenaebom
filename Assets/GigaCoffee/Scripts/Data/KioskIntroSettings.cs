@@ -32,8 +32,6 @@ namespace GigaCoffee.Data
         [SerializeField] private int storeShotPriority = 10;
 
         [Header("Device Focus (카드 결제기/영수증 출력기/스캐너를 누르면 가까이 보기)")]
-        [Tooltip("부품을 볼 때 머리가 올라가는 높이 (미터, 키오스크 샷 위치 기준, 앞뒤로는 움직이지 않는다). 클수록 더 내려다본다")]
-        [SerializeField] private float deviceFocusRise = 0.8f;
         [Tooltip("부품 샷에 담을 영역 크기 (가로, 세로 미터). 화각을 이 크기에 맞춘다. 클수록 덜 가깝다")]
         [SerializeField] private Vector2 deviceFocusFrameSize = new Vector2(1.1f, 0.8f);
         [Tooltip("부품 샷 중심을 부품에서 화면 위아래로 옮김 (담는 영역 세로 대비 비율, 음수 = 아래). 아래 안내 글자가 보이게 한다")]
@@ -42,8 +40,8 @@ namespace GigaCoffee.Data
         [SerializeField] private CinemachineBlendDefinition deviceFocusBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 1f);
 
         [Header("Receipt (미션 성공 후 영수증 인쇄)")]
-        [Tooltip("결제를 마치면 카메라가 곧장 영수증 출력기로 간다. 이 시간(초) 안에 영수증 소식이 없으면 (미션 실패 등) 화면으로 돌아간다")]
-        [SerializeField] private float receiptWaitSeconds = 4f;
+        [Tooltip("결제를 마치면 카메라가 결제 부품을 본 채로 채점 결과를 기다린다. 이 시간(초) 안에 영수증 소식(미션 성공)이 없으면 (미션 실패) 키오스크 화면으로 돌아간다")]
+        [SerializeField] private float receiptWaitSeconds = 3f;
         [Tooltip("영수증이 출력기에서 끝까지 나오는 시간 (초)")]
         [SerializeField] private float receiptPrintSeconds = 2.5f;
         [Tooltip("영수증을 종이 길이의 이 비율만큼 끌어 올리면 뽑은 것으로 본다")]
@@ -132,7 +130,6 @@ namespace GigaCoffee.Data
         public int StoreShotPriority => storeShotPriority;
         public Vector2 DeviceFocusFrameSize => deviceFocusFrameSize;
         public float DeviceFocusOffsetY => deviceFocusOffsetY;
-        public float DeviceFocusRise => deviceFocusRise;
         public CinemachineBlendDefinition DeviceFocusBlend => deviceFocusBlend;
         public float ReceiptWaitSeconds => receiptWaitSeconds;
         public float ReceiptPrintSeconds => receiptPrintSeconds;
