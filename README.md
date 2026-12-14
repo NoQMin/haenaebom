@@ -25,3 +25,4 @@ GitHub 저장소를 Vercel에 연결해 두면, push할 때마다 Vercel이 `ver
 - 다른 백엔드를 쓰려면 Vercel 프로젝트 **Settings → Environment Variables**에 `VITE_API_BASE`를 넣습니다.
 
 예전 방식(Cloud Run 등 Docker): `docker build -t cafe-kiosk . && docker run -p 8080:8080 cafe-kiosk`
+
