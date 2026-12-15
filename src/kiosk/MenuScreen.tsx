@@ -5,7 +5,7 @@ import {
   cartCount, cartTotal, categoryClass, categoryLabel, countText, displayName, findItem, formatPrice, lineKey, linePrice, menuEmoji, missingMessage, optionSummary, serverKey, unitOf, unitPrice,
 } from '../lib/cart';
 import { A, SHEET_QTY_MAX, SHEET_QTY_MIN } from '../lib/kioskState';
-import { dessertsOf } from '../lib/menuExtras';
+import { dessertsOf, needsUpsell } from '../lib/menuExtras';
 import { Icon } from './Icon';
 import { Mascot } from './Mascot';
 import { useKiosk } from './store';
@@ -209,10 +209,9 @@ function UpsellPopup({ items, onPick, onNo }: { items: MenuItem[]; onPick: (id: 
 function CartBar() {
   const { menu, view, act, showToast } = useKiosk();
   const ref = useRef<HTMLDivElement>(null);
-  const [upsell, setUpsell] = useState(false);
   const desserts = menu ? dessertsOf(menu) : [];
   // 디저트를 아직 안 담았을 때만 권유한다 (권유에서 디저트를 담고 돌아오면 바로 주문 확인으로)
-  const shouldUpsell = desserts.length > 0 && !view.cart.some((l) => desserts.some((d) => d.id === l.menu_id));
+  const shouldUpsell = !!menu && needsUpsell(menu, view.cart);
 
   // 메뉴 목록이 아래 주문 패널에 가리지 않도록 높이를 CSS 변수로 알린다
   useLayoutEffect(() => {
@@ -280,15 +279,15 @@ function CartBar() {
           onClick={() => {
             // 빈 장바구니는 실제 키오스크처럼 넘어가지 않는다 (누른 것은 서버에 그대로 알린다)
             if (!count) { act('cart:checkout'); showToast(L('메뉴를 먼저 담아 주세요.', 'Please add an item first.')); return; }
-            if (shouldUpsell) setUpsell(true); else act('cart:checkout', A.go('confirm'));
+            if (shouldUpsell) act(null, A.upsell(true)); else act('cart:checkout', A.go('confirm'));
           }}>
           <b className="step-no">4</b> {L('주문하기', 'Order')} <Icon name="right" className="hide-sm" />
         </button>
       </div>
-      {upsell && (
+      {view.upsell && (
         <UpsellPopup items={desserts.slice(0, 3)}
-          onPick={(id) => { setUpsell(false); act(`menu:${id}`, A.openSheet(id)); }}
-          onNo={() => { setUpsell(false); act('cart:checkout', A.go('confirm')); }} />
+          onPick={(id) => act(`menu:${id}`, A.openSheet(id))}
+          onNo={() => act('cart:checkout', A.go('confirm'))} />
       )}
     </div>
   );

@@ -3,7 +3,8 @@ import type { Demo, Menu, Mission } from '../api/types';
 import demosJson from './fixtures/demos.json';
 import menuJson from './fixtures/menu.json';
 import missionsJson from './fixtures/missions.json';
-import { applyStep, captionPlaceFor, demoStart, runSteps, stepTiming } from './demo';
+import { applyStep, captionPlaceFor, demoStart, fitDemo, runSteps, stepTiming } from './demo';
+import { withMenuExtras } from './menuExtras';
 import { A, missionStartUi, reduceUi } from './kioskState';
 import { initialOptions } from './cart';
 
@@ -126,4 +127,18 @@ it('대본이 dine:* 로 시작하면 매장/포장 화면에서 시작한다', 
   expect(demoStart(missionStartUi(), [step('dine:takeout'), step('category:커피')]).screen).toBe('dine');
   const s = missionStartUi();
   expect(demoStart(s, [step('category:커피')])).toBe(s);
+});
+
+it('fitDemo: 장바구니 열기는 빼고, 디저트 권유 창에서 아니요를 누른다', () => {
+  const full = withMenuExtras(menu);
+  const d = fitDemo(full, missionStartUi(), { focus_step: 5, steps: demos.m1.steps });
+  const targets = d.steps.map((x) => x.target);
+  expect(targets).not.toContain('cart:open');
+  expect(targets.slice(targets.indexOf('cart:checkout'), targets.indexOf('cart:checkout') + 2)).toEqual(['cart:checkout', 'upsell:no']);
+  expect(d.steps[d.focus_step!].target).toBe('cart:checkout'); // 원래 5번(주문하기)을 그대로 가리킨다
+  const s = runSteps(full, missionStartUi(), d.steps);
+  expect(s).toMatchObject({ screen: 'points', upsell: false });
+  // 디저트를 이미 담았으면 권유 창이 없다
+  const withCake = { ...missionStartUi(), cart: [{ menu_id: 'cheesecake', quantity: 1, options: {} }] };
+  expect(fitDemo(full, withCake, { focus_step: null, steps: [step('cart:checkout')] as never }).steps).toHaveLength(1);
 });

@@ -10,7 +10,7 @@ import { markDone } from '../lib/missions';
 import { cartOf, createSequencer, eventContext, eventScreen, restoreFor } from '../lib/practice';
 import { loadPrefs, savePrefs, type Prefs } from '../lib/prefs';
 import { prefetchSpeech, setMuted, speak, stopSpeaking } from '../lib/speech';
-import { importantPrefix } from '../lib/demo';
+import { fitDemo, importantPrefix } from '../lib/demo';
 import { getLang, L, onLangChange, setLang as setAppLang, type Lang } from '../lib/i18n';
 
 export const aiNote = () => L('AI 연결이 원활하지 않아 기본 안내를 보여 드려요.', "The AI is slow right now, so here's the basic guide.");
@@ -155,7 +155,8 @@ export function KioskProvider({ children }: { children: ReactNode }) {
   const clearCoach = useCallback(() => setCoach(null), []);
 
   // ---------- 시범 ----------
-  const playDemo = useCallback((kind: DemoKind, demo: Demo, slow: boolean, start: UiState, opts: DemoOpts = {}) => {
+  const playDemo = useCallback((kind: DemoKind, raw: Demo, slow: boolean, start: UiState, opts: DemoOpts = {}) => {
+    const demo = menuRef.current ? fitDemo(menuRef.current, start, raw) : raw;
     if (!opts.intro) stopSpeaking();
     setPulseNow(null);
     setCoach(null);

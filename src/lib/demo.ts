@@ -1,5 +1,6 @@
 // 시범 단계 → reducer 액션, 재생 속도, 자막 위치 (명세 12절)
-import type { DemoStep, DineOption, Menu, PaymentMethod } from '../api/types';
+import type { Demo, DemoStep, DineOption, Menu, PaymentMethod } from '../api/types';
+import { needsUpsell } from './menuExtras';
 import { A, reduceUi, type UiAction, type UiState } from './kioskState';
 import { getLang, L } from './i18n';
 
@@ -22,7 +23,7 @@ export function stepActions(state: UiState, step: Pick<DemoStep, 'target'>): UiA
   if (t === 'qty:minus') return [A.sheetQty(-1)];
   if (t === 'add-to-cart') return [A.addSheet()];
   if (t === 'cart:open') return [A.cartOpen(true)];
-  if (t === 'cart:checkout') return [A.go('confirm')];
+  if (t === 'cart:checkout' || t === 'upsell:no') return [A.go('confirm')];
   if (t === 'confirm:submit') return [A.go('points')]; // 실제 화면처럼 적립 화면으로
   const m = /^cart:(minus|plus|remove):(.+)$/.exec(t);
   if (m) {
@@ -68,7 +69,31 @@ export function demoStart(state: UiState, steps: Pick<DemoStep, 'target'>[]): Ui
 }
 
 export function applyStep(menu: Menu, state: UiState, step: Pick<DemoStep, 'target'>): UiState {
-  return stepActions(state, step).reduce((s, a) => reduceUi(menu, s, a), state);
+  // 실제 화면처럼 디저트를 안 담았으면 '주문하기' 뒤에 권유 창이 뜬다
+  const acts = step.target === 'cart:checkout' && !state.upsell && needsUpsell(menu, state.cart) ? [A.upsell(true)] : stepActions(state, step);
+  return acts.reduce((s, a) => reduceUi(menu, s, a), state);
+}
+
+/**
+ * 서버 대본을 지금 화면에 맞춘다: 담은 목록은 늘 보이니 '장바구니 열기'는 빼고,
+ * '주문하기' 뒤에 디저트 권유 창이 뜨면 '아니요, 괜찮아요'를 누르는 단계를 넣는다.
+ */
+export function fitDemo<D extends Pick<Demo, 'steps' | 'focus_step'>>(menu: Menu, start: UiState, demo: D): D {
+  const steps: DemoStep[] = [];
+  let focus: number | null = null;
+  let s = demoStart(start, demo.steps);
+  demo.steps.forEach((step, i) => {
+    if (step.target === 'cart:open') return;
+    if (i === demo.focus_step) focus = steps.length;
+    steps.push(step);
+    s = applyStep(menu, s, step);
+    if (s.upsell) {
+      const no: DemoStep = { screen: 'cart', action: 'tap', target: 'upsell:no', say: L("디저트가 필요 없으면 '아니요, 괜찮아요'를 눌러요.", "If you don't want dessert, press ‘No, thanks’.") };
+      steps.push(no);
+      s = applyStep(menu, s, no);
+    }
+  });
+  return steps.length ? { ...demo, steps, focus_step: focus } : demo;
 }
 
 export function runSteps(menu: Menu, state: UiState, steps: Pick<DemoStep, 'target'>[]): UiState {

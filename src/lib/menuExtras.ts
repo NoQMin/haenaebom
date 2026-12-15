@@ -93,3 +93,9 @@ export function serverLines(lines: CartLine[]): CartLine[] {
 
 /** 추가 메뉴 권유에 보여 줄 디저트 */
 export const dessertsOf = (menu: Menu): MenuItem[] => menu.items.filter((i) => i.category === DESSERT);
+
+/** 디저트를 아직 안 담았으면 '주문하기' 뒤에 디저트 권유 창이 뜬다 */
+export const needsUpsell = (menu: Menu, cart: { menu_id: string }[]): boolean => {
+  const ds = dessertsOf(menu);
+  return ds.length > 0 && !cart.some((l) => ds.some((d) => d.id === l.menu_id));
+};

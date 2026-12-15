@@ -18,10 +18,12 @@ export type UiState = {
   points: PointsState;
   payment: PaymentMethod | null;
   notice: Notice | null;
+  /** '주문하기' 뒤 "디저트도 함께 드릴까요?" 창 (시범에서도 보이게 상태에 둔다) */
+  upsell: boolean;
 };
 
 export const initialUi: UiState = {
-  screen: 'start', category: null, sheet: null, cartOpen: false, cart: [], dine: null, points: null, payment: null, notice: null,
+  screen: 'start', category: null, sheet: null, cartOpen: false, cart: [], dine: null, points: null, payment: null, notice: null, upsell: false,
 };
 /** 연습 시작·재도전 상태 */
 export const missionStartUi = (): UiState => ({ ...initialUi, screen: 'menu' });
@@ -42,6 +44,7 @@ export type UiAction =
   | { type: 'setDine'; dine: DineOption | null }
   | { type: 'setPoints'; points: PointsState }
   | { type: 'setPayment'; payment: PaymentMethod | null }
+  | { type: 'upsell'; open: boolean }
   | { type: 'replace'; state: UiState };
 
 export const A = {
@@ -58,6 +61,7 @@ export const A = {
   setDine: (dine: DineOption | null): UiAction => ({ type: 'setDine', dine }),
   setPoints: (points: PointsState): UiAction => ({ type: 'setPoints', points }),
   setPayment: (payment: PaymentMethod | null): UiAction => ({ type: 'setPayment', payment }),
+  upsell: (open: boolean): UiAction => ({ type: 'upsell', open }),
   replace: (state: UiState): UiAction => ({ type: 'replace', state }),
 };
 
@@ -71,7 +75,7 @@ function notice(state: UiState, text: string): Notice {
 export function reduceUi(menu: Menu, state: UiState, action: UiAction): UiState {
   switch (action.type) {
     case 'go':
-      return { ...state, screen: action.screen, sheet: null, cartOpen: false };
+      return { ...state, screen: action.screen, sheet: null, cartOpen: false, upsell: false };
     case 'category':
       return { ...state, category: action.category, sheet: null };
     case 'openSheet': {
@@ -82,6 +86,7 @@ export function reduceUi(menu: Menu, state: UiState, action: UiAction): UiState 
         screen: 'menu',
         category: item.category,
         cartOpen: false,
+        upsell: false,
         sheet: { menu_id: item.id, options: initialOptions(menu, item), qty: 1, error: null },
       };
     }
@@ -133,6 +138,8 @@ export function reduceUi(menu: Menu, state: UiState, action: UiAction): UiState 
       return { ...state, points: action.points };
     case 'setPayment':
       return { ...state, payment: action.payment };
+    case 'upsell':
+      return { ...state, upsell: action.open };
     case 'replace':
       return action.state;
     default:
