@@ -264,25 +264,32 @@ function CartBar() {
         </p>
       )}
       <div className="op-row">
+        {/* 번호는 버튼 밖 문장 앞에 둔다: 버튼 안에 두면 "4 주문하기"가 4개처럼 읽힌다 */}
+        <div className="op-col">
+        <p className="step-label"><b>3</b> <span className="hide-sm">{L('담은 메뉴를 확인하세요', 'Check your cart')}</span><span className="show-sm">{L('담은 메뉴', 'Your cart')}</span></p>
         <button type="button" className="cart-toggle" data-demo="cart:open" disabled={!count} aria-label={L(`담은 메뉴 ${countText(menu, view.cart)}`, `Cart: ${countText(menu, view.cart)}`)}
           aria-expanded={view.cartOpen}
           onClick={() => act('cart:open', A.cartOpen(isPhone() ? !view.cartOpen : true))}>
-          <span className="cart-toggle-main"><b className="step-no">3</b><Icon name="cart" /> {countText(menu, view.cart)}</span>
+          <span className="cart-toggle-main"><Icon name="cart" /> {countText(menu, view.cart)}</span>
           <span className="cart-toggle-hint">
             {!count ? L('비어 있어요', 'Empty') : (
               <><span className="hide-sm">{L('담은 메뉴', 'In cart')}</span><span className="show-sm">{view.cartOpen ? L('접기 ▼', 'Hide ▼') : L('목록 보기 ▲', 'Show ▲')}</span></>
             )}
           </span>
         </button>
+        </div>
         <div className="op-total"><span>{L('총 금액', 'Total')}</span><strong>{formatPrice(total)}</strong></div>
+        <div className="op-col">
+        <p className="step-label"><b>4</b> <span className="hide-sm">{L('다 담았으면 누르세요', 'Done? Tap here')}</span><span className="show-sm">{L('다 담았으면', 'When done')}</span></p>
         <button type="button" className="btn btn-accent btn-checkout" data-demo="cart:checkout"
           onClick={() => {
             // 빈 장바구니는 실제 키오스크처럼 넘어가지 않는다 (누른 것은 서버에 그대로 알린다)
             if (!count) { act('cart:checkout'); showToast(L('메뉴를 먼저 담아 주세요.', 'Please add an item first.')); return; }
             if (shouldUpsell) act(null, A.upsell(true)); else act('cart:checkout', A.go('confirm'));
           }}>
-          <b className="step-no">4</b> {L('주문하기', 'Order')} <Icon name="right" className="hide-sm" />
+          {L('주문하기', 'Order')} <Icon name="right" className="hide-sm" />
         </button>
+        </div>
       </div>
       {view.upsell && (
         <UpsellPopup items={desserts.slice(0, 3)}

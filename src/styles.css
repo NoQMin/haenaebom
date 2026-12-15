@@ -335,7 +335,7 @@ h1, h2, h3, p { margin: 0; }
 .screen-menu .kiosk-main { padding: 0 0 calc(var(--cart-h) + 1em); }
 .menu-screen { padding: 0 0.5em; }
 .step-label { margin: 0.55em 0 0.3em; font-weight: 800; color: var(--muted); font-size: 0.82em; display: flex; align-items: center; }
-.step-label b, .step-no {
+.step-label b {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 1.5em; height: 1.5em; margin-right: 0.35em; border-radius: 50%;
   background: var(--ink); color: #fff; font-size: 0.85em; font-weight: 800;
@@ -460,6 +460,10 @@ h1, h2, h3, p { margin: 0; }
 }
 .cart-empty { display: flex; align-items: center; gap: 0.4em; margin: 0 0 0.45em; padding: 0.55em 0.8em; border: 2px dashed var(--line-2); border-radius: var(--r); font-size: 0.88em; color: var(--muted); }
 .op-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr); gap: 0.4em; align-items: stretch; }
+.op-col { display: flex; flex-direction: column; min-width: 0; }
+.op-col .step-label { margin: 0 0 0.25em; }
+.op-col > button { flex: 1; }
+.op-row > .op-total { align-self: end; }
 .op-total { padding: 0.1em 0.4em; display: flex; flex-direction: column; justify-content: center; text-align: right; }
 .op-total span { font-size: 0.75em; color: var(--muted); }
 .op-total strong { font-size: 1.25em; white-space: nowrap; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
@@ -484,12 +488,10 @@ h1, h2, h3, p { margin: 0; }
   padding: 0.1em 0.6em; font-weight: 800; text-align: left; white-space: nowrap;
 }
 .cart-toggle-main { display: inline-flex; align-items: center; gap: 0.25em; }
-.cart-toggle .step-no { background: var(--ink); color: #fff; }
 .cart-toggle:disabled { cursor: default; opacity: .75; }
 .cart-toggle-hint { color: #9a5f00; font-size: 0.8em; }
 .cart-toggle:disabled .cart-toggle-hint { color: var(--muted); }
 .btn-checkout { font-size: 1.2em; min-height: 76px; padding: 0.2em 0.4em; white-space: nowrap; border-radius: 20px; }
-.btn-checkout .step-no { background: var(--ink); color: #fff; }
 
 /* ============ 주문 단계 화면 (매장/포장 · 확인 · 적립 · 결제) ============ */
 /* 화면 높이를 다 쓰고, 이전·다음 버튼은 실제 키오스크처럼 맨 아래에 */
